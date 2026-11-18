@@ -370,6 +370,20 @@ function generateReport(currentPower) {
 
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">${mdLabelText}, min/max:</span><span class="data-val">${mdMinVal} / ${mdMaxVal} mm</span></div>`;
 
+                const kMinOut = document.getElementById('k-min-' + i + '-out');
+                const kMaxOut = document.getElementById('k-max-' + i + '-out');
+                const kRecVal = (kMinOut && kMinOut.textContent !== '--') ? `${kMinOut.textContent} / ${kMaxOut.textContent}` : '-';
+                const wkMinOut = document.getElementById('wk-min-' + i + '-out');
+                const wkMinVal = (wkMinOut && wkMinOut.textContent !== '--') ? wkMinOut.textContent : '-';
+                const wkMaxOut = document.getElementById('wk-max-' + i + '-out');
+                const wkMaxVal = (wkMaxOut && wkMaxOut.textContent !== '--') ? wkMaxOut.textContent : '-';
+
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Recommended Span Range (k<sub>min</sub> / k<sub>max</sub>):</span><span class="data-val">${kRecVal}</span></div>`;
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Span Measurement (W<sub>k</sub>, min/max):</span><span class="data-val">${wkMinVal} / ${wkMaxVal} mm</span></div>`;
+                const dmSpanLegend = document.getElementById('dm-span-' + i + '-val');
+                const dmSpanVal = (dmSpanLegend && dmSpanLegend.textContent !== '--') ? dmSpanLegend.textContent : '-';
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Span Measurement Diameter (d<sub>M</sub>):</span><span class="data-val">${dmSpanVal}</span></div>`;
+
                 const dvMaxOut = document.getElementById('dv-max-' + i + '-out');
                 const dvMaxVal = (dvMaxOut && dvMaxOut.textContent !== '--') ? dvMaxOut.textContent + ' mm' : '-';
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">V-Circle at Max. Tooth Thickness:</span><span class="data-val">${dvMaxVal}</span></div>`;

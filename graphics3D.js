@@ -535,7 +535,7 @@ function _drawFullAssembly3D(canvas) {
         state.assemblyMeshes = [];
     }
 
-    const layout = typeof _computeAssemblyLayout === 'function' ? _computeAssemblyLayout(state.rollPhase || 0) : null;
+    const layout = typeof _computeAssemblyLayout === 'function' ? _computeAssemblyLayout(state.rollPhase || 0, state.alignMode) : null;
     if (!layout || !layout.gearInstances || layout.gearInstances.length === 0) return;
 
     const { gearInstances, z1, config } = layout;
@@ -842,6 +842,29 @@ function initGraphics3DHandlers() {
         cwBtn3D.addEventListener('mouseleave', stopRotation3D);
         cwBtn3D.addEventListener('touchstart', (e) => { e.preventDefault(); startRotation3D(1); });
         cwBtn3D.addEventListener('touchend', stopRotation3D);
+    }
+
+    // Align Backlash Buttons for 3D Assembly
+    const alignCcwBtn3D = document.getElementById('align-ccw-assembly-3d');
+    const alignCenterBtn3D = document.getElementById('align-center-assembly-3d');
+    const alignCwBtn3D = document.getElementById('align-cw-assembly-3d');
+
+    if (alignCcwBtn3D) {
+        alignCcwBtn3D.addEventListener('click', () => {
+            if (typeof _setAssemblyAlignment === 'function') _setAssemblyAlignment('ccw');
+        });
+    }
+
+    if (alignCenterBtn3D) {
+        alignCenterBtn3D.addEventListener('click', () => {
+            if (typeof _setAssemblyAlignment === 'function') _setAssemblyAlignment('center');
+        });
+    }
+
+    if (alignCwBtn3D) {
+        alignCwBtn3D.addEventListener('click', () => {
+            if (typeof _setAssemblyAlignment === 'function') _setAssemblyAlignment('cw');
+        });
     }
 
     if (exportStlAssemblyBtn) {

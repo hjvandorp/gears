@@ -550,7 +550,10 @@ function calculateGearProfile(cache) {
             d: Math.abs(d),
             beta: cache.beta,
             alphaN: cache.alphaN,
+            alpha_t: cache.alpha_t,
             dmVal: cache.dmVal,
+            dM_span: cache.dM_span,
+            kVal: cache.kVal,
             st: st
         }
     };
@@ -853,7 +856,95 @@ function _drawGear2D(canvas, points, geom, di, holePattern) {
         drawCircle(state.geom.dFf, '#f1c40f'); // Form (Min Active Root): Yellow
         drawCircle(state.geom.db, '#9b59b6');  // Base: Purple
         drawCircle(state.geom.df, '#3498db');  // Root: Blue
+        if (state.geom.dM_span && state.geom.dM_span > 0) {
+            drawCircle(state.geom.dM_span, '#2ecc71'); // Span Measurement Dia: Emerald Green
+        }
         ctx.setLineDash([]); // Reset
+
+        // 4.1. Draw Span Measurement Line connecting opposite flanks k teeth apart
+        if (state.geom.dM_span && state.geom.dM_span > 0 && state.geom.kVal && state.geom.kVal >= 2) {
+            const geom = state.geom;
+            const z = geom.z;
+            const absZ = Math.abs(z);
+            const d = geom.d;
+            const db = geom.db;
+            const st = geom.st;
+            const dM = geom.dM_span;
+            const k = geom.kVal;
+            const rM = dM / 2;
+            const rb = db / 2;
+
+            if (rM > rb && d > 0 && st > 0) {
+                const alphaM = Math.acos(Math.min(1, Math.max(0, rb / rM)));
+                const invAlphaM = Math.tan(alphaM) - alphaM;
+                const alphaT = (geom.alpha_t !== undefined) ? (geom.alpha_t * Math.PI / 180) : Math.acos(Math.min(1, Math.max(0, rb / (d / 2))));
+                const invAlphaT = Math.tan(alphaT) - alphaT;
+                const psi_d = (st / 2) / (d / 2);
+
+                const isInternal = z < 0;
+                let psiM;
+                if (!isInternal) {
+                    psiM = psi_d + invAlphaT - invAlphaM;
+                } else {
+                    psiM = psi_d - invAlphaT + invAlphaM;
+                }
+
+                const deltaTheta = (2 * Math.PI) / absZ;
+                const jA = -Math.floor((k - 1) / 2);
+                const jB = jA + (k - 1);
+
+                const thetaA = Math.PI / 2 + jA * deltaTheta;
+                const thetaB = Math.PI / 2 + jB * deltaTheta;
+
+                let phi1, phi2;
+                if (!isInternal) {
+                    phi1 = thetaA - psiM; // Outer right flank of tooth jA
+                    phi2 = thetaB + psiM; // Outer left flank of tooth jB
+                } else {
+                    phi1 = thetaA + psiM;
+                    phi2 = thetaB - psiM;
+                }
+
+                const x1 = rM * Math.cos(phi1);
+                const y1 = rM * Math.sin(phi1);
+                const x2 = rM * Math.cos(phi2);
+                const y2 = rM * Math.sin(phi2);
+
+                state.geom.spanPoints = { x1, y1, x2, y2 };
+
+                ctx.save();
+                ctx.setLineDash([]); // Ensure span line is solid
+
+                // Draw Span straight line
+                ctx.strokeStyle = '#2ecc71';
+                ctx.lineWidth = 2 / currentScale;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+
+                // Draw contact points (each needs its own beginPath)
+                ctx.fillStyle = '#2ecc71';
+                ctx.beginPath();
+                ctx.arc(x1, y1, 3.5 / currentScale, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(x2, y2, 3.5 / currentScale, 0, 2 * Math.PI);
+                ctx.fill();
+
+                // Draw outline on contact points for contrast
+                ctx.strokeStyle = '#1b5e20';
+                ctx.lineWidth = 0.8 / currentScale;
+                ctx.beginPath();
+                ctx.arc(x1, y1, 3.5 / currentScale, 0, 2 * Math.PI);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(x2, y2, 3.5 / currentScale, 0, 2 * Math.PI);
+                ctx.stroke();
+
+                ctx.restore();
+            }
+        }
 
         // 5. Draw measuring balls
         if (state.geom.beta !== undefined && state.geom.alphaN !== undefined && state.geom.dmVal > 0) {
@@ -1366,7 +1457,7 @@ function _drawInMesh2D(canvas, gearPts, toolPts, gearCache, toolRes, rollPhase =
     }
 }
 
-function _computeAssemblyLayout(rollPhase) {
+function _computeAssemblyLayout(rollPhase, alignMode) {
     if (!window.assemblyCache || window.assemblyCache.length === 0) return null;
     const config = document.getElementById('gear-config')?.value || 'pair';
     const gearCount = (config === 'pair') ? 2 : ((config === 'planetary' || config === '3-train') ? 3 : 4);
@@ -1374,6 +1465,8 @@ function _computeAssemblyLayout(rollPhase) {
     const aw1 = parseFloat(document.getElementById('aw1')?.value) || 50;
     const aw2 = parseFloat(document.getElementById('aw2')?.value) || 50;
     const aw3 = parseFloat(document.getElementById('aw3')?.value) || 50;
+    // In planetary mode, the planet-ring mesh center distance is aw1
+    const awMesh2 = (config === 'planetary') ? aw1 : aw2;
 
     const g1 = window.assemblyCache[1];
     if (!g1 || !g1.cache) return null;
@@ -1381,8 +1474,6 @@ function _computeAssemblyLayout(rollPhase) {
     const z1 = Math.abs(g1.cache.z || 20);
     const phi = (rollPhase || 0) * (2 * Math.PI / z1); // driver rotation in radians
 
-    // All teeth generated by assembleToothProfile are centered on +y axis (angle Math.PI/2).
-    // Rotating by -Math.PI/2 aligns tooth 0 exactly along the +x axis (angle 0).
     const baseRot = -Math.PI / 2;
     const gearInstances = [];
 
@@ -1416,29 +1507,175 @@ function _computeAssemblyLayout(rollPhase) {
     let z1_signed = g1.cache.z || 20;
     let z2_signed = 20, z3_signed = 20, z4_signed = 20;
     let z2 = 20, z3 = 20, z4 = 20;
-    const k_rot = [0, 1]; // 1-based indexing for matching gear indices
-    const rot1_static = baseRot;
+    const k_rot = [0, 1]; // 1-based indexing
+    const base_rot1_static = baseRot;
 
-    // Gear 1 (Driver / Sun) at (0, 0)
-    gearInstances.push({
-        idx: 1,
-        x: 0,
-        y: 0,
-        rot_static: rot1_static,
-        k_rot: k_rot[1],
-        rot: baseRot + phi,
-        data: g1,
-        col: '#3498db'
-    });
-
-    // Gear 2 (Planet / Driven)
     const g2 = window.assemblyCache[2];
     if (g2 && g2.cache && gearCount >= 2) {
         z2_signed = g2.cache.z || 20;
         z2 = Math.abs(z2_signed);
         const s1 = (z1_signed < 0 || z2_signed < 0) ? 1 : -1;
         k_rot[2] = k_rot[1] * s1 * (Math.abs(z1_signed) / z2);
+    }
+    const g3 = window.assemblyCache[3];
+    if (g3 && g3.cache && gearCount >= 3) {
+        z3_signed = g3.cache.z || 20;
+        if (config === 'planetary') {
+            z3_signed = -Math.abs(z3_signed);
+        }
+        z3 = Math.abs(z3_signed);
+        const s2 = (z2_signed < 0 || z3_signed < 0) ? 1 : -1;
+        k_rot[3] = (k_rot[2] ?? -1) * s2 * (z2 / z3);
+    }
+    const g4 = window.assemblyCache[4];
+    if (g4 && g4.cache && gearCount >= 4) {
+        z4_signed = g4.cache.z || 20;
+        z4 = Math.abs(z4_signed);
+        const s3 = (z3_signed < 0 || z4_signed < 0) ? 1 : -1;
+        k_rot[4] = (k_rot[3] ?? -1) * s3 * (z3 / z4);
+    }
 
+    // Determine backlash take-up offsets sequentially:
+    // Gear 1 remains stationary. Remaining gears sequentially take up backlash.
+    const mode = alignMode || (window.canvasStates && window.canvasStates['canvas-assembly']?.alignMode) || 'center';
+    let deltaTheta2 = 0;
+    let deltaTheta3_backlash = 0;
+    let deltaTheta4_backlash = 0;
+
+    if (mode === 'ccw' || mode === 'cw') {
+        const sign = (mode === 'ccw') ? 1 : -1;
+        const inv = (a) => Math.tan(a) - a;
+
+        // Mesh 1: G1 and G2 (Rotate G2 relative to stationary G1)
+        if (g1 && g2 && g1.cache && g2.cache) {
+            const c1 = g1.cache, c2 = g2.cache;
+            const db1 = Math.abs(c1.db), db2 = Math.abs(c2.db);
+            const d1 = Math.abs(c1.d), d2 = Math.abs(c2.d);
+            const aTRad = (c1.alpha_t || 20) * (Math.PI / 180);
+            const isInt2 = z2_signed < 0;
+
+            let cosAW1, dw1, dw2, pwt1, swt1, jt1;
+            if (!isInt2) {
+                cosAW1 = (db1 + db2) / (2 * aw1);
+                if (cosAW1 > 0 && cosAW1 <= 1) {
+                    const aW1 = Math.acos(cosAW1);
+                    dw1 = db1 / cosAW1;
+                    dw2 = db2 / cosAW1;
+                    pwt1 = (Math.PI * dw1) / z1;
+                    swt1 = dw1 * (c1.st / d1 + inv(aTRad) - inv(aW1));
+                    const swt2 = dw2 * (c2.st / d2 + inv(aTRad) - inv(aW1));
+                    jt1 = pwt1 - (swt1 + swt2);
+                }
+            } else {
+                cosAW1 = Math.abs(db2 - db1) / (2 * aw1);
+                if (cosAW1 > 0 && cosAW1 <= 1) {
+                    const aW1 = Math.acos(cosAW1);
+                    dw1 = db1 / cosAW1;
+                    dw2 = db2 / cosAW1;
+                    pwt1 = (Math.PI * dw1) / z1;
+                    swt1 = dw1 * (c1.st / d1 + inv(aTRad) - inv(aW1));
+                    const swt2 = dw2 * (c2.st / d2 - inv(aTRad) + inv(aW1));
+                    jt1 = pwt1 - (swt1 + swt2);
+                }
+            }
+
+            if (jt1 && jt1 > 0 && dw2 > 0) {
+                deltaTheta2 = sign * (jt1 / dw2);
+            }
+        }
+
+        // Mesh 2: G2 and G3 (Rotate G3 relative to G2)
+        if (g2 && g3 && g2.cache && g3.cache && gearCount >= 3) {
+            const c2 = g2.cache, c3 = g3.cache;
+            const db2 = Math.abs(c2.db), db3 = Math.abs(c3.db);
+            const d2 = Math.abs(c2.d), d3 = Math.abs(c3.d);
+            const aTRad = (c2.alpha_t || 20) * (Math.PI / 180);
+            const isInt3 = (config === 'planetary') || (z3_signed < 0);
+
+            let cosAW2, dw2_3, dw3, pwt2, swt2_3, jt2;
+            if (!isInt3) {
+                cosAW2 = (db2 + db3) / (2 * awMesh2);
+                if (cosAW2 > 0 && cosAW2 <= 1) {
+                    const aW2 = Math.acos(cosAW2);
+                    dw2_3 = db2 / cosAW2;
+                    dw3 = db3 / cosAW2;
+                    pwt2 = (Math.PI * dw3) / z3;
+                    swt2_3 = dw2_3 * (c2.st / d2 + inv(aTRad) - inv(aW2));
+                    const swt3 = dw3 * (c3.st / d3 + inv(aTRad) - inv(aW2));
+                    jt2 = pwt2 - (swt2_3 + swt3);
+                }
+            } else {
+                cosAW2 = Math.abs(db3 - db2) / (2 * awMesh2);
+                if (cosAW2 > 0 && cosAW2 <= 1) {
+                    const aW2 = Math.acos(cosAW2);
+                    dw2_3 = db2 / cosAW2;
+                    dw3 = db3 / cosAW2;
+                    pwt2 = (Math.PI * dw3) / z3;
+                    swt2_3 = dw2_3 * (c2.st / d2 + inv(aTRad) - inv(aW2));
+                    const swt3 = dw3 * (c3.st / d3 - inv(aTRad) + inv(aW2));
+                    jt2 = pwt2 - (swt2_3 + swt3);
+                }
+            }
+
+            if (jt2 && jt2 > 0 && dw3 > 0) {
+                deltaTheta3_backlash = isInt3 ? (sign * (jt2 / dw3)) : (-sign * (jt2 / dw3));
+            }
+        }
+
+        // Mesh 3: G3 and G4 (Rotate G4 relative to G3)
+        if (g3 && g4 && g3.cache && g4.cache && gearCount >= 4) {
+            const c3 = g3.cache, c4 = g4.cache;
+            const db3 = Math.abs(c3.db), db4 = Math.abs(c4.db);
+            const d3 = Math.abs(c3.d), d4 = Math.abs(c4.d);
+            const aTRad = (c3.alpha_t || 20) * (Math.PI / 180);
+            const isInt4 = z4_signed < 0;
+
+            let cosAW3, dw3_4, dw4, pwt3, swt3_4, jt3;
+            if (!isInt4) {
+                cosAW3 = (db3 + db4) / (2 * aw3);
+                if (cosAW3 > 0 && cosAW3 <= 1) {
+                    const aW3 = Math.acos(cosAW3);
+                    dw3_4 = db3 / cosAW3;
+                    dw4 = db4 / cosAW3;
+                    pwt3 = (Math.PI * dw4) / z4;
+                    swt3_4 = dw3_4 * (c3.st / d3 + inv(aTRad) - inv(aW3));
+                    const swt4 = dw4 * (c4.st / d4 + inv(aTRad) - inv(aW3));
+                    jt3 = pwt3 - (swt3_4 + swt4);
+                }
+            } else {
+                cosAW3 = Math.abs(db4 - db3) / (2 * aw3);
+                if (cosAW3 > 0 && cosAW3 <= 1) {
+                    const aW3 = Math.acos(cosAW3);
+                    dw3_4 = db3 / cosAW3;
+                    dw4 = db4 / cosAW3;
+                    pwt3 = (Math.PI * dw4) / z4;
+                    swt3_4 = dw3_4 * (c3.st / d3 + inv(aTRad) - inv(aW3));
+                    const swt4 = dw4 * (c4.st / d4 - inv(aTRad) + inv(aW3));
+                    jt3 = pwt3 - (swt3_4 + swt4);
+                }
+            }
+
+            if (jt3 && jt3 > 0 && dw4 > 0) {
+                deltaTheta4_backlash = sign * (jt3 / dw4);
+            }
+        }
+    }
+
+    // Gear 1 (Driver / Sun) at (0, 0) - remains stationary as reference
+    const rot1_static = base_rot1_static;
+    gearInstances.push({
+        idx: 1,
+        x: 0,
+        y: 0,
+        rot_static: rot1_static,
+        k_rot: k_rot[1],
+        rot: rot1_static + phi,
+        data: g1,
+        col: '#3498db'
+    });
+
+    // Gear 2 (Planet / Driven) - rotates by deltaTheta2 to take up backlash with Gear 1
+    if (g2 && g2.cache && gearCount >= 2) {
         let numPlanets = 1;
         if (config === 'planetary') {
             const npEl = document.getElementById('num-planets');
@@ -1453,7 +1690,8 @@ function _computeAssemblyLayout(rollPhase) {
             const g2_y = signedAw(z1_signed, z2_signed, aw1) * Math.sin(theta);
 
             const [contact_dir_1, contact_dir_2] = getContactDirs(0, 0, z1_signed, g2_x, g2_y, z2_signed);
-            const rot2_static = rotAlign(z2_signed, contact_dir_2, z1_signed, contact_dir_1, rot1_static);
+            const rot2_nominal = rotAlign(z2_signed, contact_dir_2, z1_signed, contact_dir_1, rot1_static);
+            const rot2_static = rot2_nominal + deltaTheta2;
             const rot2 = rot2_static + phi * k_rot[2];
 
             gearInstances.push({
@@ -1469,26 +1707,20 @@ function _computeAssemblyLayout(rollPhase) {
         }
     }
 
-    // Gear 3
+    // Gear 3 (Ring / Idler) - aligned to actual Gear 2 position and takes up Mesh 2 backlash
     let rot3_static = baseRot;
-    const g3 = window.assemblyCache[3];
     if (g3 && g3.cache && gearCount >= 3) {
-        z3_signed = g3.cache.z || 20;
-        z3 = Math.abs(z3_signed);
-        const s2 = (z2_signed < 0 || z3_signed < 0) ? 1 : -1;
-        k_rot[3] = (k_rot[2] ?? -1) * s2 * (z2 / z3);
-
-        // Reference G2 static rotation at theta = 0
         const g2_x_0 = signedAw(z1_signed, z2_signed, aw1);
         const [contact_dir_1_for_g2, contact_dir_2_for_g2] = getContactDirs(0, 0, z1_signed, g2_x_0, 0, z2_signed);
-        const rot2_static_0 = rotAlign(z2_signed, contact_dir_2_for_g2, z1_signed, contact_dir_1_for_g2, rot1_static);
+        const rot2_static_0 = rotAlign(z2_signed, contact_dir_2_for_g2, z1_signed, contact_dir_1_for_g2, rot1_static) + deltaTheta2;
 
         if (config === 'planetary') {
-            const x3 = g2_x_0 + signedAw(z2_signed, z3_signed, aw2);
+            const x3 = g2_x_0 + signedAw(z2_signed, z3_signed, awMesh2);
             const y3 = 0;
 
             const [contact_dir_2, contact_dir_3] = getContactDirs(g2_x_0, 0, z2_signed, x3, y3, z3_signed);
-            rot3_static = rotAlign(z3_signed, contact_dir_3, z2_signed, contact_dir_2, rot2_static_0);
+            const rot3_nominal = rotAlign(z3_signed, contact_dir_3, z2_signed, contact_dir_2, rot2_static_0);
+            rot3_static = rot3_nominal + deltaTheta3_backlash;
             const rot3 = rot3_static + phi * k_rot[3];
             gearInstances.push({
                 idx: 3,
@@ -1501,13 +1733,13 @@ function _computeAssemblyLayout(rollPhase) {
                 col: '#9b59b6'
             });
         } else {
-            // Train
             const g2_x = signedAw(z1_signed, z2_signed, aw1);
-            const x3 = g2_x + signedAw(z2_signed, z3_signed, aw2);
+            const x3 = g2_x + signedAw(z2_signed, z3_signed, awMesh2);
             const y3 = 0;
 
             const [contact_dir_2, contact_dir_3] = getContactDirs(g2_x, 0, z2_signed, x3, y3, z3_signed);
-            rot3_static = rotAlign(z3_signed, contact_dir_3, z2_signed, contact_dir_2, rot2_static_0);
+            const rot3_nominal = rotAlign(z3_signed, contact_dir_3, z2_signed, contact_dir_2, rot2_static_0);
+            rot3_static = rot3_nominal + deltaTheta3_backlash;
             const rot3 = rot3_static + phi * k_rot[3];
             gearInstances.push({
                 idx: 3,
@@ -1522,21 +1754,16 @@ function _computeAssemblyLayout(rollPhase) {
         }
     }
 
-    // Gear 4
-    const g4 = window.assemblyCache[4];
+    // Gear 4 - aligned to actual Gear 3 position and takes up Mesh 3 backlash
     if (g4 && g4.cache && gearCount >= 4) {
-        z4_signed = g4.cache.z || 20;
-        z4 = Math.abs(z4_signed);
-        const s3 = (z3_signed < 0 || z4_signed < 0) ? 1 : -1;
-        k_rot[4] = (k_rot[3] ?? -1) * s3 * (z3 / z4);
-
         const g2_x = signedAw(z1_signed, z2_signed, aw1);
-        const x3 = g2_x + signedAw(z2_signed, z3_signed, aw2);
+        const x3 = g2_x + signedAw(z2_signed, z3_signed, awMesh2);
         const x4 = x3 + signedAw(z3_signed, z4_signed, aw3);
         const y4 = 0;
 
         const [contact_dir_3, contact_dir_4] = getContactDirs(x3, 0, z3_signed, x4, y4, z4_signed);
-        const rot4_static = rotAlign(z4_signed, contact_dir_4, z3_signed, contact_dir_3, rot3_static);
+        const rot4_nominal = rotAlign(z4_signed, contact_dir_4, z3_signed, contact_dir_3, rot3_static);
+        const rot4_static = rot4_nominal + deltaTheta4_backlash;
         const rot4 = rot4_static + phi * k_rot[4];
         gearInstances.push({
             idx: 4,
@@ -1550,7 +1777,7 @@ function _computeAssemblyLayout(rollPhase) {
         });
     }
 
-    return { gearInstances, phi, z1, k_rot, config };
+    return { gearInstances, phi, z1, k_rot, config, alignMode: mode };
 }
 window._computeAssemblyLayout = _computeAssemblyLayout;
 
@@ -1571,6 +1798,61 @@ function _syncAssemblyTo3D(rollPhase) {
 }
 window._syncAssemblyTo3D = _syncAssemblyTo3D;
 
+/**
+ * Sets independent gear backlash alignment mode ('center', 'ccw', 'cw')
+ * Rotates every other gear (G1, G3, etc.) independently relative to G2 to eliminate the backlash gap.
+ */
+function _setAssemblyAlignment(mode) {
+    if (!window.canvasStates) window.canvasStates = {};
+    if (!window.canvasStates['canvas-assembly']) {
+        window.canvasStates['canvas-assembly'] = { zoom: 1, offsetX: 0, offsetY: 0, rollPhase: 0, alignMode: 'center' };
+    }
+    window.canvasStates['canvas-assembly'].alignMode = mode;
+
+    if (typeof canvas3DStates !== 'undefined' && canvas3DStates['canvas-assembly-3d']) {
+        canvas3DStates['canvas-assembly-3d'].alignMode = mode;
+    }
+
+    // Update active button styling
+    const modes = ['ccw', 'center', 'cw'];
+    modes.forEach(m => {
+        const isSelected = (m === mode);
+        const btn2D = document.getElementById('align-' + m + '-assembly');
+        const btn3D = document.getElementById('align-' + m + '-assembly-3d');
+        [btn2D, btn3D].forEach(btn => {
+            if (btn) {
+                btn.style.backgroundColor = isSelected ? '#0d6efd' : '';
+                btn.style.color = isSelected ? '#fff' : '';
+                btn.style.borderColor = isSelected ? '#0d6efd' : '';
+            }
+        });
+    });
+
+    // Redraw 2D
+    const canvas2D = document.getElementById('canvas-assembly');
+    if (canvas2D && window.canvasStates['canvas-assembly']) {
+        const state2D = window.canvasStates['canvas-assembly'];
+        _drawFullAssembly2D(canvas2D, state2D);
+    }
+
+    // Update 3D assembly meshes with new rot_static
+    const state3D = typeof canvas3DStates !== 'undefined' ? canvas3DStates['canvas-assembly-3d'] : null;
+    if (state3D && state3D.assemblyMeshes && state3D.assemblyMeshes.length > 0) {
+        const layout = _computeAssemblyLayout(state3D.rollPhase || 0, mode);
+        if (layout && layout.gearInstances) {
+            layout.gearInstances.forEach((inst, idx) => {
+                const mesh = state3D.assemblyMeshes[idx];
+                if (mesh) {
+                    mesh.userData.rot_static = inst.rot_static;
+                    mesh.userData.k_rot = inst.k_rot;
+                    mesh.rotation.z = inst.rot;
+                }
+            });
+        }
+    }
+}
+window._setAssemblyAlignment = _setAssemblyAlignment;
+
 function _drawFullAssembly2D(canvas, state) {
     if (!canvas || !window.assemblyCache || window.assemblyCache.length === 0) return;
     const ctx = canvas.getContext('2d');
@@ -1578,7 +1860,7 @@ function _drawFullAssembly2D(canvas, state) {
     const H = canvas.height;
     ctx.clearRect(0, 0, W, H);
 
-    const layout = _computeAssemblyLayout(state.rollPhase || 0);
+    const layout = _computeAssemblyLayout(state.rollPhase || 0, state.alignMode || 'center');
     if (!layout || !layout.gearInstances || layout.gearInstances.length === 0) return;
     const { gearInstances } = layout;
 
@@ -1915,6 +2197,31 @@ function initGraphicsHandlers() {
                 cwBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startRotation(dirCW); });
                 cwBtn.addEventListener('touchend', stopRotation);
             }
+
+            // Align Backlash Buttons for 2D Assembly
+            if (id === 'canvas-assembly') {
+                const alignCcwBtn = document.getElementById('align-ccw-assembly');
+                const alignCenterBtn = document.getElementById('align-center-assembly');
+                const alignCwBtn = document.getElementById('align-cw-assembly');
+
+                if (alignCcwBtn) {
+                    alignCcwBtn.addEventListener('click', () => {
+                        _setAssemblyAlignment('ccw');
+                    });
+                }
+
+                if (alignCenterBtn) {
+                    alignCenterBtn.addEventListener('click', () => {
+                        _setAssemblyAlignment('center');
+                    });
+                }
+
+                if (alignCwBtn) {
+                    alignCwBtn.addEventListener('click', () => {
+                        _setAssemblyAlignment('cw');
+                    });
+                }
+            }
         }
 
         // Toggle Grid Button Handler
@@ -2060,6 +2367,8 @@ function exportGearDXF(canvasId, filename = 'gear_profile.dxf') {
     layerDef('CIRCLE_BASE', COLOR.magenta);
     layerDef('CIRCLE_ROOT', COLOR.blue);
     layerDef('CIRCLE_LOCATING_DIAMETER', COLOR.cyan);
+    layerDef('CIRCLE_SPAN_MEASUREMENT', COLOR.green);
+    layerDef('SPAN_MEASUREMENT_LINE', COLOR.green);
     layerDef('HOLE_PATTERN', COLOR.cyan);
     layerDef('MEASUREMENT_BALLS', COLOR.green);
 
@@ -2104,6 +2413,19 @@ function exportGearDXF(canvasId, filename = 'gear_profile.dxf') {
         addCircle('CIRCLE_FORM', geom.dFf);
         addCircle('CIRCLE_BASE', geom.db);
         addCircle('CIRCLE_ROOT', geom.df);
+        if (geom.dM_span && geom.dM_span > 0) {
+            addCircle('CIRCLE_SPAN_MEASUREMENT', geom.dM_span);
+        }
+        if (geom.spanPoints) {
+            g(0, 'LINE');
+            g(8, 'SPAN_MEASUREMENT_LINE');
+            g(10, geom.spanPoints.x1.toFixed(6));
+            g(20, geom.spanPoints.y1.toFixed(6));
+            g(30, 0.0);
+            g(11, geom.spanPoints.x2.toFixed(6));
+            g(21, geom.spanPoints.y2.toFixed(6));
+            g(31, 0.0);
+        }
     }
     if (di > 0) addCircle('CIRCLE_LOCATING_DIAMETER', di);
 

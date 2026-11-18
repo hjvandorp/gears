@@ -566,11 +566,12 @@
                         <div class="input-group">
                             <label for="reference-profile-1">Reference Profile</label>
                             <select id="reference-profile-1" title="placeholder mouseover text for Reference Profile">
-                                <option value="iso-a">ISO 53 Profile A</option>
-                                <option value="iso-b">ISO 53 Profile B</option>
-                                <option value="iso-c">ISO 53 Profile C</option>
-                                <option value="iso-d">ISO 53 Profile D</option>
                                 <option value="manual">Manual Input</option>
+                                <option value="iso-53a">ISO 53 Profile A</option>
+                                <option value="iso-53b">ISO 53 Profile B</option>
+                                <option value="iso-53c">ISO 53 Profile C</option>
+                                <option value="iso-53d">ISO 53 Profile D</option>
+                                <option value="B92.1-1996-30Flat-Side">ANSI B92.1-1996 30° Flat Root Side Fit</option>
                             </select>
                         </div>
                         <div class="input-group">
@@ -854,8 +855,14 @@
                                 </div>
                                 <div class="input-group">
                                     <label for="k-spanned-1">Number of Teeth Spanned (k)</label>
-                                    <input type="number" id="k-spanned-1" min="1" step="1" placeholder="e.g., 3"
-                                        title="The number of teeth spanned should be chosen such that the point of tangency is close to the mid-height of the teeth.">
+                                    <input type="number" id="k-spanned-1" min="2" step="1" placeholder="e.g., 3"
+                                        title="Number of teeth spanned (k). Allowed range is 2 to 50% of the tooth count. The ISO 21771 recommended range is displayed below.">
+                                    <div class="result-display"
+                                        style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
+                                        Recommended: <span id="k-min-1-out" style="font-weight: 500;">--</span>
+                                        <span style="font-weight: 500;">to</span>
+                                        <span id="k-max-1-out" style="font-weight: 500;">--</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -920,8 +927,14 @@
                                 </div>
                                 <div class="input-group">
                                     <label for="k-spanned-2">Number of Teeth Spanned (k)</label>
-                                    <input type="number" id="k-spanned-2" min="1" step="1" placeholder="e.g., 3"
-                                        title="The number of teeth spanned should be chosen such that the point of tangency is close to the mid-height of the teeth.">
+                                    <input type="number" id="k-spanned-2" min="2" step="1" placeholder="e.g., 3"
+                                        title="Number of teeth spanned (k). Allowed range is 2 to 50% of the tooth count. The ISO 21771 recommended range is displayed below.">
+                                    <div class="result-display"
+                                        style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
+                                        Recommended: <span id="k-min-2-out" style="font-weight: 500;">--</span>
+                                        <span style="font-weight: 500;">to</span>
+                                        <span id="k-max-2-out" style="font-weight: 500;">--</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -986,8 +999,14 @@
                                 </div>
                                 <div class="input-group">
                                     <label for="k-spanned-3">Number of Teeth Spanned (k)</label>
-                                    <input type="number" id="k-spanned-3" min="1" step="1" placeholder="e.g., 3"
-                                        title="The number of teeth spanned should be chosen such that the point of tangency is close to the mid-height of the teeth.">
+                                    <input type="number" id="k-spanned-3" min="2" step="1" placeholder="e.g., 3"
+                                        title="Number of teeth spanned (k). Allowed range is 2 to 50% of the tooth count. The ISO 21771 recommended range is displayed below.">
+                                    <div class="result-display"
+                                        style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
+                                        Recommended: <span id="k-min-3-out" style="font-weight: 500;">--</span>
+                                        <span style="font-weight: 500;">to</span>
+                                        <span id="k-max-3-out" style="font-weight: 500;">--</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1054,8 +1073,14 @@
                                 </div>
                                 <div class="input-group">
                                     <label for="k-spanned-4">Number of Teeth Spanned (k)</label>
-                                    <input type="number" id="k-spanned-4" min="1" step="1" placeholder="e.g., 3"
-                                        title="The number of teeth spanned should be chosen such that the point of tangency is close to the mid-height of the teeth.">
+                                    <input type="number" id="k-spanned-4" min="2" step="1" placeholder="e.g., 3"
+                                        title="Number of teeth spanned (k). Allowed range is 2 to 50% of the tooth count. The ISO 21771 recommended range is displayed below.">
+                                    <div class="result-display"
+                                        style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
+                                        Recommended: <span id="k-min-4-out" style="font-weight: 500;">--</span>
+                                        <span style="font-weight: 500;">to</span>
+                                        <span id="k-max-4-out" style="font-weight: 500;">--</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1204,7 +1229,7 @@
                                 <div class="result-display">
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">&plusmn;</span><span
-                                        id="fHalpha-2-out"
+                                        id="fHbeta-2-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
@@ -1483,6 +1508,25 @@
                                 </div>
                             </div>
                             <div class="input-group">
+                                <label>Number of Teeth Spanned (k)</label>
+                                <div class="result-display">
+                                    <span id="k-spanned-1-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="wk-1-label">Span Measurement (W<sub>k</sub>)</label>
+                                <div class="result-display">
+                                    <span id="wk-min-1-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                    <span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
+                                    <span id="wk-max-1-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
                                 <label>V-Circle at Maximum Tooth Thickness</label>
                                 <div class="result-display">
                                     <span id="dv-max-1-out"
@@ -1576,6 +1620,25 @@
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="md-max-2-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label>Number of Teeth Spanned (k)</label>
+                                <div class="result-display">
+                                    <span id="k-spanned-2-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="wk-2-label">Span Measurement (W<sub>k</sub>)</label>
+                                <div class="result-display">
+                                    <span id="wk-min-2-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                    <span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
+                                    <span id="wk-max-2-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
                                     <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
@@ -1679,6 +1742,25 @@
                                 </div>
                             </div>
                             <div class="input-group">
+                                <label>Number of Teeth Spanned (k)</label>
+                                <div class="result-display">
+                                    <span id="k-spanned-3-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="wk-3-label">Span Measurement (W<sub>k</sub>)</label>
+                                <div class="result-display">
+                                    <span id="wk-min-3-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                    <span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
+                                    <span id="wk-max-3-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
                                 <label>V-Circle at Maximum Tooth Thickness</label>
                                 <div class="result-display">
                                     <span id="dv-max-3-out"
@@ -1772,6 +1854,25 @@
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="md-max-4-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label>Number of Teeth Spanned (k)</label>
+                                <div class="result-display">
+                                    <span id="k-spanned-4-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="wk-4-label">Span Measurement (W<sub>k</sub>)</label>
+                                <div class="result-display">
+                                    <span id="wk-min-4-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                    <span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
+                                    <span id="wk-max-4-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
                                     <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
@@ -2626,7 +2727,15 @@
                                     <button class="action-btn" id="export-dxf-1"
                                         style="font-size: 0.8rem; padding: 4px 10px;">Export DXF</button>
                                     <button class="action-btn" id="popout-2d-1"
-                                        style="font-size: 0.8rem; padding: 4px 10px;" title="Open in a separate window" onclick="openPopout('canvas-2d-1')">&#x29C9; Pop Out</button>
+                                        style="font-size: 0.8rem; padding: 4px 10px;" title="Open in a separate window"
+                                        onclick="openPopout('canvas-2d-1')">&#x29C9; Pop Out</button>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #adb5bd; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+                                    <span><span style="color: #e74c3c; font-weight: bold;">&mdash;&mdash;</span> Tip (d<sub>a</sub>)</span>
+                                    <span><span style="color: #f1c40f; font-weight: bold;">&mdash;&mdash;</span> Form (d<sub>Ff</sub>)</span>
+                                    <span><span style="color: #9b59b6; font-weight: bold;">&mdash;&mdash;</span> Base (d<sub>b</sub>)</span>
+                                    <span><span style="color: #3498db; font-weight: bold;">&mdash;&mdash;</span> Root (d<sub>f</sub>)</span>
+                                    <span><span style="color: #2ecc71; font-weight: bold;">&mdash;&mdash;</span> Span (d<sub>M</sub>): <span id="dm-span-1-val" style="font-weight: 600; color: #2ecc71;">--</span></span>
                                 </div>
                             </div>
                         </div>
@@ -2645,7 +2754,15 @@
                                     <button class="action-btn" id="export-dxf-2"
                                         style="font-size: 0.8rem; padding: 4px 10px;">Export DXF</button>
                                     <button class="action-btn" id="popout-2d-2"
-                                        style="font-size: 0.8rem; padding: 4px 10px;" title="Open in a separate window" onclick="openPopout('canvas-2d-2')">&#x29C9; Pop Out</button>
+                                        style="font-size: 0.8rem; padding: 4px 10px;" title="Open in a separate window"
+                                        onclick="openPopout('canvas-2d-2')">&#x29C9; Pop Out</button>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #adb5bd; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+                                    <span><span style="color: #e74c3c; font-weight: bold;">&mdash;&mdash;</span> Tip (d<sub>a</sub>)</span>
+                                    <span><span style="color: #f1c40f; font-weight: bold;">&mdash;&mdash;</span> Form (d<sub>Ff</sub>)</span>
+                                    <span><span style="color: #9b59b6; font-weight: bold;">&mdash;&mdash;</span> Base (d<sub>b</sub>)</span>
+                                    <span><span style="color: #3498db; font-weight: bold;">&mdash;&mdash;</span> Root (d<sub>f</sub>)</span>
+                                    <span><span style="color: #2ecc71; font-weight: bold;">&mdash;&mdash;</span> Span (d<sub>M</sub>): <span id="dm-span-2-val" style="font-weight: 600; color: #2ecc71;">--</span></span>
                                 </div>
                             </div>
                         </div>
@@ -2664,7 +2781,15 @@
                                     <button class="action-btn" id="export-dxf-3"
                                         style="font-size: 0.8rem; padding: 4px 10px;">Export DXF</button>
                                     <button class="action-btn" id="popout-2d-3"
-                                        style="font-size: 0.8rem; padding: 4px 10px;" title="Open in a separate window" onclick="openPopout('canvas-2d-3')">&#x29C9; Pop Out</button>
+                                        style="font-size: 0.8rem; padding: 4px 10px;" title="Open in a separate window"
+                                        onclick="openPopout('canvas-2d-3')">&#x29C9; Pop Out</button>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #adb5bd; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+                                    <span><span style="color: #e74c3c; font-weight: bold;">&mdash;&mdash;</span> Tip (d<sub>a</sub>)</span>
+                                    <span><span style="color: #f1c40f; font-weight: bold;">&mdash;&mdash;</span> Form (d<sub>Ff</sub>)</span>
+                                    <span><span style="color: #9b59b6; font-weight: bold;">&mdash;&mdash;</span> Base (d<sub>b</sub>)</span>
+                                    <span><span style="color: #3498db; font-weight: bold;">&mdash;&mdash;</span> Root (d<sub>f</sub>)</span>
+                                    <span><span style="color: #2ecc71; font-weight: bold;">&mdash;&mdash;</span> Span (d<sub>M</sub>): <span id="dm-span-3-val" style="font-weight: 600; color: #2ecc71;">--</span></span>
                                 </div>
                             </div>
                         </div>
@@ -2683,7 +2808,15 @@
                                     <button class="action-btn" id="export-dxf-4"
                                         style="font-size: 0.8rem; padding: 4px 10px;">Export DXF</button>
                                     <button class="action-btn" id="popout-2d-4"
-                                        style="font-size: 0.8rem; padding: 4px 10px;" title="Open in a separate window" onclick="openPopout('canvas-2d-4')">&#x29C9; Pop Out</button>
+                                        style="font-size: 0.8rem; padding: 4px 10px;" title="Open in a separate window"
+                                        onclick="openPopout('canvas-2d-4')">&#x29C9; Pop Out</button>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #adb5bd; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+                                    <span><span style="color: #e74c3c; font-weight: bold;">&mdash;&mdash;</span> Tip (d<sub>a</sub>)</span>
+                                    <span><span style="color: #f1c40f; font-weight: bold;">&mdash;&mdash;</span> Form (d<sub>Ff</sub>)</span>
+                                    <span><span style="color: #9b59b6; font-weight: bold;">&mdash;&mdash;</span> Base (d<sub>b</sub>)</span>
+                                    <span><span style="color: #3498db; font-weight: bold;">&mdash;&mdash;</span> Root (d<sub>f</sub>)</span>
+                                    <span><span style="color: #2ecc71; font-weight: bold;">&mdash;&mdash;</span> Span (d<sub>M</sub>): <span id="dm-span-4-val" style="font-weight: 600; color: #2ecc71;">--</span></span>
                                 </div>
                             </div>
                         </div>
@@ -2765,6 +2898,17 @@
                                 <button class="action-btn" id="rotate-cw-assembly"
                                     style="font-size: 0.85rem; padding: 5px 12px;" title="Hold to rotate clockwise">↻
                                     CW</button>
+                                <button class="action-btn" id="align-ccw-assembly"
+                                    style="font-size: 0.85rem; padding: 5px 12px;"
+                                    title="Hold Gear 1 stationary and sequentially take up backlash CCW">Align
+                                    CCW</button>
+                                <button class="action-btn" id="align-center-assembly"
+                                    style="font-size: 0.85rem; padding: 5px 12px; background-color: #0d6efd; color: #fff; border-color: #0d6efd;"
+                                    title="Center teeth to split backlash evenly (nominal)">Align Center</button>
+                                <button class="action-btn" id="align-cw-assembly"
+                                    style="font-size: 0.85rem; padding: 5px 12px;"
+                                    title="Hold Gear 1 stationary and sequentially take up backlash CW">Align
+                                    CW</button>
                                 <span style="font-size: 0.85rem; color: #adb5bd;">Speed (teeth/s):</span>
                                 <input type="number" id="rotate-speed-assembly" value="1" min="0.1" step="0.5"
                                     style="width: 60px; font-size: 0.85rem; padding: 3px 6px; text-align: center; background: #2b3035; border: 1px solid #495057; color: #fff; border-radius: 4px;"
@@ -2774,7 +2918,8 @@
                                 <button class="action-btn" id="box-zoom-assembly"
                                     style="font-size: 0.85rem; padding: 5px 12px;">Box Zoom</button>
                                 <button class="action-btn" id="popout-assembly"
-                                    style="font-size: 0.85rem; padding: 5px 12px;" title="Open in a separate window" onclick="openPopout('canvas-assembly')">&#x29C9; Pop Out</button>
+                                    style="font-size: 0.85rem; padding: 5px 12px;" title="Open in a separate window"
+                                    onclick="openPopout('canvas-assembly')">&#x29C9; Pop Out</button>
                             </div>
                         </div>
                     </div>
@@ -2796,6 +2941,17 @@
                                     title="Hold to rotate counter-clockwise">↺ CCW</button>
                                 <button class="action-btn" id="rotate-cw-assembly-3d"
                                     style="font-size: 0.85rem; padding: 5px 12px;" title="Hold to rotate clockwise">↻
+                                    CW</button>
+                                <button class="action-btn" id="align-ccw-assembly-3d"
+                                    style="font-size: 0.85rem; padding: 5px 12px;"
+                                    title="Hold Gear 1 stationary and sequentially take up backlash CCW">Align
+                                    CCW</button>
+                                <button class="action-btn" id="align-center-assembly-3d"
+                                    style="font-size: 0.85rem; padding: 5px 12px; background-color: #0d6efd; color: #fff; border-color: #0d6efd;"
+                                    title="Center teeth to split backlash evenly (nominal)">Align Center</button>
+                                <button class="action-btn" id="align-cw-assembly-3d"
+                                    style="font-size: 0.85rem; padding: 5px 12px;"
+                                    title="Hold Gear 1 stationary and sequentially take up backlash CW">Align
                                     CW</button>
                                 <span style="font-size: 0.85rem; color: #adb5bd;">Speed (teeth/s):</span>
                                 <input type="number" id="rotate-speed-assembly-3d" value="1" min="0.1" step="0.5"
@@ -2839,7 +2995,8 @@
                                     <button class="action-btn" id="box-zoom-inmesh-1"
                                         style="font-size: 0.8rem; padding: 4px 8px;">Box Zoom</button>
                                     <button class="action-btn" id="popout-inmesh-1"
-                                        style="font-size: 0.8rem; padding: 4px 8px;" title="Open in a separate window" onclick="openPopout('canvas-inmesh-1')">&#x29C9; Pop Out</button>
+                                        style="font-size: 0.8rem; padding: 4px 8px;" title="Open in a separate window"
+                                        onclick="openPopout('canvas-inmesh-1')">&#x29C9; Pop Out</button>
                                 </div>
                             </div>
                         </div>
@@ -2867,7 +3024,8 @@
                                     <button class="action-btn" id="box-zoom-inmesh-2"
                                         style="font-size: 0.8rem; padding: 4px 8px;">Box Zoom</button>
                                     <button class="action-btn" id="popout-inmesh-2"
-                                        style="font-size: 0.8rem; padding: 4px 8px;" title="Open in a separate window" onclick="openPopout('canvas-inmesh-2')">&#x29C9; Pop Out</button>
+                                        style="font-size: 0.8rem; padding: 4px 8px;" title="Open in a separate window"
+                                        onclick="openPopout('canvas-inmesh-2')">&#x29C9; Pop Out</button>
                                 </div>
                             </div>
                         </div>
@@ -2895,7 +3053,8 @@
                                     <button class="action-btn" id="box-zoom-inmesh-3"
                                         style="font-size: 0.8rem; padding: 4px 8px;">Box Zoom</button>
                                     <button class="action-btn" id="popout-inmesh-3"
-                                        style="font-size: 0.8rem; padding: 4px 8px;" title="Open in a separate window" onclick="openPopout('canvas-inmesh-3')">&#x29C9; Pop Out</button>
+                                        style="font-size: 0.8rem; padding: 4px 8px;" title="Open in a separate window"
+                                        onclick="openPopout('canvas-inmesh-3')">&#x29C9; Pop Out</button>
                                 </div>
                             </div>
                         </div>
@@ -2923,7 +3082,8 @@
                                     <button class="action-btn" id="box-zoom-inmesh-4"
                                         style="font-size: 0.8rem; padding: 4px 8px;">Box Zoom</button>
                                     <button class="action-btn" id="popout-inmesh-4"
-                                        style="font-size: 0.8rem; padding: 4px 8px;" title="Open in a separate window" onclick="openPopout('canvas-inmesh-4')">&#x29C9; Pop Out</button>
+                                        style="font-size: 0.8rem; padding: 4px 8px;" title="Open in a separate window"
+                                        onclick="openPopout('canvas-inmesh-4')">&#x29C9; Pop Out</button>
                                 </div>
                             </div>
                         </div>

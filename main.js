@@ -479,6 +479,46 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Reference Profile Autofill Logic (ISO 53)
+    const REFERENCE_PROFILES = {
+        'manual': null,
+        'iso-53a': { dedendum: 1.25, rootRadius: 0.38, addendum: 1.00 },
+        'iso-53b': { dedendum: 1.25, rootRadius: 0.30, addendum: 1.00 },
+        'iso-53c': { dedendum: 1.25, rootRadius: 0.25, addendum: 1.00 },
+        'iso-53d': { dedendum: 1.00, rootRadius: 0.39, addendum: 1.00 },
+        'B92.1-1996-30Flat-Side': { dedendum: 0.675, rootRadius: 0.2, addendum: 0.5 },
+    };
+
+    for (let i = 1; i <= 4; i++) {
+        const refProfileSelect = document.getElementById('reference-profile-' + i);
+        const dedendumInput = document.getElementById('dedendum-coeff-' + i);
+        const rootRadiusInput = document.getElementById('root-radius-coeff-' + i);
+        const addendumInput = document.getElementById('addendum-coeff-' + i);
+
+        if (!refProfileSelect || !dedendumInput || !rootRadiusInput || !addendumInput) continue;
+
+        const applyProfile = () => {
+            const profile = REFERENCE_PROFILES[refProfileSelect.value];
+            if (profile) {
+                dedendumInput.value = profile.dedendum;
+                rootRadiusInput.value = profile.rootRadius;
+                addendumInput.value = profile.addendum;
+                dedendumInput.readOnly = true;
+                rootRadiusInput.readOnly = true;
+                addendumInput.readOnly = true;
+            } else {
+                // Manual input — keep existing values, just unlock
+                dedendumInput.readOnly = false;
+                rootRadiusInput.readOnly = false;
+                addendumInput.readOnly = false;
+            }
+        };
+
+        refProfileSelect.addEventListener('change', applyProfile);
+        // Apply on page load
+        applyProfile();
+    }
+
     // ISO 6336-5 Material Configuration and Logic
     const ISO_MATERIALS = [
         { key: 'Eh', label: 'Eh - Case hardened wrought steels', defaultHardness: 730 },
@@ -1637,6 +1677,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const dvMaxDisplay = document.getElementById('dv-max-' + i + '-out');
 
             if (xeMaxDisplay && xeMinDisplay) {
+                let currentDb = NaN;
+                let currentDa = NaN;
+                let currentDff = NaN;
                 const zVal = parseFloat(document.getElementById('z' + i) ? document.getElementById('z' + i).value : NaN);
                 const cutterEl = document.getElementById('cutter-teeth-' + i);
                 const toolTypeEl = document.getElementById('tool-type-' + i);
@@ -1761,11 +1804,13 @@ document.addEventListener('DOMContentLoaded', () => {
                             const cosBeta = Math.cos(Math.abs(beta) * Math.PI / 180);
                             const d = (Math.abs(zVal) * mn) / cosBeta;
                             const dbRes = calculateBaseDiameter(d, alphaT);
+                            if (dbRes.success) currentDb = dbRes.value;
                             const dfMaxRes = calculateRootDiameter(d, zVal, hfPCoeff, resMax.value, mn);
                             const daRes = calculateTipDiameter(d, zVal, haPCoeff, xNom, kCoeff, mn);
                             let dA = NaN;
                             if (daRes.success) {
                                 dA = daRes.value; // For both external (positive zVal where daMax = baseTipDia) and internal (negative zVal where daMin = baseTipDia)
+                                currentDa = dA;
                             }
 
                             const tanAlphaN = Math.tan(alphaN * Math.PI / 180);
@@ -1796,6 +1841,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                     const v1 = dffRes1.value;
                                     const v2 = dffRes2.value;
                                     const maxDff = Math.max(v1, v2);
+                                    currentDff = maxDff;
                                     dffDisplay.textContent = maxDff.toFixed(3);
                                     dffDisplay.style.color = '#0056b3';
 
@@ -1839,6 +1885,29 @@ document.addEventListener('DOMContentLoaded', () => {
                                         const dmVal = parseFloat(document.getElementById('dm-' + i)?.value) || 0;
                                         const bVal = parseFloat(document.getElementById('b' + i)?.value) || 10;
                                         const gBeta = gearBetas[i - 1] || 0;
+
+                                        // Calculate Measurement Diameter for Span Measurement (dM)
+                                        let dMSpan = null;
+                                        const kSpannedInputEarly = document.getElementById('k-spanned-' + i);
+                                        const kValEarly = kSpannedInputEarly ? parseInt(kSpannedInputEarly.value, 10) : NaN;
+                                        if (!isNaN(kValEarly) && kValEarly >= 2 && kValEarly <= Math.floor(0.5 * Math.abs(zVal))) {
+                                            const wkRes1Early = calculateSpanMeasurement(mn, alphaN, alphaT, zVal, resMax.value, kValEarly);
+                                            const wkRes2Early = calculateSpanMeasurement(mn, alphaN, alphaT, zVal, resMin.value, kValEarly);
+                                            if (wkRes1Early.success && wkRes2Early.success) {
+                                                const wkMaxE = Math.max(wkRes1Early.value, wkRes2Early.value);
+                                                const wkMinE = Math.min(wkRes1Early.value, wkRes2Early.value);
+                                                const Wkm = (wkMaxE + wkMinE) / 2;
+                                                const dMSpanRes = calculateSpanMeasurementDiameter(db, Wkm, Math.abs(beta), alphaT);
+                                                if (dMSpanRes.success) {
+                                                    dMSpan = dMSpanRes.value;
+                                                }
+                                            }
+                                        }
+                                        const dmSpanLegend = document.getElementById('dm-span-' + i + '-val');
+                                        if (dmSpanLegend) {
+                                            dmSpanLegend.textContent = dMSpan !== null ? `${dMSpan.toFixed(3)} mm` : '--';
+                                        }
+
                                         gearGeomCache[i] = {
                                             z: zVal,
                                             mn: mn,
@@ -1855,7 +1924,9 @@ document.addEventListener('DOMContentLoaded', () => {
                                             holePattern: holePattern,
                                             beta: beta,
                                             alphaN: alphaN,
-                                            dmVal: dmVal
+                                            dmVal: dmVal,
+                                            dM_span: dMSpan,
+                                            kVal: kValEarly
                                         };
 
                                         if (typeof calculateGearProfile === 'function') {
@@ -2073,6 +2144,119 @@ document.addEventListener('DOMContentLoaded', () => {
                             mdMaxDisplay.style.color = '#6c757d';
                             mdMinDisplay.style.color = '#6c757d';
                         }
+
+                        // 7.2. Span Measurement (Wk) & Usable Teeth Spanned (k_min, k_max)
+                        const kMinDisplay = document.getElementById('k-min-' + i + '-out');
+                        const kMaxDisplay = document.getElementById('k-max-' + i + '-out');
+                        const wkMinDisplay = document.getElementById('wk-min-' + i + '-out');
+                        const wkMaxDisplay = document.getElementById('wk-max-' + i + '-out');
+                        const kSpannedInput = document.getElementById('k-spanned-' + i);
+
+                        const absZ = Math.abs(zVal);
+                        const kAllowedMin = 2;
+                        const kAllowedMax = Math.floor(0.5 * absZ);
+
+                        if (kSpannedInput) {
+                            kSpannedInput.min = kAllowedMin;
+                            kSpannedInput.max = kAllowedMax;
+                        }
+
+                        // Calculate ISO 21771 recommended span tooth count range
+                        if (!isNaN(zVal) && !isNaN(mn) && !isNaN(alphaN) && !isNaN(alphaT) && !isNaN(xNom) &&
+                            !isNaN(currentDff) && !isNaN(currentDa) && !isNaN(currentDb)) {
+                            const kRangeRes = calculateSpanToothCountRange(zVal, mn, alphaN, alphaT, Math.abs(beta), xNom, currentDff, currentDa, currentDb);
+                            if (kRangeRes.success) {
+                                if (kMinDisplay) {
+                                    kMinDisplay.textContent = kRangeRes.kMin;
+                                    kMinDisplay.style.color = '#6c757d';
+                                }
+                                if (kMaxDisplay) {
+                                    kMaxDisplay.textContent = kRangeRes.kMax;
+                                    kMaxDisplay.style.color = '#6c757d';
+                                }
+                            } else {
+                                if (kMinDisplay) { kMinDisplay.textContent = '--'; kMinDisplay.style.color = '#6c757d'; }
+                                if (kMaxDisplay) { kMaxDisplay.textContent = '--'; kMaxDisplay.style.color = '#6c757d'; }
+                            }
+                        } else {
+                            if (kMinDisplay) { kMinDisplay.textContent = '--'; kMinDisplay.style.color = '#6c757d'; }
+                            if (kMaxDisplay) { kMaxDisplay.textContent = '--'; kMaxDisplay.style.color = '#6c757d'; }
+                        }
+
+                        // Calculate base tangent length (Wk)
+                        const kVal = kSpannedInput ? parseInt(kSpannedInput.value, 10) : NaN;
+                        const kSpannedOut = document.getElementById('k-spanned-' + i + '-out');
+                        if (kSpannedOut) {
+                            if (!isNaN(kVal)) {
+                                kSpannedOut.textContent = kVal;
+                                kSpannedOut.style.color = '#0056b3';
+                            } else {
+                                kSpannedOut.textContent = '--';
+                                kSpannedOut.style.color = '#6c757d';
+                            }
+                        }
+
+                        if (!isNaN(kVal) && wkMinDisplay && wkMaxDisplay) {
+                            if (kVal < kAllowedMin || kVal > kAllowedMax) {
+                                wkMinDisplay.textContent = 'Invalid k';
+                                wkMaxDisplay.textContent = `(2-${kAllowedMax})`;
+                                wkMinDisplay.style.color = '#dc3545';
+                                wkMaxDisplay.style.color = '#dc3545';
+                            } else if (resMax.success && resMin.success && !isNaN(alphaT) && !isNaN(mn) && !isNaN(alphaN) && !isNaN(zVal)) {
+                                const wkRes1 = calculateSpanMeasurement(mn, alphaN, alphaT, zVal, resMax.value, kVal);
+                                const wkRes2 = calculateSpanMeasurement(mn, alphaN, alphaT, zVal, resMin.value, kVal);
+
+                                if (wkRes1.success && wkRes2.success) {
+                                    const wkMax = Math.max(wkRes1.value, wkRes2.value);
+                                    const wkMin = Math.min(wkRes1.value, wkRes2.value);
+
+                                    wkMinDisplay.textContent = wkMin.toFixed(3);
+                                    wkMaxDisplay.textContent = wkMax.toFixed(3);
+                                    wkMinDisplay.style.color = '#0056b3';
+                                    wkMaxDisplay.style.color = '#0056b3';
+
+                                    const Wkm = (wkMax + wkMin) / 2;
+                                    const dMSpanRes = calculateSpanMeasurementDiameter(currentDb, Wkm, Math.abs(beta), alphaT);
+                                    const dmSpanLegendEl = document.getElementById('dm-span-' + i + '-val');
+                                    if (dMSpanRes.success) {
+                                        const dmValSpan = dMSpanRes.value;
+                                        if (dmSpanLegendEl) dmSpanLegendEl.textContent = `${dmValSpan.toFixed(3)} mm`;
+                                        if (window.canvasStates && window.canvasStates['canvas-2d-' + i] && window.canvasStates['canvas-2d-' + i].geom) {
+                                            window.canvasStates['canvas-2d-' + i].geom.dM_span = dmValSpan;
+                                            window.canvasStates['canvas-2d-' + i].geom.kVal = kVal;
+                                            const c2d = document.getElementById('canvas-2d-' + i);
+                                            if (c2d) {
+                                                const s2d = window.canvasStates['canvas-2d-' + i];
+                                                _drawGear2D(c2d, s2d.points, s2d.geom, s2d.di, s2d.holePattern);
+                                            }
+                                        }
+                                    } else {
+                                        if (dmSpanLegendEl) dmSpanLegendEl.textContent = '--';
+                                    }
+                                } else {
+                                    wkMinDisplay.textContent = '--';
+                                    wkMaxDisplay.textContent = '--';
+                                    wkMinDisplay.style.color = '#dc3545';
+                                    wkMaxDisplay.style.color = '#dc3545';
+                                    const dmSpanLegendEl = document.getElementById('dm-span-' + i + '-val');
+                                    if (dmSpanLegendEl) dmSpanLegendEl.textContent = '--';
+                                }
+                            } else {
+                                wkMinDisplay.textContent = '--';
+                                wkMaxDisplay.textContent = '--';
+                                wkMinDisplay.style.color = '#6c757d';
+                                wkMaxDisplay.style.color = '#6c757d';
+                                const dmSpanLegendEl = document.getElementById('dm-span-' + i + '-val');
+                                if (dmSpanLegendEl) dmSpanLegendEl.textContent = '--';
+                            }
+                        } else if (wkMinDisplay && wkMaxDisplay) {
+                            wkMinDisplay.textContent = '--';
+                            wkMaxDisplay.textContent = '--';
+                            wkMinDisplay.style.color = '#6c757d';
+                            wkMaxDisplay.style.color = '#6c757d';
+                            const dmSpanLegendEl = document.getElementById('dm-span-' + i + '-val');
+                            if (dmSpanLegendEl) dmSpanLegendEl.textContent = '--';
+                        }
                     }
                 } else {
                     xeMaxDisplay.textContent = '--';
@@ -2084,6 +2268,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (snMaxDisplay) { snMaxDisplay.textContent = '--'; snMaxDisplay.style.color = '#6c757d'; }
                     if (snMinDisplay) { snMinDisplay.textContent = '--'; snMinDisplay.style.color = '#6c757d'; }
                     if (dvMaxDisplay) { dvMaxDisplay.textContent = '--'; dvMaxDisplay.style.color = '#6c757d'; }
+                    const kMinD = document.getElementById('k-min-' + i + '-out');
+                    const kMaxD = document.getElementById('k-max-' + i + '-out');
+                    const wkMinD = document.getElementById('wk-min-' + i + '-out');
+                    const wkMaxD = document.getElementById('wk-max-' + i + '-out');
+                    const kSpannedOutD = document.getElementById('k-spanned-' + i + '-out');
+                    const dmSpanLegendD = document.getElementById('dm-span-' + i + '-val');
+                    if (kMinD) { kMinD.textContent = '--'; kMinD.style.color = '#6c757d'; }
+                    if (kMaxD) { kMaxD.textContent = '--'; kMaxD.style.color = '#6c757d'; }
+                    if (wkMinD) { wkMinD.textContent = '--'; wkMinD.style.color = '#6c757d'; }
+                    if (wkMaxD) { wkMaxD.textContent = '--'; wkMaxD.style.color = '#6c757d'; }
+                    if (kSpannedOutD) { kSpannedOutD.textContent = '--'; kSpannedOutD.style.color = '#6c757d'; }
+                    if (dmSpanLegendD) { dmSpanLegendD.textContent = '--'; }
                 }
             }
         });
@@ -2923,6 +3119,45 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     });
+
+    // Number of Teeth Spanned (k) Constraints and Validation (2 to 50% of z)
+    for (let i = 1; i <= 4; i++) {
+        const kInput = document.getElementById('k-spanned-' + i);
+        const zInput = document.getElementById('z' + i);
+        const updateKConstraints = () => {
+            const z = zInput ? Math.abs(parseFloat(zInput.value)) : NaN;
+            if (!isNaN(z) && z >= 4) {
+                const maxK = Math.floor(0.5 * z);
+                if (kInput) {
+                    kInput.min = 2;
+                    kInput.max = maxK;
+
+                    const val = parseInt(kInput.value, 10);
+                    if (!isNaN(val)) {
+                        if (val < 2 || val > maxK) {
+                            kInput.style.borderColor = '#f85149';
+                        } else {
+                            kInput.style.borderColor = '';
+                        }
+                    } else {
+                        kInput.style.borderColor = '';
+                    }
+                }
+            }
+        };
+        if (zInput) {
+            zInput.addEventListener('input', updateKConstraints);
+            zInput.addEventListener('change', updateKConstraints);
+        }
+        if (kInput) {
+            kInput.addEventListener('input', updateKConstraints);
+            kInput.addEventListener('change', () => {
+                updateKConstraints();
+                if (calcAllBtn) calcAllBtn.click();
+            });
+        }
+        updateKConstraints();
+    }
 
     // Initial calculation on page load
     if (calcAllBtn) calcAllBtn.click();

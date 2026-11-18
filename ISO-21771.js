@@ -540,6 +540,136 @@ function calculateDimensionBetweenBalls(z, d, beta, alpha_n, st, d_M) {
 }
 
 /**
+ * Calculates the base tangent length (span measurement, Wk) per ISO 21771:2007.
+ * External gears: Eq. (A.6)
+ * Internal gears: Eq. (A.17)
+ * 
+ * @param {number} mn - Normal module (mm)
+ * @param {number} alpha_n - Normal pressure angle (degrees)
+ * @param {number} alpha_t - Transverse pressure angle (degrees)
+ * @param {number} z - Number of teeth (signed: z > 0 external, z < 0 internal)
+ * @param {number} xE - Generating profile shift coefficient
+ * @param {number} k - Number of teeth spanned (integer)
+ * @returns {Object} result - { success: boolean, value: number, error: string }
+ */
+function calculateSpanMeasurement(mn, alpha_n, alpha_t, z, xE, k) {
+    if (isNaN(mn) || isNaN(alpha_n) || isNaN(alpha_t) || isNaN(z) || isNaN(xE) || isNaN(k) || mn <= 0 || z === 0 || k <= 0) {
+        return { success: false, error: 'Invalid inputs.' };
+    }
+
+    const alphaNRad = alpha_n * (Math.PI / 180);
+    const alphaTRad = alpha_t * (Math.PI / 180);
+    const absZ = Math.abs(z);
+    const invAlphaT = Math.tan(alphaTRad) - alphaTRad;
+    const cosAlphaN = Math.cos(alphaNRad);
+    const sinAlphaN = Math.sin(alphaNRad);
+
+    let Wk;
+    if (z > 0) {
+        // External gears: ISO 21771 Eq. (A.6)
+        // Wk = mn * cos(alpha_n) * [pi * (k - 0.5) + z * inv(alpha_t)] + 2 * xE * mn * sin(alpha_n)
+        Wk = mn * cosAlphaN * (Math.PI * (k - 0.5) + absZ * invAlphaT) + 2 * xE * mn * sinAlphaN;
+    } else {
+        // Internal gears: ISO 21771 Eq. (A.17)
+        // Wk = mn * cos(alpha_n) * [pi * (k - 0.5) + |z| * inv(alpha_t)] - 2 * xE * mn * sin(alpha_n)
+        Wk = mn * cosAlphaN * (Math.PI * (k - 0.5) + absZ * invAlphaT) - 2 * xE * mn * sinAlphaN;
+    }
+
+    return { success: true, value: Wk };
+}
+
+/**
+ * Calculates the usable range of number of teeth spanned (k_min, k_max) per ISO 21771:2007.
+ * External gears: Eq. (A.4) and (A.5)
+ * Internal gears: Eq. (A.15) and (A.16)
+ *
+ * @param {number} z - Number of teeth (signed)
+ * @param {number} mn - Normal module (mm)
+ * @param {number} alpha_n - Normal pressure angle (degrees)
+ * @param {number} alpha_t - Transverse pressure angle (degrees)
+ * @param {number} beta - Helix angle (degrees)
+ * @param {number} x - Profile shift coefficient
+ * @param {number} dFf - Root form diameter (mm)
+ * @param {number} da - Tip diameter (mm)
+ * @param {number} db - Base diameter (mm)
+ * @returns {Object} result - { success: boolean, kMin: number, kMax: number, error: string }
+ */
+function calculateSpanToothCountRange(z, mn, alpha_n, alpha_t, beta, x, dFf, da, db) {
+    if (isNaN(z) || isNaN(mn) || isNaN(alpha_n) || isNaN(alpha_t) || isNaN(beta) || isNaN(x) ||
+        isNaN(dFf) || isNaN(da) || isNaN(db) || z === 0 || mn <= 0 || db <= 0) {
+        return { success: false, error: 'Invalid inputs.' };
+    }
+
+    const absZ = Math.abs(z);
+    const alphaNRad = alpha_n * (Math.PI / 180);
+    const alphaTRad = alpha_t * (Math.PI / 180);
+    const betaRad = Math.abs(beta) * (Math.PI / 180);
+    const invAlphaT = Math.tan(alphaTRad) - alphaTRad;
+    const pbn = Math.PI * mn * Math.cos(alphaNRad);
+
+    // Base helix angle beta_b: tan(beta_b) = tan(beta) * cos(alpha_t)
+    const betaBRad = Math.atan(Math.tan(betaRad) * Math.cos(alphaTRad));
+    const cosBetaB = Math.cos(betaBRad);
+
+    let kMin, kMax;
+
+    if (z > 0) {
+        // External gears: Eq. (A.4) and (A.5)
+        // s_bn = mn * cos(alpha_n) * [pi/2 + z * inv(alpha_t)] + 2 * x * mn * sin(alpha_n)
+        const sbn = mn * Math.cos(alphaNRad) * (Math.PI / 2 + absZ * invAlphaT) + 2 * x * mn * Math.sin(alphaNRad);
+
+        const dFa = Math.abs(da);
+        const radFf = Math.max(0, Math.pow(Math.abs(dFf), 2) - Math.pow(db, 2));
+        const radFa = Math.max(0, Math.pow(dFa, 2) - Math.pow(db, 2));
+
+        const termMin = (Math.sqrt(radFf) / cosBetaB - sbn) / pbn + 1.5;
+        const termMax = (Math.sqrt(radFa) / cosBetaB - sbn) / pbn + 0.5;
+
+        kMin = Math.floor(termMin);
+        kMax = Math.floor(termMax);
+    } else {
+        // Internal gears: Eq. (A.15) and (A.16)
+        // s_bn = mn * cos(alpha_n) * [pi/2 - |z| * inv(alpha_t)] + 2 * x * mn * sin(alpha_n)
+        const sbn = mn * Math.cos(alphaNRad) * (Math.PI / 2 - absZ * invAlphaT) + 2 * x * mn * Math.sin(alphaNRad);
+
+        const radFf = Math.max(0, Math.pow(Math.abs(dFf), 2) - Math.pow(db, 2));
+        const radA = Math.max(0, Math.pow(Math.abs(da), 2) - Math.pow(db, 2));
+
+        const termMax = (Math.sqrt(radFf) + sbn) / pbn - 0.5;
+        const termMin = (Math.sqrt(radA) + sbn) / pbn + 0.5;
+
+        kMin = Math.floor(termMin);
+        kMax = Math.floor(termMax);
+    }
+
+    return { success: true, kMin: kMin, kMax: kMax };
+}
+
+/**
+ * Calculates the measurement diameter for span measurement (dM).
+ * Formula: dM = sqrt(db^2 + (Wkm * cos(beta_b))^2)
+ * where beta_b is the base helix angle: tan(beta_b) = tan(beta) * cos(alpha_t).
+ *
+ * @param {number} db - Base diameter (mm)
+ * @param {number} Wkm - Mean span measurement (mm)
+ * @param {number} beta - Helix angle (degrees)
+ * @param {number} alpha_t - Transverse pressure angle (degrees)
+ * @returns {Object} result - { success: boolean, value: number, beta_b: number, error: string }
+ */
+function calculateSpanMeasurementDiameter(db, Wkm, beta, alpha_t) {
+    if (isNaN(db) || isNaN(Wkm) || isNaN(beta) || isNaN(alpha_t) || db <= 0 || Wkm <= 0) {
+        return { success: false, error: 'Invalid inputs.' };
+    }
+    const betaRad = Math.abs(beta) * (Math.PI / 180);
+    const alphaTRad = alpha_t * (Math.PI / 180);
+    const betaBRad = Math.atan(Math.tan(betaRad) * Math.cos(alphaTRad));
+    const cosBetaB = Math.cos(betaBRad);
+
+    const dM = Math.sqrt(Math.pow(db, 2) + Math.pow(Wkm * cosBetaB, 2));
+    return { success: true, value: dM, beta_b: betaBRad * (180 / Math.PI) };
+}
+
+/**
  * Calculates the equivalent gear parameters with the generating normal pressure angle.
  * @param {number} z          - Number of teeth
  * @param {number} mn         - Normal module (mm)
