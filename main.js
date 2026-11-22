@@ -467,8 +467,28 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     }
                 };
+                // Internal gears: shaper cutter must have strictly fewer teeth than the ring.
+                const validateCutterTeeth = () => {
+                    const zVal = parseFloat(zInput.value);
+                    const z0Val = parseFloat(cutterInput.value);
+                    const isInternal = zVal < 0;
+                    if (isInternal) cutterInput.max = String(Math.abs(zVal) - 1);
+                    else cutterInput.removeAttribute('max');
+                    const invalid = isInternal && toolSelect.value === 'shaper' && z0Val >= Math.abs(zVal);
+                    const msg = invalid ? `Cutter teeth must be fewer than the internal gear's tooth count (${Math.abs(zVal)}).` : '';
+                    cutterInput.setCustomValidity(msg);
+                    cutterInput.style.borderColor = invalid ? '#dc3545' : '';
+                    cutterInput.style.outline = invalid ? '1px solid #dc3545' : '';
+                    if (invalid) cutterInput.dataset.cutterWarning = msg; else delete cutterInput.dataset.cutterWarning;
+                };
                 zInput.addEventListener('input', updateToolTypeOptions);
                 zInput.addEventListener('change', updateToolTypeOptions);
+                zInput.addEventListener('input', validateCutterTeeth);
+                zInput.addEventListener('change', validateCutterTeeth);
+                cutterInput.addEventListener('input', validateCutterTeeth);
+                cutterInput.addEventListener('change', validateCutterTeeth);
+                toolSelect.addEventListener('change', validateCutterTeeth);
+                validateCutterTeeth();
 
                 // Trigger once on initialization
                 updateToolTypeOptions();
@@ -481,12 +501,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Reference Profile Autofill Logic (ISO 53)
     const REFERENCE_PROFILES = {
-        'manual': null,
-        'iso-53a': { dedendum: 1.25, rootRadius: 0.38, addendum: 1.00 },
-        'iso-53b': { dedendum: 1.25, rootRadius: 0.30, addendum: 1.00 },
-        'iso-53c': { dedendum: 1.25, rootRadius: 0.25, addendum: 1.00 },
-        'iso-53d': { dedendum: 1.00, rootRadius: 0.39, addendum: 1.00 },
-        'B92.1-1996-30Flat-Side': { dedendum: 0.675, rootRadius: 0.2, addendum: 0.5 },
+        'manual': { label: 'Manual Input', values: null },
+        'iso-53a': { label: 'ISO 53 Profile A', values: { dedendum: 1.25, rootRadius: 0.38, addendum: 1.00 } },
+        'iso-53b': { label: 'ISO 53 Profile B', values: { dedendum: 1.25, rootRadius: 0.30, addendum: 1.00 } },
+        'iso-53c': { label: 'ISO 53 Profile C', values: { dedendum: 1.25, rootRadius: 0.25, addendum: 1.00 } },
+        'iso-53d': { label: 'ISO 53 Profile D', values: { dedendum: 1.40, rootRadius: 0.39, addendum: 1.00 } },
+        'B92.1-1996-30Flat-Side': { label: 'ANSI B92.1-1996 30° Flat Root Side Fit', values: { dedendum: 0.675, rootRadius: 0.2, addendum: 0.5 } },
     };
 
     for (let i = 1; i <= 4; i++) {
@@ -497,8 +517,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!refProfileSelect || !dedendumInput || !rootRadiusInput || !addendumInput) continue;
 
+        // Populate options from REFERENCE_PROFILES so all 4 gears always stay in sync
+        const currentVal = refProfileSelect.value;
+        refProfileSelect.innerHTML = '';
+        for (const [key, entry] of Object.entries(REFERENCE_PROFILES)) {
+            const opt = document.createElement('option');
+            opt.value = key;
+            opt.textContent = entry.label;
+            refProfileSelect.appendChild(opt);
+        }
+        if (currentVal in REFERENCE_PROFILES) {
+            refProfileSelect.value = currentVal;
+        }
+
         const applyProfile = () => {
-            const profile = REFERENCE_PROFILES[refProfileSelect.value];
+            const profile = REFERENCE_PROFILES[refProfileSelect.value]?.values;
             if (profile) {
                 dedendumInput.value = profile.dedendum;
                 rootRadiusInput.value = profile.rootRadius;
@@ -2092,7 +2125,18 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
 
                         // 7.1. Ball Dimension Calculations
-                        const dmVal = parseFloat(document.getElementById('dm-' + i).value);
+                        const dmInput = document.getElementById('dm-' + i);
+                        const dmVal = dmInput ? parseFloat(dmInput.value) : NaN;
+                        const dmOut = document.getElementById('dm-' + i + '-out');
+                        if (dmOut) {
+                            if (!isNaN(dmVal) && dmVal > 0) {
+                                dmOut.textContent = dmVal.toFixed(3);
+                                dmOut.style.color = '#0056b3';
+                            } else {
+                                dmOut.textContent = '--';
+                                dmOut.style.color = '#6c757d';
+                            }
+                        }
                         const mdMaxDisplay = document.getElementById('md-max-' + i + '-out');
                         const mdMinDisplay = document.getElementById('md-min-' + i + '-out');
                         const mdLabel = document.getElementById('md-' + i + '-label');
@@ -2274,6 +2318,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     const wkMaxD = document.getElementById('wk-max-' + i + '-out');
                     const kSpannedOutD = document.getElementById('k-spanned-' + i + '-out');
                     const dmSpanLegendD = document.getElementById('dm-span-' + i + '-val');
+                    const dmOutD = document.getElementById('dm-' + i + '-out');
+                    if (dmOutD) { dmOutD.textContent = '--'; dmOutD.style.color = '#6c757d'; }
                     if (kMinD) { kMinD.textContent = '--'; kMinD.style.color = '#6c757d'; }
                     if (kMaxD) { kMaxD.textContent = '--'; kMaxD.style.color = '#6c757d'; }
                     if (wkMinD) { wkMinD.textContent = '--'; wkMinD.style.color = '#6c757d'; }
@@ -3151,10 +3197,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (kInput) {
             kInput.addEventListener('input', updateKConstraints);
-            kInput.addEventListener('change', () => {
-                updateKConstraints();
-                if (calcAllBtn) calcAllBtn.click();
-            });
+            kInput.addEventListener('change', updateKConstraints);
         }
         updateKConstraints();
     }

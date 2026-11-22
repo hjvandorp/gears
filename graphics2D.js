@@ -4,10 +4,10 @@
  *
  * All profiles are computed in the transverse plane (the 2D cross-section
  * perpendicular to the gear axis). A single tooth is centred on the +Y axis;
- * the full gear outline is obtained by rotating that tooth |z| times by 2π/|z|.
+ * the full gear outline is obtained by rotating that tooth |z| times by 2Ï€/|z|.
  *
  * Segment assembly order (right half of one tooth, then mirrored):
- *   root arc  →  fillet trochoid (root → dFf)  →  involute (dFf → da)  →  tip arc
+ *   root arc  â†’  fillet trochoid (root â†’ dFf)  â†’  involute (dFf â†’ da)  â†’  tip arc
  */
 
 'use strict';
@@ -30,8 +30,8 @@ const _inv = (angleRad) => Math.tan(angleRad) - angleRad;
  * @param {number} d        - Reference diameter (mm)
  * @param {number} st       - Transverse circular tooth thickness at d (mm)
  * @param {number} alpha_t  - Transverse pressure angle (degrees)
- * @param {number} dFf      - Root form diameter (mm)  — involute starts here
- * @param {number} da       - Tip diameter (mm)        — involute ends here
+ * @param {number} dFf      - Root form diameter (mm)  â€” involute starts here
+ * @param {number} da       - Tip diameter (mm)        â€” involute ends here
  * @param {number} [nPts=80] - Number of sample points
  * @returns {{ success: boolean, points: {x,y}[], error?: string }}
  */
@@ -42,8 +42,8 @@ function calculateInvoluteFlank(db, d, st, alpha_t, dFf, da, nPts = 80) {
 
     if (r_b <= 0) return { success: false, error: 'Base circle radius is zero or negative.' };
 
-    // For external gears da > dFf  →  r_end > r_start
-    // For internal gears da < dFf  →  r_end < r_start  (tooth is inside the rim)
+    // For external gears da > dFf  â†’  r_end > r_start
+    // For internal gears da < dFf  â†’  r_end < r_start  (tooth is inside the rim)
     const isInternal = (da < dFf);  // equivalent to z < 0
 
     const r_inv_start = Math.max(r_start, r_b);
@@ -89,7 +89,7 @@ function calculateInvoluteFlank(db, d, st, alpha_t, dFf, da, nPts = 80) {
  *
  * @param {Object} eqResult   - Successful result from equivalentGearAlphaN0()
  * @param {number} mn         - Normal module (mm)
- * @param {number} rhoaP_coeff - Basic rack tip radius coefficient (ρaP* = ρaP/mn)
+ * @param {number} rhoaP_coeff - Basic rack tip radius coefficient (ÏaP* = ÏaP/mn)
  * @param {number} z          - Number of gear teeth (negative for internal)
  * @param {number} [nPts=200] - Number of sweep samples
  * @returns {{ success: boolean, points: {x,y}[], error?: string }}
@@ -234,8 +234,8 @@ function calculateRootTrochoid(eqResult, mn, rhoaP_coeff, z, nPts = 200) {
 // 3. TOOTH PROFILE ASSEMBLY
 // ---------------------------------------------------------------------------
 /**
- * Assembles one full tooth (space-centre → space-centre) by stitching:
- *   root arc → fillet trochoid → involute → tip arc → mirror
+ * Assembles one full tooth (space-centre â†’ space-centre) by stitching:
+ *   root arc â†’ fillet trochoid â†’ involute â†’ tip arc â†’ mirror
  *
  * @param {Object} eqResult     - From equivalentGearAlphaN0()
  * @param {number} z            - Number of teeth (negative = internal)
@@ -258,10 +258,10 @@ function assembleToothProfile(eqResult, z, mn, alpha_t, d, db, st, dFf, da, rhoa
 
     // Degenerate check: trochoid has consumed the entire tooth height
     if (!isInternal && r_Ff >= r_tip) {
-        return { success: false, error: `Gear ${z}: dFf (${dFf.toFixed(3)}) ≥ da (${da.toFixed(3)}). Severely undercut — cannot draw profile.` };
+        return { success: false, error: `Gear ${z}: dFf (${dFf.toFixed(3)}) â‰¥ da (${da.toFixed(3)}). Severely undercut â€” cannot draw profile.` };
     }
     if (isInternal && r_Ff <= r_tip) {
-        return { success: false, error: `Internal gear ${z}: dFf (${dFf.toFixed(3)}) ≤ da (${da.toFixed(3)}). Severely undercut — cannot draw profile.` };
+        return { success: false, error: `Internal gear ${z}: dFf (${dFf.toFixed(3)}) â‰¤ da (${da.toFixed(3)}). Severely undercut â€” cannot draw profile.` };
     }
 
     // -- 1. Generate core segments --
@@ -275,219 +275,169 @@ function assembleToothProfile(eqResult, z, mn, alpha_t, d, db, st, dFf, da, rhoa
 
     // The involute start is clamped to max(r_Ff, r_b) inside calculateInvoluteFlank.
     // In the undercut case (dFf < db) the join between trochoid and involute occurs at
-    // r_b, not r_Ff.  Do NOT prepend a fake radial extension from r_b to r_Ff — that
+    // r_b, not r_Ff.  Do NOT prepend a fake radial extension from r_b to r_Ff â€” that
     // point lies on neither curve and produces the straight-line artefact.
     // r_stitch is the actual radius at which the two curves meet.
     const r_stitch = Math.max(r_Ff, r_b);
 
-    // -- 2. Robust Stitching: Find Root and Connection Point --
-    // phi_range covers ~4× the half-pitch, so the raw trochoid extends well into
-    // adjacent tooth spaces. Constrain both searches to the valid angular region to
-    // avoid picking up spurious extrema far from the gap centre.
+    // -- 2. Orientation-aware root fillet stitching --
+    // The raw trochoid is the envelope of ONE cutter flank.  Depending on cutter type
+    // (rack / shaper) and gear hand (external / internal) it can come out on the
+    // wrong side of the gap centre.  By symmetry, reflecting it about the gap
+    // centre line gives the other flank exactly.  We therefore build candidates
+    // (as generated, mirrored), assemble each one without any rigid-rotation
+    // fudging, validate, and keep the best.
     const halfPitchLocal = Math.PI / absZ;
     const spaceCentre = Math.PI / 2 - halfPitchLocal;
-    // Valid angular window: gap centre ± 1.5 half-pitches
-    const angLo = spaceCentre - halfPitchLocal * 1.5;
-    const angHi = Math.PI / 2 + halfPitchLocal * 0.5;
 
-    // A) Find the True Root (extreme radius within the valid window)
-    let rootIdx = -1;
-    let extremeR = isInternal ? -Infinity : Infinity;
-    for (let i = 0; i < trochRes.points.length; i++) {
-        const p = trochRes.points[i];
-        const ang = Math.atan2(p.y, p.x);
-        if (ang < angLo || ang > angHi) continue;
+    const mirrorPts = (pts) => pts.map(p => {
         const r = Math.hypot(p.x, p.y);
-        if (isInternal ? (r > extremeR) : (r < extremeR)) {
-            extremeR = r;
-            rootIdx = i;
+        const a = 2 * spaceCentre - Math.atan2(p.y, p.x);
+        return { x: r * Math.cos(a), y: r * Math.sin(a) };
+    });
+
+    // Root = extreme radius within one half-pitch of the gap centre.
+    const findRoot = (pts) => {
+        let idx = -1, ext = isInternal ? -Infinity : Infinity;
+        for (let i = 0; i < pts.length; i++) {
+            const ang = Math.atan2(pts[i].y, pts[i].x);
+            if (Math.abs(ang - spaceCentre) > halfPitchLocal) continue;
+            const r = Math.hypot(pts[i].x, pts[i].y);
+            if (isInternal ? (r > ext) : (r < ext)) { ext = r; idx = i; }
         }
-    }
-    if (rootIdx === -1) rootIdx = Math.floor(trochRes.points.length / 2);
+        return idx;
+    };
 
-    // B) Find the Best Connection Point to the Involute (must be on the tooth side)
-    let stitchIdx = -1;
-    let minDist = Infinity;
-    const target = invPts[0];
-    for (let i = 0; i < trochRes.points.length; i++) {
-        const p = trochRes.points[i];
-        const ang = Math.atan2(p.y, p.x);
-        // Must be between gap centre and tooth centre
-        if (ang < spaceCentre - 1e-4 || ang > Math.PI / 2 + halfPitchLocal * 0.5) continue;
-        const dist = Math.hypot(p.x - target.x, p.y - target.y);
-        if (dist < minDist) {
-            minDist = dist;
-            stitchIdx = i;
-        }
-    }
-
-    // -- 3. Extract the Fillet Segment --
-    // We take the continuous path between the root and slightly past the stitch point
-    // so the exact crossing at r_stitch can be cleanly interpolated
-    let filletPts = [];
-    if (stitchIdx !== -1) {
-        if (rootIdx <= stitchIdx) {
-            const endIdx = Math.min(trochRes.points.length - 1, stitchIdx + 10);
-            filletPts = trochRes.points.slice(rootIdx, endIdx + 1).map(p => ({ ...p }));
-        } else {
-            const startIdx = Math.max(0, stitchIdx - 10);
-            filletPts = trochRes.points.slice(startIdx, rootIdx + 1).reverse().map(p => ({ ...p }));
-        }
-    }
-
-    // -- 4. Radius Culling and Angular Alignment --
-    if (filletPts.length > 0) {
-        // A) Radius Culling: Remove points that extend past the stitch radius,
-        // and interpolate the exact boundary point at r_stitch.
-        let popped = null;
-        while (filletPts.length > 1) {
-            const last = filletPts[filletPts.length - 1];
-            const r = Math.hypot(last.x, last.y);
-            // External: cull if r > r_stitch. Internal: cull if r < r_stitch.
-            if (isInternal ? (r < r_stitch - 1e-6) : (r > r_stitch + 1e-6)) {
-                popped = filletPts.pop();
-            } else {
-                break;
-            }
-        }
-
-        // Interpolate the exact boundary point on the curve at r_stitch
-        if (popped) {
-            const pA = filletPts[filletPts.length - 1];
-            const pB = popped;
-            const rA = Math.hypot(pA.x, pA.y);
-            const rB = Math.hypot(pB.x, pB.y);
-            if (Math.abs(rB - rA) > 1e-9) {
-                const t = (r_stitch - rA) / (rB - rA);
-                filletPts.push({
-                    x: pA.x + t * (pB.x - pA.x),
-                    y: pA.y + t * (pB.y - pA.y)
-                });
-            }
-        }
-
-        // B) Angular Alignment: Rotate to match the involute flank angle
-        const pFilletEnd = filletPts[filletPts.length - 1];
-        const pInvStart = invPts[0];
-
-        const angFillet = Math.atan2(pFilletEnd.y, pFilletEnd.x);
-        const angInv = Math.atan2(pInvStart.y, pInvStart.x);
-        const deltaTheta = angInv - angFillet;
-
-        if (Math.abs(deltaTheta) > 1e-7) {
-            const cosD = Math.cos(deltaTheta);
-            const sinD = Math.sin(deltaTheta);
-            for (let i = 0; i < filletPts.length; i++) {
-                const p = filletPts[i];
-                const nx = p.x * cosD - p.y * sinD;
-                const ny = p.x * sinD + p.y * cosD;
-                p.x = nx;
-                p.y = ny;
-            }
-        }
-
-        // C) Radius Snapping: Ensure the final point is exactly on the r_stitch circle.
-        // Use r_stitch (not r_Ff) so the undercut case is handled correctly.
-        const last = filletPts[filletPts.length - 1];
-        const rCurrent = Math.hypot(last.x, last.y);
-        if (rCurrent > 0) {
-            const scale = r_stitch / rCurrent;
-            last.x *= scale;
-            last.y *= scale;
-        }
-    }
-
-    // -- 6. Tangency Snap (Root Refinement) --
-    // We refine the rootPt using quadratic interpolation of the radii around rootIdx.
-    // This finds the true mathematical extremum where the trochoid is tangent to the root circle.
-    let refinedRootPt = filletPts[0] || (trochRes.points[rootIdx] ? { ...trochRes.points[rootIdx] } : null);
-    if (refinedRootPt && rootIdx > 0 && rootIdx < trochRes.points.length - 1) {
-        const p0 = trochRes.points[rootIdx - 1], p1 = trochRes.points[rootIdx], p2 = trochRes.points[rootIdx + 1];
+    // Quadratic refinement of the extremum around index i.
+    const refineRoot = (pts, i) => {
+        const p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1];
+        if (!p0 || !p2) return { ...p1 };
         const a0 = Math.atan2(p0.y, p0.x), a1 = Math.atan2(p1.y, p1.x), a2 = Math.atan2(p2.y, p2.x);
         const r0 = Math.hypot(p0.x, p0.y), r1 = Math.hypot(p1.x, p1.y), r2 = Math.hypot(p2.x, p2.y);
-
-        // Fit a parabola r(a) = A*a^2 + B*a + C through the three points
         const det = (a0 - a1) * (a0 - a2) * (a1 - a2);
-        if (Math.abs(det) > 1e-12) {
-            const A = (a2 * (r1 - r0) + a1 * (r0 - r2) + a0 * (r2 - r1)) / det;
-            const B = (a2 * a2 * (r0 - r1) + a1 * a1 * (r2 - r0) + a0 * a0 * (r1 - r2)) / det;
-            const peakA = -B / (2 * A);
-            const peakR = A * peakA * peakA + B * peakA + (r0 - A * a0 * a0 - B * a0);
+        if (Math.abs(det) < 1e-14) return { ...p1 };
+        const A = (a2 * (r1 - r0) + a1 * (r0 - r2) + a0 * (r2 - r1)) / det;
+        const B = (a2 * a2 * (r0 - r1) + a1 * a1 * (r2 - r0) + a0 * a0 * (r1 - r2)) / det;
+        if (Math.abs(A) < 1e-14) return { ...p1 };
+        const pa = -B / (2 * A);
+        if (Math.abs(pa - a1) >= Math.abs(a2 - a0)) return { ...p1 };
+        const pr = A * pa * pa + B * pa + (r0 - A * a0 * a0 - B * a0);
+        return { x: pr * Math.cos(pa), y: pr * Math.sin(pa) };
+    };
 
-            // Only use refinement if the peak is reasonably close to the sampled point
-            if (Math.abs(peakA - a1) < Math.abs(a2 - a0)) {
-                refinedRootPt = { x: peakR * Math.cos(peakA), y: peakR * Math.sin(peakA) };
-                if (filletPts.length > 0) filletPts[0] = refinedRootPt;
+    const buildCandidate = (rawPts) => {
+        const rootIdx = findRoot(rawPts);
+        if (rootIdx < 0) return null;
+        // Walk direction = the one that moves toward the tooth (increasing angle).
+        const angAt = (i) => Math.atan2(rawPts[i].y, rawPts[i].x);
+        let dir = 0;
+        for (let k = 1; k <= 20 && dir === 0; k++) {
+            const j = Math.min(rawPts.length - 1, rootIdx + k), m = Math.max(0, rootIdx - k);
+            const up = angAt(j) - angAt(rootIdx), dn = angAt(m) - angAt(rootIdx);
+            if (up > 1e-9 && dn < up) dir = 1; else if (dn > 1e-9) dir = -1;
+        }
+        if (dir === 0) return null;
+
+        const root = refineRoot(rawPts, rootIdx);
+        const fillet = [root];
+        const beyond = (r) => isInternal ? (r < r_stitch) : (r > r_stitch);
+        let prev = root, reached = false;
+        for (let i = rootIdx + dir; i >= 0 && i < rawPts.length; i += dir) {
+            const q = rawPts[i];
+            const rq = Math.hypot(q.x, q.y);
+            if (beyond(rq)) {
+                const rp = Math.hypot(prev.x, prev.y);
+                if (!beyond(rp) && Math.abs(rq - rp) > 1e-12) {
+                    const t = (r_stitch - rp) / (rq - rp);
+                    fillet.push({ x: prev.x + t * (q.x - prev.x), y: prev.y + t * (q.y - prev.y) });
+                }
+                reached = true;
+                break;
+            }
+            fillet.push({ x: q.x, y: q.y });
+            prev = q;
+        }
+        if (!reached) return null;
+        return { fillet, root, rootOffset: Math.atan2(root.y, root.x) - spaceCentre };
+    };
+
+    const assembleHalf = (cand) => {
+        const filletPts = cand.fillet.map(p => ({ ...p }));
+        const inv = invPts.map(p => ({ ...p }));
+        const rDeepest = Math.hypot(cand.root.x, cand.root.y);
+
+        // Tip arc
+        const pInvEnd = inv[inv.length - 1];
+        const rEnd = Math.hypot(pInvEnd.x, pInvEnd.y);
+        if (isInternal ? (rEnd > r_tip + 1e-4) : (rEnd < r_tip - 1e-4)) {
+            const a = Math.atan2(pInvEnd.y, pInvEnd.x);
+            inv.push({ x: r_tip * Math.cos(a), y: r_tip * Math.sin(a) });
+        }
+        const invTipAngle = Math.atan2(inv[inv.length - 1].y, inv[inv.length - 1].x);
+        const tipArc = _arcPoints(r_tip, invTipAngle, Math.PI / 2, 16);
+
+        // Root arc: gap centre -> fillet root, only when the root is on the tooth side.
+        let rootArc = [];
+        const sweep = Math.atan2(filletPts[0].y, filletPts[0].x) - spaceCentre;
+        if (sweep > 1e-6 && sweep <= halfPitchLocal) {
+            rootArc = _arcPoints(rDeepest, spaceCentre, spaceCentre + sweep, 12);
+            rootArc.pop(); // fillet[0] is the same point
+        } else if (sweep < -1e-6) {
+            // Root is past the gap centre: clamp the curve to the gap centre line.
+            while (filletPts.length > 1 && Math.atan2(filletPts[0].y, filletPts[0].x) < spaceCentre) filletPts.shift();
+            filletPts.unshift({ x: rDeepest * Math.cos(spaceCentre), y: rDeepest * Math.sin(spaceCentre) });
+        }
+        const half = [...rootArc, ...filletPts, ...inv, ...tipArc];
+        return { half, nRoot: rootArc.length, nFillet: filletPts.length };
+    };
+
+    const validateHalf = (half) => {
+        // A backward step only counts if it exceeds ~2e-3*mn of arc length; tiny
+        // steps are the residual mismatch at the fillet/involute join.
+        let reversals = 0;
+        for (let i = 1; i < half.length; i++) {
+            const aI = Math.atan2(half[i].y, half[i].x), aP = Math.atan2(half[i - 1].y, half[i - 1].x);
+            const rI = Math.hypot(half[i].x, half[i].y);
+            if ((aI - aP) * rI < -2e-3 * mn) reversals++;
+        }
+        // Self-intersection test (non-adjacent segments)
+        let crossings = 0;
+        const ccw = (a, b, c) => (c.y - a.y) * (b.x - a.x) - (b.y - a.y) * (c.x - a.x);
+        for (let i = 0; i < half.length - 1; i++) {
+            for (let j = i + 2; j < half.length - 1; j++) {
+                const a = half[i], b = half[i + 1], c = half[j], d2 = half[j + 1];
+                if (ccw(a, c, d2) * ccw(b, c, d2) < 0 && ccw(a, b, c) * ccw(a, b, d2) < 0) crossings++;
             }
         }
+        return { reversals, crossings, ok: reversals === 0 && crossings === 0 };
+    };
+
+    const raw = trochRes.points;
+    const rawVariants = [raw, mirrorPts(raw)];
+    const scored = [];
+    for (let v = 0; v < rawVariants.length; v++) {
+        const cand = buildCandidate(rawVariants[v]);
+        if (!cand) continue;
+        const asm = assembleHalf(cand);
+        const val = validateHalf(asm.half);
+        // Penalise a root on the wrong side of the gap centre (tooth side is positive).
+        const wrongSide = cand.rootOffset < -1e-6 ? 1 : 0;
+        scored.push({ v, asm, val, score: val.reversals + 1000 * val.crossings + 100 * wrongSide, ok: val.ok && !wrongSide });
+    }
+    if (scored.length === 0) {
+        return { success: false, error: `Gear ${z}: could not locate root fillet on trochoid.` };
+    }
+    scored.sort((a, b) => a.score - b.score || a.v - b.v);
+    const best = scored[0];
+    if (!best.ok && typeof console !== 'undefined') {
+        console.warn(`Gear ${z}: root fillet failed validation (reversals=${best.val.reversals}, crossings=${best.val.crossings}).`);
     }
 
-    const rootPt = refinedRootPt;
-    const rDeepest = rootPt ? Math.hypot(rootPt.x, rootPt.y) : 0;
-
-    // -- 6b. Angular Culling (Gap Midpoint check) --
-    // Cull any points in filletPts that extend past the gap midpoint (spaceCentreAngle)
-    const halfPitch = Math.PI / absZ;
-    const spaceCentreAngle = Math.PI / 2 - halfPitch;
-
-    let wasCulled = false;
-    while (filletPts.length > 0) {
-        const ang = Math.atan2(filletPts[0].y, filletPts[0].x);
-        if (ang < spaceCentreAngle - 1e-7) {
-            filletPts.shift();
-            wasCulled = true;
-        } else {
-            break;
-        }
-    }
-
-    if (wasCulled && filletPts.length > 0) {
-        // Prepend a point exactly on the boundary to keep the contour continuous
-        filletPts.unshift({
-            x: rDeepest * Math.cos(spaceCentreAngle),
-            y: rDeepest * Math.sin(spaceCentreAngle)
-        });
-    }
-
-    // -- 7. Tip arc (involute end → tooth centreline at π/2) --
-    const pInvEnd = invPts[invPts.length - 1];
-    const r_actual_inv_end = Math.hypot(pInvEnd.x, pInvEnd.y);
-    if (isInternal ? (r_actual_inv_end > r_tip + 1e-4) : (r_actual_inv_end < r_tip - 1e-4)) {
-        const ang = Math.atan2(pInvEnd.y, pInvEnd.x);
-        invPts.push({ x: r_tip * Math.cos(ang), y: r_tip * Math.sin(ang) });
-    }
-
-    const invTipAngle = Math.atan2(invPts[invPts.length - 1].y, invPts[invPts.length - 1].x);
-    const tipArc = _arcPoints(r_tip, invTipAngle, Math.PI / 2, 16);
-
-    // -- 8. Root arc (gap centre → fillet start) --
-    let rootArc = [];
-    const filletStartAngle = filletPts.length > 0 ? Math.atan2(filletPts[0].y, filletPts[0].x) : spaceCentreAngle;
-
-    // The root arc must always sweep *toward* the tooth (increasing angle toward π/2).
-    // For internal gears the negative rolling ratio places the trochoid's deepest
-    // point slightly on the wrong (left-gap) side of the gap centre, i.e.
-    // filletStartAngle < spaceCentreAngle.  Drawing an arc in that direction
-    // produces a backward hook.  Only draw the arc when the fillet root is
-    // genuinely on the tooth side and within one half-pitch of the gap centre.
-    const arcSweep = filletStartAngle - spaceCentreAngle; // positive = toward tooth
-
-    if (rootPt && arcSweep > 1e-4 && arcSweep <= halfPitch) {
-        rootArc = _arcPoints(rDeepest, spaceCentreAngle, filletStartAngle, 12);
-    } else {
-        // Either the root is exactly at the gap centre, or it is on the wrong
-        // angular side — in both cases a single anchor point is correct.
-        // Avoid duplicate point if filletPts already starts at the gap centre.
-        if (rootPt && !(filletPts.length > 0 && Math.abs(Math.atan2(filletPts[0].y, filletPts[0].x) - spaceCentreAngle) < 1e-4)) {
-            rootArc = [{ x: rDeepest * Math.cos(spaceCentreAngle), y: rDeepest * Math.sin(spaceCentreAngle) }];
-        }
-    }
-
-    // -- 9. Final Assembly & Mirror --
-    const rightHalf = [...rootArc, ...filletPts, ...invPts, ...tipArc];
+    // -- 3. Final Assembly & Mirror --
+    const rightHalf = best.asm.half;
     const leftHalf = rightHalf.slice().reverse().map(p => ({ x: -p.x, y: p.y }));
 
-    return { success: true, points: [...rightHalf, ...leftHalf] };
+    return { success: true, points: [...rightHalf, ...leftHalf], diagnostics: { mirrored: best.v === 1, valid: best.ok, reversals: best.val.reversals, crossings: best.val.crossings } };
 }
 
 // Helper: evenly-spaced points on a circular arc
@@ -560,7 +510,7 @@ function calculateGearProfile(cache) {
 }
 
 // ---------------------------------------------------------------------------
-// 5. CANVAS RENDERER  (minimal — visualization phase will expand this)
+// 5. CANVAS RENDERER  (minimal â€” visualization phase will expand this)
 // ---------------------------------------------------------------------------
 /**
  * Renders a gear profile onto an HTML5 canvas element.
@@ -735,7 +685,7 @@ function _drawGear2D(canvas, points, geom, di, holePattern) {
             if (pos) {
                 let val = (r * 2).toFixed(2); // Display diameter with 2 decimal places
 
-                const text = 'Ø' + val;
+                const text = 'Ã˜' + val;
 
                 ctx.fillStyle = '#9aa0a6';
                 ctx.fillText(text, pos.x, pos.y);
@@ -1059,8 +1009,13 @@ function calculateToolProfile(cache) {
         const rho = p.actual_gen_fillet || 0;
         const dFa0 = p.gen_dFa0_act || da;
 
-        // Generate involute from base circle up to active tip diameter dFa0
-        const invRes = calculateInvoluteFlank(db, d, st, alpha_t, db, dFa0);
+        // Cutter root circle comes from the equivalent-gear calculation (gen_df0), which already
+        // includes the profile shift x0 and keeps the root at or above the base circle.
+        const r_root = Math.max(db / 2, (df || 0) / 2);
+
+        // Involute runs from the root circle (or base circle if the root is below it) to dFa0.
+        // If the root is below the base circle, the flank continues radially from root to base.
+        const invRes = calculateInvoluteFlank(db, d, st, alpha_t, 2 * r_root, dFa0);
         if (!invRes.success) return invRes;
         const invPts = invRes.points;
 
@@ -1069,8 +1024,7 @@ function calculateToolProfile(cache) {
         // 1. Root Arc (from tooth space center to start of involute along base circle)
         const spaceAng = Math.PI / 2 - Math.PI / toolZ;
         const startAng = Math.atan2(invPts[0].y, invPts[0].x);
-        const r_base = db / 2;
-        const rootArc = (startAng > spaceAng) ? _arcPoints(r_base, spaceAng, startAng, 10) : [{ x: r_base * Math.cos(spaceAng), y: r_base * Math.sin(spaceAng) }];
+        const rootArc = (startAng > spaceAng) ? _arcPoints(r_root, spaceAng, startAng, 10) : [{ x: r_root * Math.cos(spaceAng), y: r_root * Math.sin(spaceAng) }];
 
         // 2. Tip Fillet Arc & Tip Arc
         const r_tip = da / 2;
@@ -2293,14 +2247,14 @@ function resetGearView(canvasId) {
  * Exports the 2D gear profile for a given canvas as a DXF file (R12 format).
  *
  * Layers produced:
- *   GEAR_PROFILE  – full tooth outline polyline (white)
- *   CIRCLE_TIP    – tip circle, da          (red)
- *   CIRCLE_FORM   – root form circle, dFf   (yellow)
- *   CIRCLE_BASE   – base circle, db         (magenta)
- *   CIRCLE_ROOT   – root circle, df         (blue)
- *   CIRCLE_LOCATING_DIAMETER – inside diameter for locating  (cyan, only if di is set)
- *   HOLE_PATTERN  – holes for bolt pattern (cyan, only if holePattern is set)
- *   MEASUREMENT_BALLS – two balls for measurement (green, only if dmVal > 0)
+ *   GEAR_PROFILE  â€“ full tooth outline polyline (white)
+ *   CIRCLE_TIP    â€“ tip circle, da          (red)
+ *   CIRCLE_FORM   â€“ root form circle, dFf   (yellow)
+ *   CIRCLE_BASE   â€“ base circle, db         (magenta)
+ *   CIRCLE_ROOT   â€“ root circle, df         (blue)
+ *   CIRCLE_LOCATING_DIAMETER â€“ inside diameter for locating  (cyan, only if di is set)
+ *   HOLE_PATTERN  â€“ holes for bolt pattern (cyan, only if holePattern is set)
+ *   MEASUREMENT_BALLS â€“ two balls for measurement (green, only if dmVal > 0)
  * 
  * @param {string} canvasId  - ID of the 2D canvas whose state holds the profile.
  * @param {string} [filename='gear_profile.dxf'] - Suggested download filename.

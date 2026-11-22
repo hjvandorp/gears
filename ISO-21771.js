@@ -701,6 +701,10 @@ function equivalentGearAlphaN0(z, mn, alpha_n, beta, d, db, sn, dF, dA, alpha_P0
         isNaN(hfP0_coeff) || isNaN(rhoaP_coeff) || isNaN(z0) || z === 0 || mn <= 0 || z0 === 0) {
         return { success: false, error: 'Invalid inputs.' };
     }
+    // An internal gear can only be shaped by a cutter with strictly fewer teeth than the ring.
+    if (z < 0 && z0 >= Math.abs(z)) {
+        return { success: false, error: `Cutter teeth (z0 = ${z0}) must be fewer than the internal gear's tooth count (|z| = ${Math.abs(z)}).` };
+    }
 
     const inv = (angle) => Math.tan(angle) - angle;
     const safeAcos = (val) => Math.acos(Math.max(-1, Math.min(1, val)));
@@ -898,6 +902,11 @@ function equivalentGearAlphaN0(z, mn, alpha_n, beta, d, db, sn, dF, dA, alpha_P0
             : absDA - 2 * Math.abs(shaper_gen_aw0) - 0.06 * mn;
         if (gen_df0 > max_allowed_df0) {
             gen_df0 = Math.max(db0, max_allowed_df0);
+        }
+        // Final guard: the cutter root must stay at or above its base circle, otherwise the flanks
+        // would dip below the base circle.
+        if (gen_df0 < db0 - 1e-9) {
+            return { success: false, error: 'Shaper cutter root diameter would fall below the cutter base circle while keeping clearance to the gear tip. Choose a different cutter tooth count.' };
         }
     }
 

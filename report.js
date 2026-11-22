@@ -361,6 +361,10 @@ function generateReport(currentPower) {
                 const snCalcMinVal = (snCalcMinOut && snCalcMinOut.textContent !== '--') ? snCalcMinOut.textContent : '-';
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Normal Tooth Thickness (s<sub>n</sub>, min/max):</span><span class="data-val">${snCalcMinVal} / ${snCalcMaxVal} mm</span></div>`;
 
+                const dmOut = document.getElementById('dm-' + i + '-out');
+                const dmDisplayVal = (dmOut && dmOut.textContent !== '--') ? dmOut.textContent + ' mm' : '-';
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Measuring Ball Diameter (d<sub>M</sub>):</span><span class="data-val">${dmDisplayVal}</span></div>`;
+
                 const mdMaxOut = document.getElementById('md-max-' + i + '-out');
                 const mdMaxVal = (mdMaxOut && mdMaxOut.textContent !== '--') ? mdMaxOut.textContent : '-';
                 const mdMinOut = document.getElementById('md-min-' + i + '-out');
