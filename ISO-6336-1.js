@@ -407,7 +407,10 @@ function calculateFaceLoadFactors_C(params = {}) {
         success: true,
         K_Hbeta: KHbeta,
         K_Fbeta: KFbeta,
-        Fbeta_y: Fbeta_y
+        Fbeta_y: Fbeta_y,
+        fsh: fsh,
+        fma: fma,
+        ybeta: ybeta
     };
 }
 

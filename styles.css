@@ -559,3 +559,271 @@ details.rating-drawer summary {
 details.rating-drawer summary:hover {
     color: var(--primary-hover) !important;
 }
+
+/* MODIFICATIONS TAB */
+.mod-status-banner {
+    background: rgba(88, 166, 255, 0.08);
+    border: 1px solid rgba(88, 166, 255, 0.25);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    color: var(--text-main);
+}
+
+.mod-status-banner.stale {
+    background: rgba(227, 179, 65, 0.12);
+    border-color: rgba(227, 179, 65, 0.45);
+    color: #e3b341;
+}
+
+.mod-status-banner.error {
+    background: rgba(248, 81, 73, 0.12);
+    border-color: rgba(248, 81, 73, 0.45);
+    color: #f85149;
+}
+
+.mod-status-banner.ready {
+    background: rgba(63, 185, 80, 0.10);
+    border-color: rgba(63, 185, 80, 0.35);
+    color: #3fb950;
+}
+
+.mod-controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.mod-action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 0.25rem;
+}
+
+.mod-action-bar button {
+    margin-top: 0;
+    padding: 0.7rem 1.2rem;
+    font-size: 0.95rem;
+}
+
+.mod-hint {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.mod-feedback-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+}
+
+.mod-feedback-card {
+    background: rgba(1, 4, 9, 0.45);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.mod-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.mod-badge.optimal {
+    background: rgba(63, 185, 80, 0.16);
+    color: #3fb950;
+    border: 1px solid rgba(63, 185, 80, 0.4);
+}
+
+.mod-badge.under {
+    background: rgba(227, 179, 65, 0.16);
+    color: #e3b341;
+    border: 1px solid rgba(227, 179, 65, 0.45);
+}
+
+.mod-badge.over {
+    background: rgba(248, 81, 73, 0.16);
+    color: #f85149;
+    border: 1px solid rgba(248, 81, 73, 0.45);
+}
+
+.mod-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.9rem;
+    margin-top: 0.25rem;
+}
+
+.mod-metric-card {
+    background: rgba(88, 166, 255, 0.05);
+    border: 1px solid rgba(88, 166, 255, 0.2);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.mod-metric-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.mod-metric-value {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.mod-metric-sub {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.mod-param-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.mod-none-note {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    font-style: italic;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px dashed var(--input-border);
+    border-radius: 6px;
+    padding: 0.75rem;
+}
+
+.mod-sensitivity-panel {
+    margin-top: 0.25rem;
+}
+
+.mod-sens-card {
+    background: rgba(1, 4, 9, 0.45);
+    border: 1px solid rgba(88, 166, 255, 0.28);
+    border-radius: 10px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.mod-sens-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.8rem;
+}
+
+.mod-sens-box {
+    background: rgba(88, 166, 255, 0.05);
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    padding: 0.65rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.mod-sys-card {
+    background: rgba(1, 4, 9, 0.5);
+    border: 1px solid rgba(88, 166, 255, 0.3);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.mod-sys-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.mod-sys-table th,
+.mod-sys-table td {
+    padding: 6px 8px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mod-sys-table th {
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 0.78rem;
+}
+
+.mod-sys-table tr.mod-sys-row {
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.mod-sys-table tr.mod-sys-row:hover {
+    background: rgba(88, 166, 255, 0.08);
+}
+
+.mod-sys-table tr.mod-sys-row.active {
+    background: rgba(88, 166, 255, 0.14);
+}
+
+.mod-coupling-note {
+    font-size: 0.82rem;
+    color: #e3b341;
+    background: rgba(227, 179, 65, 0.10);
+    border: 1px solid rgba(227, 179, 65, 0.35);
+    border-radius: 6px;
+    padding: 6px 10px;
+}
+
+.mod-plots-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.mod-plot-mesh-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.mod-plot-mesh-btn {
+    margin-top: 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    background: var(--input-bg);
+    color: var(--text-main);
+    border: 1px solid var(--input-border);
+    border-radius: 6px;
+    box-shadow: none;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.mod-plot-mesh-btn:hover {
+    border-color: var(--primary-color);
+    color: #ffffff;
+    transform: none;
+    box-shadow: none;
+}
+
+.mod-plot-mesh-btn.active {
+    background: rgba(88, 166, 255, 0.18);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    font-weight: 600;
+}

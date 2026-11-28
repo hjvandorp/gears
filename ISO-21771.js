@@ -227,21 +227,104 @@ function calculateActiveRootDiameter(aw, alpha_wt, dbA, dbB, daB, zA) {
 }
 
 /**
- * Calculates parameters for the Line of Action distances.
- * The distances are evaluated from the interference points T1 and T2.
- * @param {number} aw - Minimum working center distance (mm)
+ * Calculates the radial involute reserve between the active root diameter (dNf)
+ * and the root form diameter (dFf).
+ * External gears (z > 0): reserve = (dNf - dFf) / 2
+ * Internal gears (z < 0): reserve = (dFf - dNf) / 2
+ * @param {number} dNf - Active root diameter (mm)
+ * @param {number} dFf - Root form diameter (mm)
+ * @param {number} z - Number of teeth (positive for external, negative for internal)
+ * @returns {Object} result - { success: boolean, value: number (mm), error?: string }
+ */
+function calculateReserve(dNf, dFf, z) {
+    if (isNaN(dNf) || isNaN(dFf) || isNaN(z) || z === 0) {
+        return { success: false, error: 'Invalid inputs.' };
+    }
+    const sign = z / Math.abs(z);
+    return { success: true, value: sign * (dNf - dFf) / 2 };
+}
+
+/**
+ * Calculates the tight mesh (zero-backlash) center distance and working transverse pressure angle
+ * using the minimum generating profile shifts (xE_min) of the two mating gears.
+ * Formula:
+ *   inv(alpha_wt_tight) = inv(alpha_t) + 2 * tan(alpha_n) * (xE1_min + xE2_min) / (z1 + z2)
+ *   aw_tight = a * cos(alpha_t) / cos(alpha_wt_tight)
+ *
+ * @param {number} z1 - Number of teeth of gear 1
+ * @param {number} z2 - Number of teeth of gear 2 (negative for internal gear)
+ * @param {number} mn - Normal module (mm)
+ * @param {number} alpha_n - Normal pressure angle (degrees)
+ * @param {number} alpha_t - Transverse pressure angle (degrees)
+ * @param {number} beta - Helix angle (degrees)
+ * @param {number} xE1_min - Generating profile shift at minimum tooth thickness for gear 1
+ * @param {number} xE2_min - Generating profile shift at minimum tooth thickness for gear 2
+ * @returns {Object} result - { success: boolean, value: number (mm), alpha_wt_tight: number (deg), error?: string }
+ */
+function calculateTightMeshCenterDistance(z1, z2, mn, alpha_n, alpha_t, beta, xE1_min, xE2_min) {
+    if (isNaN(z1) || isNaN(z2) || isNaN(mn) || isNaN(alpha_n) || isNaN(alpha_t) || isNaN(beta) ||
+        isNaN(xE1_min) || isNaN(xE2_min) || z1 === 0 || z2 === 0 || (z1 + z2) === 0 || mn <= 0) {
+        return { success: false, error: 'Invalid inputs.' };
+    }
+
+    const stdRes = calculateStandardCenterDistance(z1, z2, mn, Math.abs(beta));
+    if (!stdRes.success) {
+        return { success: false, error: stdRes.error };
+    }
+
+    const alphaNRad = alpha_n * (Math.PI / 180);
+    const alphaTRad = alpha_t * (Math.PI / 180);
+    const invAlphaT = involute(alpha_t);
+
+    const invAlphaWtTight = invAlphaT + (2 * Math.tan(alphaNRad) * (xE1_min + xE2_min)) / (z1 + z2);
+    if (invAlphaWtTight < 0) {
+        return { success: false, error: 'Negative involute value for tight mesh pressure angle.' };
+    }
+
+    const alphaWtTightRes = inverseInvolute(invAlphaWtTight);
+    if (!alphaWtTightRes.success) {
+        return { success: false, error: alphaWtTightRes.error };
+    }
+
+    const alphaWtTightDeg = alphaWtTightRes.value;
+    const alphaWtTightRad = alphaWtTightDeg * (Math.PI / 180);
+    const cosAlphaWtTight = Math.cos(alphaWtTightRad);
+    if (cosAlphaWtTight <= 0) {
+        return { success: false, error: 'Invalid tight mesh pressure angle.' };
+    }
+
+    const aw_tight = stdRes.value * (Math.cos(alphaTRad) / cosAlphaWtTight);
+
+    return {
+        success: true,
+        value: aw_tight,
+        alpha_wt_tight: alphaWtTightDeg
+    };
+}
+
+/**
+ * Calculates parameters for the Line of Action distances, single/double tooth contact
+ * diameters (HPSTC/LPSTC or HPDTC/LPDTC), and transverse contact ratio (epsilon_alpha).
+ * The distances are evaluated from the interference points T1 and T2 per ISO 21771:2007 Section 5.4.5.
+ * @param {number} aw - Working center distance (mm)
  * @param {number} alpha_wt - Working transverse pressure angle at aw (degrees)
  * @param {number} db1 - Base diameter of gear 1 (mm)
  * @param {number} db2 - Base diameter of gear 2 (mm)
- * @param {number} da1 - Maximum tip diameter of gear 1 (mm)
- * @param {number} da2 - Maximum tip diameter of gear 2 (mm)
+ * @param {number} da1 - Tip diameter of gear 1 (mm, active tip diameter dNa1 = da1)
+ * @param {number} da2 - Tip diameter of gear 2 (mm, active tip diameter dNa2 = da2)
  * @param {number} p_bt - Transverse base pitch (mm)
- * @param {number} z2 - Number of teeth of gear 2
- * @returns {Object} result - containing line of action parameters 
+ * @param {number} z2 - Number of teeth of gear 2 (positive for external, negative for internal)
+ * @returns {Object} result - containing line of action parameters, diameters, and contact ratio
  */
 function calculateLineOfActionDistances(aw, alpha_wt, db1, db2, da1, da2, p_bt, z2) {
-    if (isNaN(aw) || isNaN(alpha_wt) || isNaN(db1) || isNaN(db2) || isNaN(da1) || isNaN(da2) || isNaN(p_bt) || isNaN(z2) || z2 === 0) {
+    if (isNaN(aw) || isNaN(alpha_wt) || isNaN(db1) || isNaN(db2) || isNaN(da1) || isNaN(da2) || isNaN(p_bt) || isNaN(z2) || z2 === 0 || p_bt <= 0) {
         return { success: false, error: 'Invalid inputs.' };
+    }
+
+    const rad1 = Math.pow(da1, 2) - Math.pow(db1, 2);
+    const rad2 = Math.pow(da2, 2) - Math.pow(db2, 2);
+    if (rad1 < 0 || rad2 < 0) {
+        return { success: false, error: 'Tip diameter smaller than base diameter.' };
     }
 
     const alphaWtRad = alpha_wt * (Math.PI / 180);
@@ -254,32 +337,699 @@ function calculateLineOfActionDistances(aw, alpha_wt, db1, db2, da1, da2, p_bt, 
     const rho_C2 = 0.5 * sign * db2 * Math.tan(alphaWtRad);
 
     // Formula (83), T2A, Gear 2 roll length at its Tip Diameter
-    const rho_A2 = 0.5 * sign * Math.sqrt(Math.pow(da2, 2) - Math.pow(db2, 2));
+    const rho_A2 = 0.5 * sign * Math.sqrt(rad2);
 
     // Formula (84), T1E, Gear 1 roll length at its Tip Diameter
-    const rho_E1 = 0.5 * Math.sqrt(Math.pow(da1, 2) - Math.pow(db1, 2));
+    const rho_E1 = 0.5 * Math.sqrt(rad1);
 
-    // Formula (85), T1B, Gear 1 roll length at its LPSTC
+    // Formula (85), T1B, Gear 1 roll length at point B
     const rho_B1 = rho_E1 - p_bt;
 
-    // Formula (86), T2D, Gear 2 roll length at its LPSTC
+    // Formula (86), T2D, Gear 2 roll length at point D
     const rho_D2 = rho_A2 - p_bt;
 
     // Formula (87), T1T2, distance between the two gears along the line of action
     const T1T2 = sign * aw * Math.sin(alphaWtRad);
+
+    // Roll lengths at corresponding points on mating gears
+    const rho_A1 = T1T2 - rho_A2;
+    const rho_E2 = T1T2 - rho_E1;
+    const rho_D1 = T1T2 - rho_D2;
+    const rho_B2 = T1T2 - rho_B1;
+
+    // Formula (88), Gear 1 diameter at point D
+    const d_D1 = Math.sqrt(Math.pow(db1, 2) + 4 * Math.pow(rho_D1, 2));
+
+    // Formula (89), Gear 1 diameter at point B
+    const d_B1 = Math.sqrt(Math.pow(db1, 2) + 4 * Math.pow(rho_B1, 2));
+
+    // Formula (90), Gear 2 diameter at point B
+    const d_B2 = Math.sqrt(Math.pow(db2, 2) + 4 * Math.pow(rho_B2, 2));
+
+    // Formula (91), Gear 2 diameter at point D
+    const d_D2 = Math.sqrt(Math.pow(db2, 2) + 4 * Math.pow(rho_D2, 2));
+
+    // Path of contact lengths: approach (g_f1), recess (g_a1), and total length (g_alpha)
+    const g_f1 = rho_C1 - rho_A1;
+    const g_a1 = rho_E1 - rho_C1;
+    const g_alpha = rho_E1 + rho_A2 - T1T2;
+
+    // Transverse contact ratio (epsilon_alpha)
+    const epsilon_alpha = g_alpha / p_bt;
+
+    // HPSTC/HPDTC is always closest to the tip diameter; LPSTC/LPDTC is always closest to the root diameter.
+    // For external gears (z > 0), tip diameter > root diameter -> HPSTC = max(d_B, d_D), LPSTC = min(d_B, d_D).
+    // For internal gears (z < 0), tip diameter < root diameter -> HPSTC = min(d_B, d_D), LPSTC = max(d_B, d_D).
+    const hpstc1 = Math.max(d_B1, d_D1);
+    const lpstc1 = Math.min(d_B1, d_D1);
+    const hpstc2 = (sign > 0) ? Math.max(d_B2, d_D2) : Math.min(d_B2, d_D2);
+    const lpstc2 = (sign > 0) ? Math.min(d_B2, d_D2) : Math.max(d_B2, d_D2);
 
     return {
         success: true,
         distances: {
             rho_C1: rho_C1,
             rho_C2: rho_C2,
+            rho_A1: rho_A1,
             rho_A2: rho_A2,
             rho_E1: rho_E1,
+            rho_E2: rho_E2,
             rho_B1: rho_B1,
+            rho_B2: rho_B2,
+            rho_D1: rho_D1,
             rho_D2: rho_D2,
-            T1T2: T1T2
+            T1T2: T1T2,
+            g_f1: g_f1,
+            g_a1: g_a1,
+            g_alpha: g_alpha
+        },
+        diameters: {
+            d_D1: d_D1,
+            d_B1: d_B1,
+            d_B2: d_B2,
+            d_D2: d_D2,
+            hpstc1: hpstc1,
+            lpstc1: lpstc1,
+            hpstc2: hpstc2,
+            lpstc2: lpstc2
+        },
+        epsilon_alpha: epsilon_alpha
+    };
+}
+
+/**
+ * Calculates the overlap ratio (epsilon_beta) per ISO 21771:2007 Section 5.4.5.3, Formula (97).
+ * Formula: epsilon_beta = (b_w * sin(|beta|)) / (pi * mn)
+ * @param {number} bw - Effective (working) facewidth of the gear pair (mm)
+ * @param {number} beta - Helix angle at reference diameter (degrees)
+ * @param {number} mn - Normal module (mm)
+ * @returns {Object} result - { success: boolean, value: number, error?: string }
+ */
+function calculateOverlapRatio(bw, beta, mn) {
+    if (isNaN(bw) || isNaN(beta) || isNaN(mn) || bw < 0 || mn <= 0 || Math.abs(beta) >= 90) {
+        return { success: false, error: 'Invalid inputs.' };
+    }
+    const betaRad = Math.abs(beta) * (Math.PI / 180);
+    const epsBeta = (bw * Math.sin(betaRad)) / (Math.PI * mn);
+    return { success: true, value: epsBeta };
+}
+
+/**
+ * Evaluates min, mean, and max HPSTC/LPSTC (or HPDTC/LPDTC) and min/max transverse, overlap,
+ * and total contact ratios across the center distance, tip diameter, and facewidth tolerance ranges.
+ *
+ * @param {number} awMin - Minimum working center distance (mm)
+ * @param {number} awMax - Maximum working center distance (mm)
+ * @param {number} mn - Normal module (mm)
+ * @param {number} alpha_t - Transverse pressure angle (degrees)
+ * @param {number} beta - Helix angle (degrees)
+ * @param {number} db1 - Base diameter of gear 1 (mm)
+ * @param {number} db2 - Base diameter of gear 2 (mm)
+ * @param {number} da1Min - Minimum tip diameter of gear 1 (mm)
+ * @param {number} da1Max - Maximum tip diameter of gear 1 (mm)
+ * @param {number} da2Min - Minimum tip diameter of gear 2 (mm)
+ * @param {number} da2Max - Maximum tip diameter of gear 2 (mm)
+ * @param {number} z1 - Number of teeth of gear 1
+ * @param {number} z2 - Number of teeth of gear 2 (negative for internal gear)
+ * @param {number} [b1Min=0] - Minimum facewidth of gear 1 (mm)
+ * @param {number} [b1Max=0] - Maximum facewidth of gear 1 (mm)
+ * @param {number} [b2Min=0] - Minimum facewidth of gear 2 (mm)
+ * @param {number} [b2Max=0] - Maximum facewidth of gear 2 (mm)
+ * @returns {Object} result - min/max contact ratios and min/mean/max HPSTC & LPSTC for both gears
+ */
+function calculateMeshContactParameters(awMin, awMax, mn, alpha_t, beta, db1, db2, da1Min, da1Max, da2Min, da2Max, z1, z2, b1Min = 0, b1Max = 0, b2Min = 0, b2Max = 0) {
+    if (isNaN(awMin) || isNaN(awMax) || isNaN(mn) || isNaN(alpha_t) || isNaN(beta) ||
+        isNaN(db1) || isNaN(db2) || isNaN(da1Min) || isNaN(da1Max) || isNaN(da2Min) || isNaN(da2Max) ||
+        isNaN(z1) || isNaN(z2) || z1 === 0 || z2 === 0 || mn <= 0 || awMin <= 0 || awMax <= 0) {
+        return { success: false, error: 'Invalid inputs.' };
+    }
+
+    const betaRad = Math.abs(beta) * (Math.PI / 180);
+    const alphaTRad = alpha_t * (Math.PI / 180);
+    const cosBeta = Math.cos(betaRad);
+    if (cosBeta <= 0) {
+        return { success: false, error: 'Helix angle too large.' };
+    }
+
+    // Transverse base pitch p_et = p_bt = pi * m_t * cos(alpha_t)
+    const p_bt = (Math.PI * mn * Math.cos(alphaTRad)) / cosBeta;
+
+    const awList = [awMin, awMax];
+    const da1List = [da1Min, da1Max];
+    const da2List = [da2Min, da2Max];
+
+    let epsMin = Infinity, epsMax = -Infinity;
+    let hpstc1Min = Infinity, hpstc1Max = -Infinity;
+    let lpstc1Min = Infinity, lpstc1Max = -Infinity;
+    let hpstc2Min = Infinity, hpstc2Max = -Infinity;
+    let lpstc2Min = Infinity, lpstc2Max = -Infinity;
+    let validCount = 0;
+
+    for (const aw of awList) {
+        const awRes = calculateWorkingTransversePressureAngle(z1, z2, mn, alpha_t, aw, Math.abs(beta));
+        if (!awRes.success) continue;
+
+        for (const da1 of da1List) {
+            for (const da2 of da2List) {
+                const loaRes = calculateLineOfActionDistances(aw, awRes.value, db1, db2, da1, da2, p_bt, z2);
+                if (!loaRes.success) continue;
+
+                validCount++;
+                const eps = loaRes.epsilon_alpha;
+                const { hpstc1, lpstc1, hpstc2, lpstc2 } = loaRes.diameters;
+
+                if (eps < epsMin) epsMin = eps;
+                if (eps > epsMax) epsMax = eps;
+
+                if (hpstc1 < hpstc1Min) hpstc1Min = hpstc1;
+                if (hpstc1 > hpstc1Max) hpstc1Max = hpstc1;
+                if (lpstc1 < lpstc1Min) lpstc1Min = lpstc1;
+                if (lpstc1 > lpstc1Max) lpstc1Max = lpstc1;
+
+                if (hpstc2 < hpstc2Min) hpstc2Min = hpstc2;
+                if (hpstc2 > hpstc2Max) hpstc2Max = hpstc2;
+                if (lpstc2 < lpstc2Min) lpstc2Min = lpstc2;
+                if (lpstc2 > lpstc2Max) lpstc2Max = lpstc2;
+            }
+        }
+    }
+
+    if (validCount === 0) {
+        return { success: false, error: 'Failed to evaluate line of action parameters.' };
+    }
+
+    const epsMean = 0.5 * (epsMin + epsMax);
+
+    // Effective (working) facewidth b_w = min(b_A, b_B) across facewidth tolerances
+    const validBw = !isNaN(b1Min) && !isNaN(b1Max) && !isNaN(b2Min) && !isNaN(b2Max) && b1Max > 0 && b2Max > 0;
+    const bwMin = validBw ? Math.max(0, Math.min(b1Min, b2Min)) : 0;
+    const bwMax = validBw ? Math.max(0, Math.min(b1Max, b2Max)) : 0;
+
+    const epsBetaMinRes = calculateOverlapRatio(bwMin, beta, mn);
+    const epsBetaMaxRes = calculateOverlapRatio(bwMax, beta, mn);
+    const epsBetaMin = epsBetaMinRes.success ? epsBetaMinRes.value : 0;
+    const epsBetaMax = epsBetaMaxRes.success ? epsBetaMaxRes.value : 0;
+    const epsBetaMean = 0.5 * (epsBetaMin + epsBetaMax);
+
+    // Total contact ratio: epsilon_gamma = epsilon_alpha + epsilon_beta (ISO 21771 Formula 98)
+    const epsGammaMin = epsMin + epsBetaMin;
+    const epsGammaMax = epsMax + epsBetaMax;
+    const epsGammaMean = 0.5 * (epsGammaMin + epsGammaMax);
+
+    return {
+        success: true,
+        p_bt: p_bt,
+        bwMin: bwMin,
+        bwMax: bwMax,
+        epsAlphaMin: epsMin,
+        epsAlphaMax: epsMax,
+        epsAlphaMean: epsMean,
+        epsBetaMin: epsBetaMin,
+        epsBetaMax: epsBetaMax,
+        epsBetaMean: epsBetaMean,
+        epsGammaMin: epsGammaMin,
+        epsGammaMax: epsGammaMax,
+        epsGammaMean: epsGammaMean,
+        isLowContactRatio: epsMin < 1.0,
+        isLowTotalContactRatio: epsGammaMin < 1.0,
+        // Double-tooth vs single-tooth contact ONLY considers transverse contact ratio (eps_alpha)
+        isDoubleToothContact: epsMax > 2.0,
+        gear1: {
+            hpstcMin: hpstc1Min,
+            hpstcMean: 0.5 * (hpstc1Min + hpstc1Max),
+            hpstcMax: hpstc1Max,
+            lpstcMin: lpstc1Min,
+            lpstcMean: 0.5 * (lpstc1Min + lpstc1Max),
+            lpstcMax: lpstc1Max
+        },
+        gear2: {
+            hpstcMin: hpstc2Min,
+            hpstcMean: 0.5 * (hpstc2Min + hpstc2Max),
+            hpstcMax: hpstc2Max,
+            lpstcMin: lpstc2Min,
+            lpstcMean: 0.5 * (lpstc2Min + lpstc2Max),
+            lpstcMax: lpstc2Max
         }
     };
+}
+
+/**
+ * Calculates sliding speed (v_g), sliding factor (K_g), and specific sliding (zeta)
+ * along the path of contact A -> E per ISO 21771:2007 Section 5.6 (Equations 105-117).
+ *
+ * @param {number} aw - Nominal working center distance (mm)
+ * @param {number} alpha_wt - Nominal working transverse pressure angle (degrees)
+ * @param {number} db1 - Base diameter of gear 1 (mm)
+ * @param {number} db2 - Base diameter of gear 2 (mm)
+ * @param {number} da1 - Nominal tip diameter of gear 1 (mm)
+ * @param {number} da2 - Nominal tip diameter of gear 2 (mm)
+ * @param {number} p_bt - Transverse base pitch (mm)
+ * @param {number} z1 - Number of teeth of gear 1 (positive for external)
+ * @param {number} z2 - Number of teeth of gear 2 (positive for external, negative for internal)
+ * @param {number} [n1_rpm=0] - Effective rotational speed of gear 1 relative to carrier (RPM)
+ * @param {number} [numSamples=120] - Number of sample points along path of contact A -> E
+ * @returns {Object} result - endpoint maxima, special points A-E, and sampled curve arrays
+ */
+function calculateSlidingConditions(aw, alpha_wt, db1, db2, da1, da2, p_bt, z1, z2, n1_rpm = 0, numSamples = 120) {
+    if (isNaN(aw) || isNaN(alpha_wt) || isNaN(db1) || isNaN(db2) || isNaN(da1) || isNaN(da2) ||
+        isNaN(p_bt) || isNaN(z1) || isNaN(z2) || z1 === 0 || z2 === 0 || p_bt <= 0 || aw <= 0) {
+        return { success: false, error: 'Invalid inputs.' };
+    }
+
+    const loaRes = calculateLineOfActionDistances(aw, alpha_wt, db1, db2, da1, da2, p_bt, z2);
+    if (!loaRes.success) {
+        return { success: false, error: loaRes.error };
+    }
+
+    const {
+        rho_A1, rho_A2,
+        rho_B1, rho_B2,
+        rho_C1, rho_C2,
+        rho_D1, rho_D2,
+        rho_E1, rho_E2,
+        T1T2, g_f1, g_a1, g_alpha
+    } = loaRes.distances;
+
+    const alphaWtRad = alpha_wt * (Math.PI / 180);
+    const cosAlphaWt = Math.cos(alphaWtRad);
+    if (cosAlphaWt <= 0) {
+        return { success: false, error: 'Invalid working pressure angle.' };
+    }
+
+    // Signed gear ratio u = z2 / z1 (positive for external pair, negative for internal pair)
+    const u = z2 / z1;
+    const onePlusInvU = 1 + (1 / u);
+    const sign2 = z2 / Math.abs(z2);
+
+    // Working pitch diameters (ISO 21771 Eqs. 56 & 57)
+    const dw1 = db1 / cosAlphaWt;
+    const dw2 = db2 / cosAlphaWt;
+
+    // Angular velocity of gear 1 (rad/s)
+    const hasSpeed = !isNaN(n1_rpm) && Math.abs(n1_rpm) > 0;
+    const omega1 = hasSpeed ? (2 * Math.PI * Math.abs(n1_rpm)) / 60.0 : 0;
+
+    const evalAtRho1 = (rho1) => {
+        const rho2 = T1T2 - rho1;
+        const d1 = Math.sqrt(db1 * db1 + 4 * rho1 * rho1);
+        const d2 = Math.sqrt(db2 * db2 + 4 * rho2 * rho2);
+        // Eq. (107): g_alpha_y = |rho_C1 - rho_y1|
+        const g_ay = Math.abs(rho_C1 - rho1);
+        // Eq. (108): v_g = |omega_1 * g_alpha_y * (1 + 1/u)| (mm/s -> m/s via /1000)
+        const vg = hasSpeed ? Math.abs(omega1 * g_ay * onePlusInvU) / 1000.0 : 0;
+        // Eq. (111): K_g = (2 * g_alpha_y / dw1) * (1 + 1/u)
+        const Kg = Math.abs((2 * g_ay / dw1) * onePlusInvU);
+        // Eq. (114) & (115): zeta_1 = 1 - rho_y2 / (u * rho_y1), zeta_2 = 1 - (u * rho_y1) / rho_y2
+        const interf1 = rho1 <= 1e-9;
+        const interf2 = (sign2 * rho2) <= 1e-9;
+        const zeta1 = interf1 ? -Infinity : (1 - rho2 / (u * rho1));
+        const zeta2 = interf2 ? -Infinity : (1 - (u * rho1) / rho2);
+        return { rho1, rho2, d1, d2, g_ay, vg, Kg, zeta1, zeta2, interf1, interf2 };
+    };
+
+    const span = rho_E1 - rho_A1;
+    const ptA = evalAtRho1(rho_A1);
+    const ptB = evalAtRho1(rho_B1);
+    const ptC = evalAtRho1(rho_C1);
+    const ptD = evalAtRho1(rho_D1);
+    const ptE = evalAtRho1(rho_E1);
+
+    const isInRange = (rho1) => {
+        if (Math.abs(span) < 1e-12) return false;
+        const s = (rho1 - rho_A1) / span;
+        return s >= -1e-6 && s <= 1 + 1e-6;
+    };
+
+    const specialPoints = {
+        A: { label: 'A', ...ptA, inRange: true },
+        B: { label: 'B', ...ptB, inRange: isInRange(rho_B1) },
+        C: { label: 'C', ...ptC, inRange: isInRange(rho_C1) },
+        D: { label: 'D', ...ptD, inRange: isInRange(rho_D1) },
+        E: { label: 'E', ...ptE, inRange: true }
+    };
+
+    // Build sorted sample positions s in [0, 1], injecting exact positions of B, C, D if in range
+    const sValues = [];
+    const N = Math.max(20, numSamples);
+    for (let i = 0; i <= N; i++) {
+        sValues.push(i / N);
+    }
+    if (Math.abs(span) > 1e-12) {
+        [rho_B1, rho_C1, rho_D1].forEach(r => {
+            const s = (r - rho_A1) / span;
+            if (s > 1e-6 && s < 1 - 1e-6) sValues.push(s);
+        });
+    }
+    sValues.sort((a, b) => a - b);
+
+    // Deduplicate very close s values
+    const samples = [];
+    for (let i = 0; i < sValues.length; i++) {
+        if (i > 0 && Math.abs(sValues[i] - sValues[i - 1]) < 1e-9) continue;
+        const rho1 = rho_A1 + sValues[i] * span;
+        samples.push(evalAtRho1(rho1));
+    }
+
+    // Eqs. (109)-(110): Max sliding speeds at A and E (m/s)
+    const v_gf = hasSpeed ? Math.abs(omega1 * Math.abs(g_f1) * onePlusInvU) / 1000.0 : 0;
+    const v_ga = hasSpeed ? Math.abs(omega1 * Math.abs(g_a1) * onePlusInvU) / 1000.0 : 0;
+
+    // Eqs. (112)-(113): Max sliding factors at A and E
+    const K_gf = Math.abs((2 * Math.abs(g_f1) / dw1) * onePlusInvU);
+    const K_ga = Math.abs((2 * Math.abs(g_a1) / dw1) * onePlusInvU);
+
+    // Eqs. (116)-(117): Specific sliding at endpoints A and E
+    const zeta_f1 = ptA.zeta1;
+    const zeta_a1 = ptE.zeta1;
+    const zeta_f2 = ptE.zeta2;
+    const zeta_a2 = ptA.zeta2;
+
+    const interference1 = ptA.interf1 || ptE.interf1;
+    const interference2 = ptE.interf2 || ptA.interf2;
+
+    const maxAbsZeta1 = interference1 ? Infinity : Math.max(Math.abs(zeta_f1), Math.abs(zeta_a1));
+    const maxAbsZeta2 = interference2 ? Infinity : Math.max(Math.abs(zeta_f2), Math.abs(zeta_a2));
+
+    return {
+        success: true,
+        hasSpeed,
+        n1_rpm: Math.abs(n1_rpm) || 0,
+        u,
+        dw1,
+        dw2,
+        g_f1,
+        g_a1,
+        g_alpha,
+        epsilon_alpha: loaRes.epsilon_alpha,
+        v_gf,
+        v_ga,
+        v_g_max: Math.max(v_gf, v_ga),
+        K_gf,
+        K_ga,
+        K_g_max: Math.max(K_gf, K_ga),
+        gear1: {
+            zeta_f: zeta_f1,
+            zeta_a: zeta_a1,
+            maxAbsZeta: maxAbsZeta1,
+            interference: interference1
+        },
+        gear2: {
+            zeta_f: zeta_f2,
+            zeta_a: zeta_a2,
+            maxAbsZeta: maxAbsZeta2,
+            interference: interference2
+        },
+        specialPoints,
+        samples
+    };
+}
+
+/**
+ * Builds crisp inline SVG plots of Sliding Speed (v_g), Sliding Factor (K_g), and Specific Sliding (zeta)
+ * vs. Gear Diameter (d_y) with vertical reference lines for A, B, C, D, E.
+ * Shared between the UI pinned popover (theme: 'dark') and the printable HTML report (theme: 'light').
+ *
+ * @param {Object} entry - { meshTag, gearNum, mateNum, gearLabel, mateLabel, role: 'gear1'|'gear2', data }
+ * @param {Object} [options] - { theme: 'dark'|'light', width: number }
+ * @returns {string} HTML string containing summary metrics and 3 stacked SVG charts
+ */
+function buildSlidingPlotsHTML(entry, options = {}) {
+    if (!entry || !entry.data || !entry.data.success) {
+        return '<div style="padding: 12px; color: #8b949e; font-style: italic;">No sliding data available. Run "Calculate All" first.</div>';
+    }
+
+    const theme = options.theme === 'light' ? 'light' : 'dark';
+    const W = options.width || 540;
+    const isLight = theme === 'light';
+
+    const colors = isLight ? {
+        bg: '#ffffff',
+        plotBg: '#f8fafc',
+        border: '#cbd5e1',
+        grid: '#e2e8f0',
+        zeroLine: '#94a3b8',
+        axisText: '#334155',
+        titleText: '#0f172a',
+        mutedText: '#64748b',
+        vgLine: '#0284c7',
+        kgLine: '#7c3aed',
+        zetaSelf: '#2563eb',
+        zetaMate: '#94a3b8',
+        markerLine: '#cbd5e1',
+        markerC: '#16a34a',
+        markerText: '#334155',
+        summaryBg: '#f1f5f9',
+        summaryBorder: '#e2e8f0',
+        warnText: '#dc2626'
+    } : {
+        bg: '#0d1117',
+        plotBg: '#0d1117',
+        border: '#30363d',
+        grid: '#21262d',
+        zeroLine: '#484f58',
+        axisText: '#8b949e',
+        titleText: '#e6edf3',
+        mutedText: '#8b949e',
+        vgLine: '#38bdf8',
+        kgLine: '#a78bfa',
+        zetaSelf: '#58a6ff',
+        zetaMate: '#8b949e',
+        markerLine: '#30363d',
+        markerC: '#3fb950',
+        markerText: '#c9d1d9',
+        summaryBg: '#161b22',
+        summaryBorder: '#30363d',
+        warnText: '#f85149'
+    };
+
+    const d = entry.data;
+    const isGear1 = entry.role === 'gear1';
+    const selfStats = isGear1 ? d.gear1 : d.gear2;
+    const mateStats = isGear1 ? d.gear2 : d.gear1;
+    const gearName = entry.gearLabel || ('Gear ' + entry.gearNum);
+    const mateName = entry.mateLabel || ('Gear ' + entry.mateNum);
+
+    const getX = (pt) => isGear1 ? pt.d1 : pt.d2;
+    const getZetaSelf = (pt) => isGear1 ? pt.zeta1 : pt.zeta2;
+    const getZetaMate = (pt) => isGear1 ? pt.zeta2 : pt.zeta1;
+
+    // Sort samples by increasing diameter of the viewed gear
+    const pts = d.samples.slice().sort((a, b) => getX(a) - getX(b));
+    const xMin = getX(pts[0]);
+    const xMax = getX(pts[pts.length - 1]);
+    const xSpan = Math.max(1e-6, xMax - xMin);
+
+    // Special points A, B, C, D, E with diameter X values
+    const spKeys = ['A', 'B', 'C', 'D', 'E'];
+    const markers = spKeys
+        .map(k => d.specialPoints[k])
+        .filter(p => p && p.inRange)
+        .map(p => ({ label: p.label, x: getX(p), isC: p.label === 'C' }))
+        .sort((a, b) => a.x - b.x);
+
+    const fmtVal = (v, dec = 3) => {
+        if (!isFinite(v)) return '&infin;';
+        return v.toFixed(dec);
+    };
+
+    const renderSingleChart = ({ title, yUnit, series, yMinForced, yMaxForced, note, legend }) => {
+        const H = 152;
+        const padL = 56, padR = 16, padT = 28, padB = 28;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        let yMin = (yMinForced !== undefined) ? yMinForced : Infinity;
+        let yMax = (yMaxForced !== undefined) ? yMaxForced : -Infinity;
+
+        series.forEach(s => {
+            s.values.forEach(v => {
+                if (isFinite(v)) {
+                    if (v < yMin) yMin = v;
+                    if (v > yMax) yMax = v;
+                }
+            });
+        });
+
+        if (!isFinite(yMin) || !isFinite(yMax)) { yMin = 0; yMax = 1; }
+        if (Math.abs(yMax - yMin) < 1e-6) {
+            yMin = Math.min(0, yMin - 0.5);
+            yMax = Math.max(1, yMax + 0.5);
+        } else {
+            const margin = (yMax - yMin) * 0.08;
+            if (yMinForced === undefined) yMin -= margin;
+            if (yMaxForced === undefined) yMax += margin;
+        }
+        const ySpan = Math.max(1e-9, yMax - yMin);
+
+        const sx = (x) => padL + ((x - xMin) / xSpan) * plotW;
+        const sy = (y) => padT + plotH - ((y - yMin) / ySpan) * plotH;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block; background:${colors.bg}; border:1px solid ${colors.border}; border-radius:6px; margin-bottom:8px;" xmlns="http://www.w3.org/2000/svg">`;
+
+        // Plot background
+        svg += `<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="${colors.plotBg}" />`;
+
+        // Title
+        svg += `<text x="${padL}" y="14" fill="${colors.titleText}" font-size="11" font-weight="600" font-family="sans-serif">${title}${yUnit ? ` (${yUnit})` : ''}</text>`;
+
+        // Optional legend on top right
+        if (legend && legend.length > 0) {
+            let lx = W - padR;
+            for (let i = legend.length - 1; i >= 0; i--) {
+                const item = legend[i];
+                const textW = item.label.length * 5.6 + 6;
+                lx -= textW;
+                svg += `<text x="${lx}" y="14" fill="${colors.axisText}" font-size="9.5" font-family="sans-serif">${item.label}</text>`;
+                lx -= 18;
+                svg += `<line x1="${lx}" y1="11" x2="${lx + 14}" y2="11" stroke="${item.color}" stroke-width="2" ${item.dashed ? 'stroke-dasharray="3,2"' : ''} />`;
+                lx -= 8;
+            }
+        }
+
+        // Horizontal Y grid lines (4 ticks)
+        const yTicks = 4;
+        for (let i = 0; i <= yTicks; i++) {
+            const val = yMin + (i / yTicks) * ySpan;
+            const py = sy(val);
+            svg += `<line x1="${padL}" y1="${py.toFixed(1)}" x2="${padL + plotW}" y2="${py.toFixed(1)}" stroke="${colors.grid}" stroke-width="1" />`;
+            const lbl = Math.abs(val) >= 100 ? val.toFixed(0) : (Math.abs(val) >= 10 ? val.toFixed(1) : val.toFixed(2));
+            svg += `<text x="${padL - 5}" y="${(py + 3).toFixed(1)}" fill="${colors.axisText}" font-size="9" text-anchor="end" font-family="sans-serif">${lbl}</text>`;
+        }
+
+        // Zero horizontal reference line if 0 is strictly inside (yMin, yMax)
+        if (yMin < 0 && yMax > 0) {
+            const py0 = sy(0);
+            svg += `<line x1="${padL}" y1="${py0.toFixed(1)}" x2="${padL + plotW}" y2="${py0.toFixed(1)}" stroke="${colors.zeroLine}" stroke-width="1" stroke-dasharray="4,3" />`;
+        }
+
+        // X-axis ticks (5 evenly spaced diameters)
+        const xTicks = 4;
+        for (let i = 0; i <= xTicks; i++) {
+            const val = xMin + (i / xTicks) * xSpan;
+            const px = sx(val);
+            svg += `<line x1="${px.toFixed(1)}" y1="${padT + plotH}" x2="${px.toFixed(1)}" y2="${padT + plotH + 4}" stroke="${colors.axisText}" stroke-width="1" />`;
+            svg += `<text x="${px.toFixed(1)}" y="${H - 12}" fill="${colors.axisText}" font-size="9" text-anchor="middle" font-family="sans-serif">${val.toFixed(2)}</text>`;
+        }
+        svg += `<text x="${(padL + plotW / 2).toFixed(1)}" y="${H - 2}" fill="${colors.mutedText}" font-size="8.5" text-anchor="middle" font-family="sans-serif">${gearName} Diameter, d_y (mm)</text>`;
+
+        // Vertical lines for A, B, C, D, E with collision-aware label stagger
+        let lastLabelX = -1e9;
+        let stagger = false;
+        markers.forEach(m => {
+            const px = sx(m.x);
+            const lineCol = m.isC ? colors.markerC : colors.markerLine;
+            const dash = m.isC ? '4,2' : '2,2';
+            svg += `<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${padT + plotH}" stroke="${lineCol}" stroke-width="${m.isC ? 1.2 : 1}" stroke-dasharray="${dash}" />`;
+            if (px - lastLabelX < 14) {
+                stagger = !stagger;
+            } else {
+                stagger = false;
+            }
+            const labelY = stagger ? (padT + 10) : (padT - 3);
+            const labelCol = m.isC ? colors.markerC : colors.markerText;
+            svg += `<text x="${px.toFixed(1)}" y="${labelY}" fill="${labelCol}" font-size="9" font-weight="700" text-anchor="middle" font-family="sans-serif">${m.label}</text>`;
+            lastLabelX = px;
+        });
+
+        // Plot border
+        svg += `<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="${colors.border}" stroke-width="1" />`;
+
+        // Clip path for curves
+        const clipId = 'clip-' + Math.random().toString(36).slice(2, 9);
+        svg += `<defs><clipPath id="${clipId}"><rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" /></clipPath></defs>`;
+
+        // Polylines
+        series.forEach(s => {
+            let pathD = '';
+            let drawing = false;
+            for (let i = 0; i < pts.length; i++) {
+                const yv = s.values[i];
+                if (!isFinite(yv)) {
+                    drawing = false;
+                    continue;
+                }
+                const px = sx(getX(pts[i])).toFixed(1);
+                const py = sy(yv).toFixed(1);
+                pathD += (drawing ? ` L ${px} ${py}` : ` M ${px} ${py}`);
+                drawing = true;
+            }
+            if (pathD) {
+                svg += `<path d="${pathD.trim()}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" ${s.dashed ? 'stroke-dasharray="4,3"' : ''} clip-path="url(#${clipId})" />`;
+            }
+        });
+
+        // Optional note overlay (e.g., when speed = 0)
+        if (note) {
+            svg += `<text x="${(padL + plotW / 2).toFixed(1)}" y="${(padT + plotH / 2 + 3).toFixed(1)}" fill="${colors.mutedText}" font-size="10" font-style="italic" text-anchor="middle" font-family="sans-serif">${note}</text>`;
+        }
+
+        svg += '</svg>';
+        return svg;
+    };
+
+    // Clip extreme specific sliding asymptotes for plot readability while keeping exact values in summary
+    const ZETA_PLOT_CAP = 10;
+    let zetaClipped = false;
+    const zetaSelfVals = pts.map(p => {
+        const z = getZetaSelf(p);
+        if (!isFinite(z)) { zetaClipped = true; return -ZETA_PLOT_CAP; }
+        if (z < -ZETA_PLOT_CAP) { zetaClipped = true; return -ZETA_PLOT_CAP; }
+        if (z > ZETA_PLOT_CAP) { zetaClipped = true; return ZETA_PLOT_CAP; }
+        return z;
+    });
+    const zetaMateVals = pts.map(p => {
+        const z = getZetaMate(p);
+        if (!isFinite(z)) return NaN;
+        if (z < -ZETA_PLOT_CAP || z > ZETA_PLOT_CAP) return NaN;
+        return z;
+    });
+
+    const vgChart = renderSingleChart({
+        title: 'Sliding Speed (v_g)',
+        yUnit: 'm/s',
+        yMinForced: 0,
+        yMaxForced: d.hasSpeed ? Math.max(d.v_g_max * 1.12, 1e-4) : 1,
+        series: d.hasSpeed ? [{ values: pts.map(p => p.vg), color: colors.vgLine, width: 2 }] : [],
+        note: d.hasSpeed ? null : 'Enter operating speed in Rating tab to calculate sliding speed'
+    });
+
+    const kgChart = renderSingleChart({
+        title: 'Sliding Factor (K_g = v_g / v_t)',
+        yUnit: '',
+        yMinForced: 0,
+        yMaxForced: Math.max(d.K_g_max * 1.12, 0.05),
+        series: [{ values: pts.map(p => p.Kg), color: colors.kgLine, width: 2 }]
+    });
+
+    const zetaChart = renderSingleChart({
+        title: 'Specific Sliding (\u03B6)',
+        yUnit: '',
+        series: [
+            { values: zetaMateVals, color: colors.zetaMate, width: 1.4, dashed: true },
+            { values: zetaSelfVals, color: colors.zetaSelf, width: 2.2 }
+        ],
+        legend: [
+            { label: gearName, color: colors.zetaSelf, dashed: false },
+            { label: mateName, color: colors.zetaMate, dashed: true }
+        ]
+    });
+
+    const warnInterf = selfStats.interference
+        ? `<div style="color:${colors.warnText}; font-weight:600; font-size:0.75rem; margin-bottom:6px;">&#9888; Base-circle interference detected: active profile reaches/crosses base circle (&zeta; &rarr; -&infin;).</div>`
+        : (zetaClipped ? `<div style="color:${colors.mutedText}; font-size:0.72rem; margin-bottom:6px;">Note: Specific sliding plot clipped at &plusmn;${ZETA_PLOT_CAP} for readability; exact values shown above.</div>` : '');
+
+    const summaryHTML = `
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:8px; padding:7px 9px; background:${colors.summaryBg}; border:1px solid ${colors.summaryBorder}; border-radius:6px; font-size:0.74rem;">
+            <div><span style="color:${colors.mutedText};">|&zeta;|<sub>max</sub> (${gearName}):</span> <strong style="color:${selfStats.interference ? colors.warnText : colors.titleText};">${fmtVal(selfStats.maxAbsZeta, 3)}</strong></div>
+            <div><span style="color:${colors.mutedText};">&zeta;<sub>f</sub> / &zeta;<sub>a</sub>:</span> <strong style="color:${colors.titleText};">${fmtVal(selfStats.zeta_f, 3)} / ${fmtVal(selfStats.zeta_a, 3)}</strong></div>
+            <div><span style="color:${colors.mutedText};">K<sub>g,max</sub>:</span> <strong style="color:${colors.titleText};">${fmtVal(d.K_g_max, 3)}</strong></div>
+            <div><span style="color:${colors.mutedText};">v<sub>g,max</sub>:</span> <strong style="color:${colors.titleText};">${d.hasSpeed ? fmtVal(d.v_g_max, 3) + ' m/s' : '--'}</strong></div>
+            <div><span style="color:${colors.mutedText};">d<sub>A</sub> / d<sub>E</sub>:</span> <strong style="color:${colors.titleText};">${getX(d.specialPoints.A).toFixed(2)} / ${getX(d.specialPoints.E).toFixed(2)} mm</strong></div>
+            <div><span style="color:${colors.mutedText};">d<sub>C</sub> (d<sub>w</sub>):</span> <strong style="color:${colors.markerC};">${getX(d.specialPoints.C).toFixed(2)} mm</strong></div>
+        </div>
+    `;
+
+    return summaryHTML + warnInterf + vgChart + kgChart + zetaChart;
 }
 
 /**

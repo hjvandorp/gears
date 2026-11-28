@@ -50,7 +50,7 @@ function generateReport(currentPower) {
                 <h2>1. Basic Data Results</h2>
                 <div class="data-row">
                     <span class="data-label">Configuration:</span>
-                    <span class="data-val">${document.getElementById('gear-config').options[document.getElementById('gear-config').selectedIndex].text}</span>
+                    <span class="data-val">${document.getElementById('gear-config')?.options[document.getElementById('gear-config').selectedIndex]?.text || '-'}</span>
                 </div>
                 ${(() => {
             const config = document.getElementById('gear-config').value;
@@ -129,16 +129,16 @@ function generateReport(currentPower) {
                 const toolSelect = document.getElementById('tool-type-' + i);
                 const refSelect = document.getElementById('reference-profile-' + i);
 
-                const tool = toolSelect ? toolSelect.options[toolSelect.selectedIndex].text : '-';
-                const ref = refSelect ? refSelect.options[refSelect.selectedIndex].text : '-';
+                const tool = (toolSelect && toolSelect.selectedIndex >= 0) ? toolSelect.options[toolSelect.selectedIndex].text : '-';
+                const ref = (refSelect && refSelect.selectedIndex >= 0) ? refSelect.options[refSelect.selectedIndex].text : 'Manual Input';
 
-                const addC = document.getElementById('addendum-coeff-' + i).value || '-';
-                const dedC = document.getElementById('dedendum-coeff-' + i).value || '-';
-                const rtC = document.getElementById('root-radius-coeff-' + i).value || '-';
-                const tipAVal = parseFloat(document.getElementById('tip-alteration-' + i).value);
+                const addC = document.getElementById('addendum-coeff-' + i)?.value || '-';
+                const dedC = document.getElementById('dedendum-coeff-' + i)?.value || '-';
+                const rtC = document.getElementById('root-radius-coeff-' + i)?.value || '-';
+                const tipAVal = parseFloat(document.getElementById('tip-alteration-' + i)?.value);
                 const tipAMm = !isNaN(tipAVal) ? tipAVal.toFixed(3) + ' mm' : '-';
                 const tipK = document.getElementById('tip-alteration-coeff-' + i)?.textContent || (!isNaN(tipAVal) && mn > 0 ? (tipAVal / mn).toFixed(4) : '-');
-                const cutterTeeth = document.getElementById('cutter-teeth-' + i).value || '-';
+                const cutterTeeth = document.getElementById('cutter-teeth-' + i)?.value || '-';
 
                 profHTML += `
                             <div style="margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px dotted #ccc;">
@@ -330,6 +330,13 @@ function generateReport(currentPower) {
                 const daTolInput = document.getElementById('da-tol-' + i);
                 const daTolVal = daTolInput ? daTolInput.value || '-' : '-';
 
+                const bTolInput = document.getElementById('b-tol-' + i);
+                const bTolVal = bTolInput ? bTolInput.value || '0' : '0';
+                const bMinOut = document.getElementById('b-min-' + i + '-out');
+                const bMaxOut = document.getElementById('b-max-' + i + '-out');
+                const bMinVal = (bMinOut && bMinOut.textContent !== '--') ? bMinOut.textContent : '-';
+                const bMaxVal = (bMaxOut && bMaxOut.textContent !== '--') ? bMaxOut.textContent : '-';
+
                 const snTolUpperInput = document.getElementById('sn-tol-upper-' + i);
                 const snTolLowerInput = document.getElementById('sn-tol-lower-' + i);
                 const snTolUpperVal = snTolUpperInput ? snTolUpperInput.value || '-' : '-';
@@ -346,6 +353,7 @@ function generateReport(currentPower) {
                 tolHTML += `<div style="margin-bottom: 20px; padding-bottom: 5px; border-bottom: 2px solid #eee;">`;
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">${title} Tolerance Class (ISO 1328-1:2013):</span><span class="data-val">${val}</span></div>`;
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Tip Diameter Tol. (&plusmn;):</span><span class="data-val">${daTolVal} mm</span></div>`;
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Facewidth Tol. (&plusmn;):</span><span class="data-val">${bTolVal} mm (${bMinVal} / ${bMaxVal})</span></div>`;
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Tooth Thickness Reduction (min/max):</span><span class="data-val">${snTolLowerVal} / ${snTolUpperVal} mm</span></div>`;
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Generating Profile Shift (x<sub>E</sub>, min/max):</span><span class="data-val">${xeMinVal} / ${xeMaxVal}</span></div>`;
 
@@ -392,6 +400,46 @@ function generateReport(currentPower) {
                 const dvMaxVal = (dvMaxOut && dvMaxOut.textContent !== '--') ? dvMaxOut.textContent + ' mm' : '-';
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">V-Circle at Max. Tooth Thickness:</span><span class="data-val">${dvMaxVal}</span></div>`;
 
+                const hpstcOut = document.getElementById('hpstc-' + i + '-out');
+                const hpstcLabelEl = document.getElementById('hpstc-' + i + '-label');
+                const hpstcLabelText = hpstcLabelEl ? hpstcLabelEl.textContent : 'HPSTC';
+                const hpstcVal = (hpstcOut && hpstcOut.textContent !== '--') ? hpstcOut.innerHTML : '-';
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none; align-items: flex-start;"><span class="data-label">${hpstcLabelText} (min/mean/max):</span><span class="data-val" style="text-align: right;">${hpstcVal}</span></div>`;
+
+                const lpstcOut = document.getElementById('lpstc-' + i + '-out');
+                const lpstcLabelEl = document.getElementById('lpstc-' + i + '-label');
+                const lpstcLabelText = lpstcLabelEl ? lpstcLabelEl.textContent : 'LPSTC';
+                const lpstcVal = (lpstcOut && lpstcOut.textContent !== '--') ? lpstcOut.innerHTML : '-';
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none; align-items: flex-start;"><span class="data-label">${lpstcLabelText} (min/mean/max):</span><span class="data-val" style="text-align: right;">${lpstcVal}</span></div>`;
+
+                const epsAlphaOut = document.getElementById('eps-alpha-' + i + '-out');
+                const epsAlphaVal = (epsAlphaOut && epsAlphaOut.textContent !== '--') ? epsAlphaOut.innerHTML : '-';
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none; align-items: flex-start;"><span class="data-label">Transverse Contact Ratio (&epsilon;<sub>&alpha;</sub>, min/max):</span><span class="data-val" style="text-align: right;">${epsAlphaVal}</span></div>`;
+
+                const epsBetaOut = document.getElementById('eps-beta-' + i + '-out');
+                const epsBetaVal = (epsBetaOut && epsBetaOut.textContent !== '--') ? epsBetaOut.innerHTML : '-';
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none; align-items: flex-start;"><span class="data-label">Overlap Ratio (&epsilon;<sub>&beta;</sub>, min/max):</span><span class="data-val" style="text-align: right;">${epsBetaVal}</span></div>`;
+
+                const epsGammaOut = document.getElementById('eps-gamma-' + i + '-out');
+                const epsGammaVal = (epsGammaOut && epsGammaOut.textContent !== '--') ? epsGammaOut.innerHTML : '-';
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none; align-items: flex-start;"><span class="data-label">Total Contact Ratio (&epsilon;<sub>&gamma;</sub>, min/max):</span><span class="data-val" style="text-align: right;">${epsGammaVal}</span></div>`;
+
+                const awTightOut = document.getElementById('aw-tight-' + i + '-out');
+                const awTightVal = (awTightOut && awTightOut.textContent !== '--') ? awTightOut.innerHTML : '-';
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none; align-items: flex-start;"><span class="data-label">Tight Mesh Center Distance:</span><span class="data-val" style="text-align: right;">${awTightVal}</span></div>`;
+
+                const dnfTightOut = document.getElementById('dnf-tight-' + i + '-out');
+                const dnfTightVal = (dnfTightOut && dnfTightOut.textContent !== '--') ? dnfTightOut.innerHTML : '-';
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none; align-items: flex-start;"><span class="data-label">Tight Mesh Active Root Dia.:</span><span class="data-val" style="text-align: right;">${dnfTightVal}</span></div>`;
+
+                const reserveTightOut = document.getElementById('reserve-tight-' + i + '-out');
+                const reserveTightVal = (reserveTightOut && reserveTightOut.textContent !== '--') ? reserveTightOut.innerHTML : '-';
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none; align-items: flex-start;"><span class="data-label">Tight Mesh Reserve:</span><span class="data-val" style="text-align: right;">${reserveTightVal}</span></div>`;
+
+                const maxSlidingOut = document.getElementById('max-sliding-' + i + '-out');
+                const maxSlidingVal = (maxSlidingOut && maxSlidingOut.textContent !== '--') ? maxSlidingOut.innerHTML : '-';
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none; align-items: flex-start;"><span class="data-label">Max Specific Sliding (|&zeta;|<sub>max</sub>, nominal):</span><span class="data-val" style="text-align: right;">${maxSlidingVal}</span></div>`;
+
                 const dfMaxOut = document.getElementById('df-max-' + i + '-out');
                 const dfMaxVal = (dfMaxOut && dfMaxOut.textContent !== '--') ? dfMaxOut.textContent : '-';
                 const dfMinOut = document.getElementById('df-min-' + i + '-out');
@@ -408,6 +456,10 @@ function generateReport(currentPower) {
                 const dffOut = document.getElementById('dff-' + i + '-out');
                 const dffVal = (dffOut && dffOut.textContent !== '--') ? dffOut.textContent : '-';
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none; align-items: flex-start;"><span class="data-label">Root Form Dia. (d<sub>Ff</sub>):</span><span class="data-val" style="text-align: right;">${dffVal}</span></div>`;
+
+                const reserveOut = document.getElementById('reserve-' + i + '-out');
+                const reserveVal = (reserveOut && reserveOut.textContent !== '--') ? reserveOut.innerHTML : '-';
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none; align-items: flex-start;"><span class="data-label">Reserve:</span><span class="data-val" style="text-align: right;">${reserveVal}</span></div>`;
 
                 const daMaxOut = document.getElementById('da-max-' + i + '-out');
                 const daMaxVal = (daMaxOut && daMaxOut.textContent !== '--') ? daMaxOut.textContent : '-';
@@ -437,11 +489,145 @@ function generateReport(currentPower) {
             return tolHTML;
         })()}
             </div>
+        ${(() => {
+            if (!window.slidingConditionsCache || typeof buildSlidingPlotsHTML !== 'function') return '';
+            const allCards = [];
+            for (let i = 1; i <= 4; i++) {
+                const col = document.getElementById('gear-col-' + i);
+                if (!col || col.classList.contains('hidden')) continue;
+                const entries = window.slidingConditionsCache[i] || [];
+                entries.forEach(entry => {
+                    const plotHTML = buildSlidingPlotsHTML(entry, { theme: 'light', width: 540 });
+                    allCards.push(`
+                        <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px; break-inside: avoid; page-break-inside: avoid;">
+                            <h3 style="margin: 0 0 8px 0; font-size: 13px; color: #0056b3; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;">
+                                ${entry.gearLabel} &mdash; Mesh ${entry.meshTag} (Mating with ${entry.mateLabel})
+                            </h3>
+                            ${plotHTML}
+                        </div>
+                    `);
+                });
+            }
+            if (allCards.length === 0) return '';
+            return `
+                <h2 style="margin-top: 24px; border-bottom: 2px solid #0056b3; padding-bottom: 4px; color: #0056b3; font-size: 16px;">
+                    Sliding Conditions (ISO 21771:2007 Section 5.6 &mdash; Nominal Geometry)
+                </h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; margin-top: 10px;">
+                    ${allCards.join('')}
+                </div>
+            `;
+        })()}
+        ${(() => {
+            if (!window.modificationsResults || typeof buildModificationsPlotsHTML !== 'function') return '';
+            const modEntries = Object.values(window.modificationsResults).filter(r => r && r.success);
+            if (modEntries.length === 0) return '';
+
+            const sections = modEntries.map(res => {
+                const s = res.summary;
+                const fbA = res.feedback.approach;
+                const fbR = res.feedback.recess;
+                const mi = res.modelInfo;
+                const sens = res.sensitivity;
+                const ac = res.acoustics;
+                const fl = res.faceLoad;
+                const plotsHTML = buildModificationsPlotsHTML(res, { theme: 'light', width: 540 });
+                const flRowHTML = fl ? `
+                                <tr style="border-bottom:1px dotted #dee2e6;">
+                                    <td style="padding:4px 6px;color:#495057;">Face Load Distribution (K<sub>H&beta;</sub> Unmod / Mod &amp; Contact Width)</td>
+                                    <td style="padding:4px 6px;font-weight:600;color:#0056b3;text-align:right;">
+                                        ${fl.baseKHbeta.toFixed(2)} / ${fl.modKHbeta.toFixed(2)} (${fl.modContactPct.toFixed(0)}% contact) | Misalign: ${fl.misalignUm.toFixed(1)} &mu;m &mdash; ${fl.statusText}
+                                    </td>
+                                </tr>` : '';
+                const nvhRowHTML = ac ? `
+                                <tr style="border-bottom:1px dotted #dee2e6;">
+                                    <td style="padding:4px 6px;color:#495057;">NVH Whine Change &amp; Physical Mesh Orders (1/2/3 f<sub>m</sub>)</td>
+                                    <td style="padding:4px 6px;font-weight:600;color:${(ac.nvhChangeDb || 0) <= 0 ? '#16a34a' : '#dc2626'};text-align:right;">
+                                        ${(ac.nvhChangeDb || 0) > 0.05 ? '+' : ''}${(ac.nvhChangeDb || 0).toFixed(1)} dB(A) vs. Unmod. | f<sub>m</sub>=${ac.meshFreqHz.toFixed(1)} Hz (${(ac.harmonics?.[0]?.ampUm || 0).toFixed(2)} / ${(ac.harmonics?.[1]?.ampUm || 0).toFixed(2)} / ${(ac.harmonics?.[2]?.ampUm || 0).toFixed(2)} &mu;m)
+                                    </td>
+                                </tr>` : '';
+                const sensRowHTML = sens ? `
+                                <tr style="border-bottom:1px dotted #dee2e6;">
+                                    <td style="padding:4px 6px;color:#495057;">Sensitivity Peak-to-Peak STE (Min / Mean / Max)</td>
+                                    <td style="padding:4px 6px;font-weight:600;color:#0f172a;text-align:right;">
+                                        ${sens.stePPMin.toFixed(2)} &mu;m / ${sens.stePPMean.toFixed(2)} &mu;m / ${sens.stePPMax.toFixed(2)} &mu;m (&Delta;C<sub>1</sub>=&plusmn;${sens.deltaC1.toFixed(1)}, &Delta;C<sub>2</sub>=&plusmn;${sens.deltaC2.toFixed(1)} &mu;m)
+                                    </td>
+                                </tr>` : '';
+                return `
+                    <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin-top:12px;break-inside:avoid;page-break-inside:avoid;">
+                        <h3 style="margin:0 0 8px 0;font-size:14px;color:#0056b3;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">
+                            ${res.meshTitle} &mdash; ${mi.isHelical ? `Helical Multi-Slice (${mi.numSlices} slices)` : 'Spur (1 slice)'}${mi.isInternal ? ' &bull; Internal Ring' : ''} &bull; ${res.gear1Label}: ${mi.type1Label}, ${res.gear2Label}: ${mi.type2Label} @ ${res.load.loadPercent}% Nominal Load (F<sub>n</sub> = ${res.load.Fn.toFixed(1)} N)
+                        </h3>
+                        <table style="width:100%;border-collapse:collapse;font-size:0.86rem;margin-bottom:10px;">
+                            <tbody>
+                                <tr style="border-bottom:1px dotted #dee2e6;">
+                                    <td style="padding:4px 6px;color:#495057;">Peak-to-Peak STE (Unmodified / Modified / Optimal)</td>
+                                    <td style="padding:4px 6px;font-weight:600;color:#0056b3;text-align:right;">
+                                        ${s.baseStePP.toFixed(2)} &mu;m (${s.baseStePPArcsec.toFixed(1)}&Prime;) / ${s.modStePP.toFixed(2)} &mu;m (${s.modStePPArcsec.toFixed(1)}&Prime;) / ${s.optStePP.toFixed(2)} &mu;m
+                                    </td>
+                                </tr>
+                                ${sensRowHTML}
+                                ${nvhRowHTML}
+                                ${flRowHTML}
+                                <tr style="border-bottom:1px dotted #dee2e6;">
+                                    <td style="padding:4px 6px;color:#495057;">STE Reduction (Current vs. Unmodified)</td>
+                                    <td style="padding:4px 6px;font-weight:600;color:${s.steReductionPct >= 0 ? '#16a34a' : '#dc2626'};text-align:right;">
+                                        ${s.steReductionPct >= 0 ? '-' : '+'}${Math.abs(s.steReductionPct).toFixed(1)}% (Optimal possible: -${s.optReductionPct.toFixed(1)}%)
+                                    </td>
+                                </tr>
+                                <tr style="border-bottom:1px dotted #dee2e6;">
+                                    <td style="padding:4px 6px;color:#495057;">Continuous Tooth Deflection (Max / Mean)</td>
+                                    <td style="padding:4px 6px;font-weight:600;color:#0056b3;text-align:right;">${s.maxToothDeflUm.toFixed(2)} &mu;m / ${s.meanToothDeflUm.toFixed(2)} &mu;m</td>
+                                </tr>
+                                <tr style="border-bottom:1px dotted #dee2e6;">
+                                    <td style="padding:4px 6px;color:#495057;">Effective Mesh Stiffness (Mean / Range)</td>
+                                    <td style="padding:4px 6px;font-weight:600;color:#0056b3;text-align:right;">${s.kEffMean.toFixed(2)} N/(mm&middot;&mu;m) (${s.kEffMin.toFixed(1)}&ndash;${s.kEffMax.toFixed(1)})</td>
+                                </tr>
+                                <tr style="border-bottom:1px dotted #dee2e6;">
+                                    <td style="padding:4px 6px;color:#495057;">${fbA.zoneLabel} Relief (Recommended vs. Applied)</td>
+                                    <td style="padding:4px 6px;font-weight:600;color:#0f172a;text-align:right;">
+                                        Rec: ${fbA.recommendedUm.toFixed(1)} &mu;m | Applied: ${fbA.appliedUm.toFixed(1)} &mu;m (${fbA.g1Role}: ${fbA.appliedG1Um.toFixed(1)} + ${fbA.g2Role}: ${fbA.appliedG2Um.toFixed(1)}) &mdash; ${fbA.statusText}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:4px 6px;color:#495057;">${fbR.zoneLabel} Relief (Recommended vs. Applied)</td>
+                                    <td style="padding:4px 6px;font-weight:600;color:#0f172a;text-align:right;">
+                                        Rec: ${fbR.recommendedUm.toFixed(1)} &mu;m | Applied: ${fbR.appliedUm.toFixed(1)} &mu;m (${fbR.g1Role}: ${fbR.appliedG1Um.toFixed(1)} + ${fbR.g2Role}: ${fbR.appliedG2Um.toFixed(1)}) &mdash; ${fbR.statusText}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        ${plotsHTML}
+                    </div>
+                `;
+            }).join('');
+
+            const sysRes = window.systemModificationsResult;
+            const sysHeaderHTML = (sysRes && sysRes.success) ? `
+                <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-top:10px;">
+                    <div style="font-weight:600;color:#0056b3;font-size:13px;margin-bottom:6px;">
+                        Coupled System Summary &mdash; Objective: ${sysRes.objectiveLabel} | Input Speed: ${sysRes.inputSpeedRpm.toFixed(0)} RPM | System RMS STE: ${sysRes.systemSummary.rmsModStePP.toFixed(2)} &mu;m (Optimal: ${sysRes.systemSummary.rmsOptStePP.toFixed(2)} &mu;m)
+                    </div>
+                    ${(sysRes.couplingNotes || []).map(n => `<div style="font-size:12px;color:#b45309;margin-top:4px;">&#9888; ${n}</div>`).join('')}
+                </div>` : '';
+
+            return `
+                <h2 style="margin-top: 24px; border-bottom: 2px solid #0056b3; padding-bottom: 4px; color: #0056b3; font-size: 16px;">
+                    Profile Modifications, Tooth Deflection &amp; Static Transmission Error (STE)
+                </h2>
+                ${sysHeaderHTML}
+                ${sections}
+            `;
+        })()}
         </body>
         </html>
     `;
 
     const reportWindow = window.open('', '_blank');
+    if (!reportWindow) {
+        alert('Pop-up blocked! Please allow pop-ups for this page to view the report.');
+        return;
+    }
     reportWindow.document.write(reportContent);
     reportWindow.document.close();
 }

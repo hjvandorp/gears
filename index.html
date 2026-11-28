@@ -43,6 +43,7 @@
                 <button class="tab-btn" data-tab="tolerances">Tolerances</button>
                 <button class="tab-btn" data-tab="rating">Rating</button>
                 <button class="tab-btn" data-tab="graphics">Graphics</button>
+                <button class="tab-btn" data-tab="modifications">Modifications</button>
             </div>
 
             <div class="tab-content active" id="basic-data">
@@ -814,12 +815,21 @@
                                         style="font-weight: 500;">0.000</span>
                                 </div>
                             </div>
-                            <div class="input-group" style="margin-bottom: 1.5rem;">
+                            <div class="input-group">
                                 <label for="da-tol-1">Tip Diameter Tolerance (mm)</label>
                                 <input type="number" id="da-tol-1" min="0" step="0.05" placeholder="0.000"
                                     title="The tip diameter tolerance is treated as +0, -tol, where tol is the value you input.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
                                     Suggested: <span id="da-tol-suggested-1" style="font-weight: 500;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group" style="margin-bottom: 1.5rem;">
+                                <label for="b-tol-1">Facewidth Tolerance, &plusmn; (mm)</label>
+                                <input type="number" id="b-tol-1" min="0" step="0.05" placeholder="0.000"
+                                    title="The facewidth tolerance is treated as ±tol around the nominal facewidth.">
+                                <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
+                                    Min/Max Facewidth: <span id="b-min-1-out" style="font-weight: 500;">--</span> /
+                                    <span id="b-max-1-out" style="font-weight: 500;">--</span>
                                 </div>
                             </div>
                             <div class="side-by-side-group">
@@ -886,12 +896,21 @@
                                         style="font-weight: 500;">0.000</span>
                                 </div>
                             </div>
-                            <div class="input-group" style="margin-bottom: 1.5rem;">
+                            <div class="input-group">
                                 <label for="da-tol-2">Tip Diameter Tolerance (mm)</label>
                                 <input type="number" id="da-tol-2" min="0" step="0.05" placeholder="0.000"
                                     title="The tip diameter tolerance is treated as +0, -tol, where tol is the value you input.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
                                     Suggested: <span id="da-tol-suggested-2" style="font-weight: 500;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group" style="margin-bottom: 1.5rem;">
+                                <label for="b-tol-2">Facewidth Tolerance, &plusmn; (mm)</label>
+                                <input type="number" id="b-tol-2" min="0" step="0.05" placeholder="0.000"
+                                    title="The facewidth tolerance is treated as ±tol around the nominal facewidth.">
+                                <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
+                                    Min/Max Facewidth: <span id="b-min-2-out" style="font-weight: 500;">--</span> /
+                                    <span id="b-max-2-out" style="font-weight: 500;">--</span>
                                 </div>
                             </div>
                             <div class="side-by-side-group">
@@ -958,12 +977,21 @@
                                         style="font-weight: 500;">0.000</span>
                                 </div>
                             </div>
-                            <div class="input-group" style="margin-bottom: 1.5rem;">
+                            <div class="input-group">
                                 <label for="da-tol-3">Tip Diameter Tolerance (mm)</label>
                                 <input type="number" id="da-tol-3" min="0" step="0.05" placeholder="0.000"
                                     title="The tip diameter tolerance is treated as +0, -tol, where tol is the value you input.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
                                     Suggested: <span id="da-tol-suggested-3" style="font-weight: 500;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group" style="margin-bottom: 1.5rem;">
+                                <label for="b-tol-3">Facewidth Tolerance, &plusmn; (mm)</label>
+                                <input type="number" id="b-tol-3" min="0" step="0.05" placeholder="0.000"
+                                    title="The facewidth tolerance is treated as ±tol around the nominal facewidth.">
+                                <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
+                                    Min/Max Facewidth: <span id="b-min-3-out" style="font-weight: 500;">--</span> /
+                                    <span id="b-max-3-out" style="font-weight: 500;">--</span>
                                 </div>
                             </div>
                             <div class="side-by-side-group">
@@ -1030,12 +1058,21 @@
                                         style="font-weight: 500;">0.000</span>
                                 </div>
                             </div>
-                            <div class="input-group" style="margin-bottom: 1.5rem;">
+                            <div class="input-group">
                                 <label for="da-tol-4">Tip Diameter Tolerance (mm)</label>
                                 <input type="number" id="da-tol-4" min="0" step="0.05" placeholder="0.000"
                                     title="The tip diameter tolerance is treated as +0, -tol, where tol is the value you input.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
                                     Suggested: <span id="da-tol-suggested-4" style="font-weight: 500;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group" style="margin-bottom: 1.5rem;">
+                                <label for="b-tol-4">Facewidth Tolerance, &plusmn; (mm)</label>
+                                <input type="number" id="b-tol-4" min="0" step="0.05" placeholder="0.000"
+                                    title="The facewidth tolerance is treated as ±tol around the nominal facewidth.">
+                                <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
+                                    Min/Max Facewidth: <span id="b-min-4-out" style="font-weight: 500;">--</span> /
+                                    <span id="b-max-4-out" style="font-weight: 500;">--</span>
                                 </div>
                             </div>
                             <div class="side-by-side-group">
@@ -1463,6 +1500,14 @@
                                 </div>
                             </div>
                             <div class="input-group">
+                                <label
+                                    title="Radial involute reserve: (dNf - dFf)/2 for external gears, (dFf - dNf)/2 for internal gears">Reserve</label>
+                                <div class="result-display">
+                                    <span id="reserve-1-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
                                 <label>Tip Diameter (d<sub>a</sub>)</label>
                                 <div class="result-display">
                                     <span id="da-min-1-out"
@@ -1545,6 +1590,88 @@
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
+                            <div class="input-group">
+                                <label id="hpstc-1-label"
+                                    title="Highest Point of Single Tooth Contact (min / mean / max). Switches to HPDTC if transverse contact ratio > 2.0.">HPSTC</label>
+                                <div class="result-display">
+                                    <span id="hpstc-1-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="lpstc-1-label"
+                                    title="Lowest Point of Single Tooth Contact (min / mean / max). Switches to LPDTC if transverse contact ratio > 2.0.">LPSTC</label>
+                                <div class="result-display">
+                                    <span id="lpstc-1-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="eps-alpha-1-label"
+                                    title="Transverse (profile) contact ratio (min / max)">Transverse Contact Ratio
+                                    (&epsilon;<sub>&alpha;</sub>)</label>
+                                <div class="result-display">
+                                    <span id="eps-alpha-1-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="eps-beta-1-label"
+                                    title="Overlap ratio (min / max) based on effective facewidth and tolerances">Overlap
+                                    Ratio (&epsilon;<sub>&beta;</sub>)</label>
+                                <div class="result-display">
+                                    <span id="eps-beta-1-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="eps-gamma-1-label"
+                                    title="Total contact ratio (ε_γ = ε_α + ε_β, min / max)">Total Contact Ratio
+                                    (&epsilon;<sub>&gamma;</sub>)</label>
+                                <div class="result-display">
+                                    <span id="eps-gamma-1-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label
+                                    title="Center distance at zero backlash evaluated at minimum tooth thicknesses">Tight
+                                    Mesh Center Distance</label>
+                                <div class="result-display">
+                                    <span id="aw-tight-1-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label title="Active root diameter evaluated at the tight mesh center distance">Tight
+                                    Mesh Active Root Dia.</label>
+                                <div class="result-display">
+                                    <span id="dnf-tight-1-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label
+                                    title="Radial involute reserve evaluated at the tight mesh active root diameter">Tight
+                                    Mesh Reserve</label>
+                                <div class="result-display">
+                                    <span id="reserve-tight-1-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group" style="position: relative;">
+                                <label id="max-sliding-1-label" style="display: flex; align-items: center; gap: 5px;"
+                                    title="Maximum absolute specific sliding ratio |ζ|max at nominal geometry (ISO 21771:2007 Section 5.6.3). Click the info icon for plots.">
+                                    Max Specific Sliding (|&zeta;|<sub>max</sub>)
+                                    <button type="button" class="sliding-info-trigger" data-gear="1"
+                                        title="Click to open and pin sliding speed, sliding factor, and specific sliding plots"
+                                        style="display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; padding: 0; background: #388bfd22; border: 1px solid #388bfd88; color: #58a6ff; font-size: 0.7rem; font-weight: 700; cursor: pointer; flex-shrink: 0; line-height: 1;">&#8505;</button>
+                                </label>
+                                <div class="result-display">
+                                    <span id="max-sliding-1-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Gear 2 Manufacturing Results -->
@@ -1584,6 +1711,14 @@
                                 <label>Root Form Dia. (d<sub>Ff</sub>)</label>
                                 <div class="result-display">
                                     <span id="dff-2-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label
+                                    title="Radial involute reserve: (dNf - dFf)/2 for external gears, (dFf - dNf)/2 for internal gears">Reserve</label>
+                                <div class="result-display">
+                                    <span id="reserve-2-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
                                 </div>
                             </div>
@@ -1670,6 +1805,88 @@
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
+                            <div class="input-group">
+                                <label id="hpstc-2-label"
+                                    title="Highest Point of Single Tooth Contact (min / mean / max). Switches to HPDTC if transverse contact ratio > 2.0.">HPSTC</label>
+                                <div class="result-display">
+                                    <span id="hpstc-2-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="lpstc-2-label"
+                                    title="Lowest Point of Single Tooth Contact (min / mean / max). Switches to LPDTC if transverse contact ratio > 2.0.">LPSTC</label>
+                                <div class="result-display">
+                                    <span id="lpstc-2-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="eps-alpha-2-label"
+                                    title="Transverse (profile) contact ratio (min / max)">Transverse Contact Ratio
+                                    (&epsilon;<sub>&alpha;</sub>)</label>
+                                <div class="result-display">
+                                    <span id="eps-alpha-2-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="eps-beta-2-label"
+                                    title="Overlap ratio (min / max) based on effective facewidth and tolerances">Overlap
+                                    Ratio (&epsilon;<sub>&beta;</sub>)</label>
+                                <div class="result-display">
+                                    <span id="eps-beta-2-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="eps-gamma-2-label"
+                                    title="Total contact ratio (ε_γ = ε_α + ε_β, min / max)">Total Contact Ratio
+                                    (&epsilon;<sub>&gamma;</sub>)</label>
+                                <div class="result-display">
+                                    <span id="eps-gamma-2-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label
+                                    title="Center distance at zero backlash evaluated at minimum tooth thicknesses">Tight
+                                    Mesh Center Distance</label>
+                                <div class="result-display">
+                                    <span id="aw-tight-2-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label title="Active root diameter evaluated at the tight mesh center distance">Tight
+                                    Mesh Active Root Dia.</label>
+                                <div class="result-display">
+                                    <span id="dnf-tight-2-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label
+                                    title="Radial involute reserve evaluated at the tight mesh active root diameter">Tight
+                                    Mesh Reserve</label>
+                                <div class="result-display">
+                                    <span id="reserve-tight-2-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group" style="position: relative;">
+                                <label id="max-sliding-2-label" style="display: flex; align-items: center; gap: 5px;"
+                                    title="Maximum absolute specific sliding ratio |ζ|max at nominal geometry (ISO 21771:2007 Section 5.6.3). Click the info icon for plots.">
+                                    Max Specific Sliding (|&zeta;|<sub>max</sub>)
+                                    <button type="button" class="sliding-info-trigger" data-gear="2"
+                                        title="Click to open and pin sliding speed, sliding factor, and specific sliding plots"
+                                        style="display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; padding: 0; background: #388bfd22; border: 1px solid #388bfd88; color: #58a6ff; font-size: 0.7rem; font-weight: 700; cursor: pointer; flex-shrink: 0; line-height: 1;">&#8505;</button>
+                                </label>
+                                <div class="result-display">
+                                    <span id="max-sliding-2-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Gear 3 Manufacturing Results -->
@@ -1709,6 +1926,14 @@
                                 <label>Root Form Dia. (d<sub>Ff</sub>)</label>
                                 <div class="result-display">
                                     <span id="dff-3-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label
+                                    title="Radial involute reserve: (dNf - dFf)/2 for external gears, (dFf - dNf)/2 for internal gears">Reserve</label>
+                                <div class="result-display">
+                                    <span id="reserve-3-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
                                 </div>
                             </div>
@@ -1795,6 +2020,88 @@
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
+                            <div class="input-group">
+                                <label id="hpstc-3-label"
+                                    title="Highest Point of Single Tooth Contact (min / mean / max). Switches to HPDTC if transverse contact ratio > 2.0.">HPSTC</label>
+                                <div class="result-display">
+                                    <span id="hpstc-3-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="lpstc-3-label"
+                                    title="Lowest Point of Single Tooth Contact (min / mean / max). Switches to LPDTC if transverse contact ratio > 2.0.">LPSTC</label>
+                                <div class="result-display">
+                                    <span id="lpstc-3-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="eps-alpha-3-label"
+                                    title="Transverse (profile) contact ratio (min / max)">Transverse Contact Ratio
+                                    (&epsilon;<sub>&alpha;</sub>)</label>
+                                <div class="result-display">
+                                    <span id="eps-alpha-3-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="eps-beta-3-label"
+                                    title="Overlap ratio (min / max) based on effective facewidth and tolerances">Overlap
+                                    Ratio (&epsilon;<sub>&beta;</sub>)</label>
+                                <div class="result-display">
+                                    <span id="eps-beta-3-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="eps-gamma-3-label"
+                                    title="Total contact ratio (ε_γ = ε_α + ε_β, min / max)">Total Contact Ratio
+                                    (&epsilon;<sub>&gamma;</sub>)</label>
+                                <div class="result-display">
+                                    <span id="eps-gamma-3-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label
+                                    title="Center distance at zero backlash evaluated at minimum tooth thicknesses">Tight
+                                    Mesh Center Distance</label>
+                                <div class="result-display">
+                                    <span id="aw-tight-3-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label title="Active root diameter evaluated at the tight mesh center distance">Tight
+                                    Mesh Active Root Dia.</label>
+                                <div class="result-display">
+                                    <span id="dnf-tight-3-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label
+                                    title="Radial involute reserve evaluated at the tight mesh active root diameter">Tight
+                                    Mesh Reserve</label>
+                                <div class="result-display">
+                                    <span id="reserve-tight-3-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group" style="position: relative;">
+                                <label id="max-sliding-3-label" style="display: flex; align-items: center; gap: 5px;"
+                                    title="Maximum absolute specific sliding ratio |ζ|max at nominal geometry (ISO 21771:2007 Section 5.6.3). Click the info icon for plots.">
+                                    Max Specific Sliding (|&zeta;|<sub>max</sub>)
+                                    <button type="button" class="sliding-info-trigger" data-gear="3"
+                                        title="Click to open and pin sliding speed, sliding factor, and specific sliding plots"
+                                        style="display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; padding: 0; background: #388bfd22; border: 1px solid #388bfd88; color: #58a6ff; font-size: 0.7rem; font-weight: 700; cursor: pointer; flex-shrink: 0; line-height: 1;">&#8505;</button>
+                                </label>
+                                <div class="result-display">
+                                    <span id="max-sliding-3-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Gear 4 Manufacturing Results -->
@@ -1834,6 +2141,14 @@
                                 <label>Root Form Dia. (d<sub>Ff</sub>)</label>
                                 <div class="result-display">
                                     <span id="dff-4-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label
+                                    title="Radial involute reserve: (dNf - dFf)/2 for external gears, (dFf - dNf)/2 for internal gears">Reserve</label>
+                                <div class="result-display">
+                                    <span id="reserve-4-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
                                 </div>
                             </div>
@@ -1918,6 +2233,88 @@
                                     <span id="dv-max-4-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="hpstc-4-label"
+                                    title="Highest Point of Single Tooth Contact (min / mean / max). Switches to HPDTC if transverse contact ratio > 2.0.">HPSTC</label>
+                                <div class="result-display">
+                                    <span id="hpstc-4-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="lpstc-4-label"
+                                    title="Lowest Point of Single Tooth Contact (min / mean / max). Switches to LPDTC if transverse contact ratio > 2.0.">LPSTC</label>
+                                <div class="result-display">
+                                    <span id="lpstc-4-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="eps-alpha-4-label"
+                                    title="Transverse (profile) contact ratio (min / max)">Transverse Contact Ratio
+                                    (&epsilon;<sub>&alpha;</sub>)</label>
+                                <div class="result-display">
+                                    <span id="eps-alpha-4-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="eps-beta-4-label"
+                                    title="Overlap ratio (min / max) based on effective facewidth and tolerances">Overlap
+                                    Ratio (&epsilon;<sub>&beta;</sub>)</label>
+                                <div class="result-display">
+                                    <span id="eps-beta-4-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label id="eps-gamma-4-label"
+                                    title="Total contact ratio (ε_γ = ε_α + ε_β, min / max)">Total Contact Ratio
+                                    (&epsilon;<sub>&gamma;</sub>)</label>
+                                <div class="result-display">
+                                    <span id="eps-gamma-4-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label
+                                    title="Center distance at zero backlash evaluated at minimum tooth thicknesses">Tight
+                                    Mesh Center Distance</label>
+                                <div class="result-display">
+                                    <span id="aw-tight-4-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label title="Active root diameter evaluated at the tight mesh center distance">Tight
+                                    Mesh Active Root Dia.</label>
+                                <div class="result-display">
+                                    <span id="dnf-tight-4-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label
+                                    title="Radial involute reserve evaluated at the tight mesh active root diameter">Tight
+                                    Mesh Reserve</label>
+                                <div class="result-display">
+                                    <span id="reserve-tight-4-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group" style="position: relative;">
+                                <label id="max-sliding-4-label" style="display: flex; align-items: center; gap: 5px;"
+                                    title="Maximum absolute specific sliding ratio |ζ|max at nominal geometry (ISO 21771:2007 Section 5.6.3). Click the info icon for plots.">
+                                    Max Specific Sliding (|&zeta;|<sub>max</sub>)
+                                    <button type="button" class="sliding-info-trigger" data-gear="4"
+                                        title="Click to open and pin sliding speed, sliding factor, and specific sliding plots"
+                                        style="display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; padding: 0; background: #388bfd22; border: 1px solid #388bfd88; color: #58a6ff; font-size: 0.7rem; font-weight: 700; cursor: pointer; flex-shrink: 0; line-height: 1;">&#8505;</button>
+                                </label>
+                                <div class="result-display">
+                                    <span id="max-sliding-4-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
                                 </div>
                             </div>
                         </div>
@@ -2247,6 +2644,72 @@
                                 </label>
                                 <input type="number" id="power-4" step="any" placeholder="Power in kW"
                                     title="Power of Gear 4 in kW">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Load Spectrum Section (ISO 6336-6) -->
+                <div class="gear-properties-section" id="load-spectrum-section" style="margin-bottom: 20px;">
+                    <div
+                        style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+                        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px;">
+                            <h3 class="section-title" style="margin: 0;">Load Spectrum</h3>
+                            <button type="button" id="export-spectrum-btn" class="action-btn"
+                                style="padding: 5px 12px; font-size: 0.82rem;"
+                                title="Export load spectrum as a tab-delimited .dat file">Export .dat</button>
+                            <div class="drop-zone" id="spectrum-drop-zone"
+                                style="padding: 5px 14px; min-height: unset; font-size: 0.82rem; cursor: pointer;"
+                                title="Drag & drop a tab-delimited .dat load spectrum file here, or click to browse">
+                                <span class="drop-zone-text">Drag &amp; Drop .dat</span>
+                                <input type="file" id="spectrum-file-input" accept=".dat,.txt" style="display: none;">
+                            </div>
+                        </div>
+                        <label for="use-load-spectrum"
+                            style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 500; color: var(--text-main); margin: 0;">
+                            <input type="checkbox" id="use-load-spectrum"
+                                style="width: 16px; height: 16px; margin: 0; cursor: pointer;">
+                            Use Load Spectrum (ISO 6336-6)
+                        </label>
+                    </div>
+
+                    <div id="load-spectrum-body" style="display: none;">
+                        <div style="font-size: 0.8rem; color: #8b949e; margin-bottom: 10px;">
+                            Enter bins with <strong>Frequency</strong> (0 to 1.0, summing to 1.0), <strong>Torque
+                                Factor</strong>, and <strong>Speed Factor</strong> (multipliers of the nominal Torque
+                            and Speed above). Per ISO 6336-6 Clause 5.2, <strong>K<sub>A</sub> = 1.0</strong> is used
+                            automatically when Load Spectrum is active.
+                        </div>
+                        <div
+                            style="max-height: 280px; overflow-y: auto; border: 1px solid var(--card-border); border-radius: 8px;">
+                            <table id="load-spectrum-table"
+                                style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+                                <thead style="position: sticky; top: 0; background: #161b22; z-index: 1;">
+                                    <tr
+                                        style="border-bottom: 1px solid var(--card-border); color: #8b949e; text-align: left;">
+                                        <th style="padding: 8px 10px; width: 64px;">Bin</th>
+                                        <th style="padding: 8px 10px;">Frequency (0 – 1.0)</th>
+                                        <th style="padding: 8px 10px;">Torque Factor</th>
+                                        <th style="padding: 8px 10px;">Speed Factor</th>
+                                        <th style="padding: 8px 10px; width: 48px; text-align: center;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="load-spectrum-tbody">
+                                    <!-- Rows populated dynamically by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div
+                            style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
+                            <div style="display: flex; gap: 8px;">
+                                <button type="button" id="add-spectrum-bin-btn" class="action-btn"
+                                    style="padding: 5px 12px; font-size: 0.82rem;">+ Add Bin</button>
+                                <button type="button" id="clear-spectrum-btn" class="action-btn"
+                                    style="padding: 5px 12px; font-size: 0.82rem;">Clear</button>
+                            </div>
+                            <div id="spectrum-freq-sum"
+                                style="font-size: 0.85rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; background: rgba(63, 185, 80, 0.12); color: #3fb950;">
+                                Frequency Sum: 1.0000
                             </div>
                         </div>
                     </div>
@@ -2765,12 +3228,19 @@
                                         style="font-size: 0.8rem; padding: 4px 10px;" title="Open in a separate window"
                                         onclick="openPopout('canvas-2d-1')">&#x29C9; Pop Out</button>
                                 </div>
-                                <div style="font-size: 0.75rem; color: #adb5bd; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
-                                    <span><span style="color: #e74c3c; font-weight: bold;">&mdash;&mdash;</span> Tip (d<sub>a</sub>)</span>
-                                    <span><span style="color: #f1c40f; font-weight: bold;">&mdash;&mdash;</span> Form (d<sub>Ff</sub>)</span>
-                                    <span><span style="color: #9b59b6; font-weight: bold;">&mdash;&mdash;</span> Base (d<sub>b</sub>)</span>
-                                    <span><span style="color: #3498db; font-weight: bold;">&mdash;&mdash;</span> Root (d<sub>f</sub>)</span>
-                                    <span><span style="color: #2ecc71; font-weight: bold;">&mdash;&mdash;</span> Span (d<sub>M</sub>): <span id="dm-span-1-val" style="font-weight: 600; color: #2ecc71;">--</span></span>
+                                <div
+                                    style="font-size: 0.75rem; color: #adb5bd; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+                                    <span><span style="color: #e74c3c; font-weight: bold;">&mdash;&mdash;</span> Tip
+                                        (d<sub>a</sub>)</span>
+                                    <span><span style="color: #f1c40f; font-weight: bold;">&mdash;&mdash;</span> Form
+                                        (d<sub>Ff</sub>)</span>
+                                    <span><span style="color: #9b59b6; font-weight: bold;">&mdash;&mdash;</span> Base
+                                        (d<sub>b</sub>)</span>
+                                    <span><span style="color: #3498db; font-weight: bold;">&mdash;&mdash;</span> Root
+                                        (d<sub>f</sub>)</span>
+                                    <span><span style="color: #2ecc71; font-weight: bold;">&mdash;&mdash;</span> Span
+                                        (d<sub>M</sub>): <span id="dm-span-1-val"
+                                            style="font-weight: 600; color: #2ecc71;">--</span></span>
                                 </div>
                             </div>
                         </div>
@@ -2792,12 +3262,19 @@
                                         style="font-size: 0.8rem; padding: 4px 10px;" title="Open in a separate window"
                                         onclick="openPopout('canvas-2d-2')">&#x29C9; Pop Out</button>
                                 </div>
-                                <div style="font-size: 0.75rem; color: #adb5bd; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
-                                    <span><span style="color: #e74c3c; font-weight: bold;">&mdash;&mdash;</span> Tip (d<sub>a</sub>)</span>
-                                    <span><span style="color: #f1c40f; font-weight: bold;">&mdash;&mdash;</span> Form (d<sub>Ff</sub>)</span>
-                                    <span><span style="color: #9b59b6; font-weight: bold;">&mdash;&mdash;</span> Base (d<sub>b</sub>)</span>
-                                    <span><span style="color: #3498db; font-weight: bold;">&mdash;&mdash;</span> Root (d<sub>f</sub>)</span>
-                                    <span><span style="color: #2ecc71; font-weight: bold;">&mdash;&mdash;</span> Span (d<sub>M</sub>): <span id="dm-span-2-val" style="font-weight: 600; color: #2ecc71;">--</span></span>
+                                <div
+                                    style="font-size: 0.75rem; color: #adb5bd; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+                                    <span><span style="color: #e74c3c; font-weight: bold;">&mdash;&mdash;</span> Tip
+                                        (d<sub>a</sub>)</span>
+                                    <span><span style="color: #f1c40f; font-weight: bold;">&mdash;&mdash;</span> Form
+                                        (d<sub>Ff</sub>)</span>
+                                    <span><span style="color: #9b59b6; font-weight: bold;">&mdash;&mdash;</span> Base
+                                        (d<sub>b</sub>)</span>
+                                    <span><span style="color: #3498db; font-weight: bold;">&mdash;&mdash;</span> Root
+                                        (d<sub>f</sub>)</span>
+                                    <span><span style="color: #2ecc71; font-weight: bold;">&mdash;&mdash;</span> Span
+                                        (d<sub>M</sub>): <span id="dm-span-2-val"
+                                            style="font-weight: 600; color: #2ecc71;">--</span></span>
                                 </div>
                             </div>
                         </div>
@@ -2819,12 +3296,19 @@
                                         style="font-size: 0.8rem; padding: 4px 10px;" title="Open in a separate window"
                                         onclick="openPopout('canvas-2d-3')">&#x29C9; Pop Out</button>
                                 </div>
-                                <div style="font-size: 0.75rem; color: #adb5bd; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
-                                    <span><span style="color: #e74c3c; font-weight: bold;">&mdash;&mdash;</span> Tip (d<sub>a</sub>)</span>
-                                    <span><span style="color: #f1c40f; font-weight: bold;">&mdash;&mdash;</span> Form (d<sub>Ff</sub>)</span>
-                                    <span><span style="color: #9b59b6; font-weight: bold;">&mdash;&mdash;</span> Base (d<sub>b</sub>)</span>
-                                    <span><span style="color: #3498db; font-weight: bold;">&mdash;&mdash;</span> Root (d<sub>f</sub>)</span>
-                                    <span><span style="color: #2ecc71; font-weight: bold;">&mdash;&mdash;</span> Span (d<sub>M</sub>): <span id="dm-span-3-val" style="font-weight: 600; color: #2ecc71;">--</span></span>
+                                <div
+                                    style="font-size: 0.75rem; color: #adb5bd; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+                                    <span><span style="color: #e74c3c; font-weight: bold;">&mdash;&mdash;</span> Tip
+                                        (d<sub>a</sub>)</span>
+                                    <span><span style="color: #f1c40f; font-weight: bold;">&mdash;&mdash;</span> Form
+                                        (d<sub>Ff</sub>)</span>
+                                    <span><span style="color: #9b59b6; font-weight: bold;">&mdash;&mdash;</span> Base
+                                        (d<sub>b</sub>)</span>
+                                    <span><span style="color: #3498db; font-weight: bold;">&mdash;&mdash;</span> Root
+                                        (d<sub>f</sub>)</span>
+                                    <span><span style="color: #2ecc71; font-weight: bold;">&mdash;&mdash;</span> Span
+                                        (d<sub>M</sub>): <span id="dm-span-3-val"
+                                            style="font-weight: 600; color: #2ecc71;">--</span></span>
                                 </div>
                             </div>
                         </div>
@@ -2846,12 +3330,19 @@
                                         style="font-size: 0.8rem; padding: 4px 10px;" title="Open in a separate window"
                                         onclick="openPopout('canvas-2d-4')">&#x29C9; Pop Out</button>
                                 </div>
-                                <div style="font-size: 0.75rem; color: #adb5bd; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
-                                    <span><span style="color: #e74c3c; font-weight: bold;">&mdash;&mdash;</span> Tip (d<sub>a</sub>)</span>
-                                    <span><span style="color: #f1c40f; font-weight: bold;">&mdash;&mdash;</span> Form (d<sub>Ff</sub>)</span>
-                                    <span><span style="color: #9b59b6; font-weight: bold;">&mdash;&mdash;</span> Base (d<sub>b</sub>)</span>
-                                    <span><span style="color: #3498db; font-weight: bold;">&mdash;&mdash;</span> Root (d<sub>f</sub>)</span>
-                                    <span><span style="color: #2ecc71; font-weight: bold;">&mdash;&mdash;</span> Span (d<sub>M</sub>): <span id="dm-span-4-val" style="font-weight: 600; color: #2ecc71;">--</span></span>
+                                <div
+                                    style="font-size: 0.75rem; color: #adb5bd; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+                                    <span><span style="color: #e74c3c; font-weight: bold;">&mdash;&mdash;</span> Tip
+                                        (d<sub>a</sub>)</span>
+                                    <span><span style="color: #f1c40f; font-weight: bold;">&mdash;&mdash;</span> Form
+                                        (d<sub>Ff</sub>)</span>
+                                    <span><span style="color: #9b59b6; font-weight: bold;">&mdash;&mdash;</span> Base
+                                        (d<sub>b</sub>)</span>
+                                    <span><span style="color: #3498db; font-weight: bold;">&mdash;&mdash;</span> Root
+                                        (d<sub>f</sub>)</span>
+                                    <span><span style="color: #2ecc71; font-weight: bold;">&mdash;&mdash;</span> Span
+                                        (d<sub>M</sub>): <span id="dm-span-4-val"
+                                            style="font-weight: 600; color: #2ecc71;">--</span></span>
                                 </div>
                             </div>
                         </div>
@@ -3125,7 +3616,564 @@
                     </div>
                 </div>
             </div>
+
+            <div class="tab-content" id="modifications">
+                <div class="gear-properties-section" style="margin-top: 0;">
+                    <h3 class="section-title">Transmission Error &amp; Profile Modifications Analysis</h3>
+                    <div id="mod-status-banner" class="mod-status-banner">
+                        Run <strong>Calculate All</strong> first to resolve gear geometry and nominal loads, then click
+                        <strong>Run Transmission Error Analysis</strong> below.
+                    </div>
+
+                    <div class="mod-controls-grid">
+                        <div class="input-group">
+                            <label for="mod-mesh-select">Active Mesh to Analyze</label>
+                            <select id="mod-mesh-select"
+                                title="Select which gear mesh to inspect in detail for tooth deflection, STE, profile modifications, and sensitivity.">
+                                <option value="1">Mesh 1-2 (Pinion–Wheel)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="mod-load-percent">Design Load (% of Nominal F<sub>t</sub>)</label>
+                            <input type="number" id="mod-load-percent" min="1" max="300" step="5" value="100"
+                                title="Percentage of the nominal tangential load Ft used for deflection, STE, and optimal relief sizing.">
+                        </div>
+                        <div class="input-group">
+                            <label for="mod-input-speed-rpm">Design Input Speed (RPM)</label>
+                            <input type="number" id="mod-input-speed-rpm" min="0" step="any"
+                                placeholder="Auto (Gear 1 Speed)"
+                                title="Gear 1 / Sun input speed in RPM used to compute gear mesh frequencies (Hz) and IEC 61672 A-weighted psychoacoustic NVH impact. Leave blank to use Rating tab Speed_1.">
+                            <div class="result-display" style="font-size: 0.85em; margin-top: 2px; color: #8b949e;">
+                                Gear Mesh Frequency (f<sub>m</sub>): <span id="mod-mesh-freq-out" style="font-weight: 600; color: #58a6ff;">--</span>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="mod-opt-objective" style="display: flex; align-items: center; gap: 6px;">
+                                <span>Optimization Objective</span>
+                                <span style="
+                                    display: inline-flex; align-items: center; justify-content: center;
+                                    width: 16px; height: 16px; border-radius: 50%;
+                                    background: rgba(88, 166, 255, 0.18); border: 1px solid #58a6ff;
+                                    color: #58a6ff; font-size: 0.68rem; font-weight: 700;
+                                    cursor: help; flex-shrink: 0; position: relative;
+                                    line-height: 1;" id="mod-obj-info-trigger">&#8505;
+                                    <span id="mod-obj-tooltip" style="
+                                        display: none; position: absolute; left: 22px; top: -8px;
+                                        z-index: 9999; width: 430px; max-width: 88vw;
+                                        background: #161b22; border: 1px solid #30363d;
+                                        border-radius: 10px; padding: 12px 14px;
+                                        box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+                                        font-size: 0.78rem; color: #c9d1d9; font-weight: 400;
+                                        white-space: normal; pointer-events: none; line-height: 1.45;">
+                                        <div style="font-weight:700; font-size:0.82rem; color:#58a6ff; margin-bottom:8px; border-bottom:1px solid #30363d; padding-bottom:5px;">
+                                            Choosing an Optimization Objective
+                                        </div>
+                                        <div style="margin-bottom:6px;">
+                                            <strong style="color:#e6edf3;">Low Speed (f<sub>m</sub> &lt; 200 Hz):</strong> Unlikely to cause intrusive 1&ndash;5 kHz gear whine. Prefer <strong>RMS P-P STE</strong> or <strong>Worst-Case P-P STE</strong> to minimize tooth-engagement impact, tip edge loading, and kinematic motion error.
+                                        </div>
+                                        <div style="margin-bottom:6px;">
+                                            <strong style="color:#e6edf3;">Medium / High Speed (f<sub>m</sub> &ge; 300&ndash;500 Hz):</strong> Mesh orders 1f<sub>m</sub>&ndash;3f<sub>m</sub> land in the 1&ndash;5 kHz human hearing peak. Use <strong>Psychoacoustic Impact (A-Weighted)</strong> to preferentially suppress the most audible harmonics.
+                                        </div>
+                                        <div style="margin-bottom:6px;">
+                                            <strong style="color:#e6edf3;">Very High Speed (f<sub>m</sub> &gt; 8&ndash;10 kHz):</strong> Higher orders approach/exceed ~20 kHz; Psychoacoustic focuses mainly on 1f<sub>m</sub>, while RMS/Worst-Case remains best for dynamic tooth load control.
+                                        </div>
+                                        <div>
+                                            <strong style="color:#e6edf3;">Multi-Mesh Trains:</strong> <strong>RMS</strong> gives the best overall balance; <strong>Worst-Case</strong> protects the highest-STE mesh when shared gears have mismatched stiffnesses or an unmodified mate.
+                                        </div>
+                                    </span>
+                                </span>
+                            </label>
+                            <select id="mod-opt-objective"
+                                title="Choose how the coupled multi-mesh optimizer balances STE across meshes sharing gears.">
+                                <option value="rms" selected>Minimize RMS P-P STE (All Meshes)</option>
+                                <option value="worst">Minimize Worst-Case P-P STE</option>
+                                <option value="psychoacoustic">Minimize Psychoacoustic Impact (A-Weighted)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                <input type="checkbox" id="mod-sens-manual-check" style="width: auto; cursor: pointer;">
+                                <span>Manual Sensitivity Tol. (&plusmn;&mu;m)</span>
+                            </label>
+                            <input type="number" id="mod-sens-manual-val" min="0" step="0.5"
+                                placeholder="Auto: max(50% ffαT, 2.5 µm)" disabled
+                                title="Unchecked: defaults to greater of ±50% ISO 1328 profile form tolerance (ffαT) or ±2.5 µm per modified gear (0 µm for None). Checked: uses this manual ±µm value.">
+                        </div>
+                        <div class="input-group">
+                            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                <input type="checkbox" id="mod-misalign-manual-check"
+                                    style="width: auto; cursor: pointer;">
+                                <span>Manual Misalignment (&mu;m)</span>
+                            </label>
+                            <input type="number" id="mod-misalign-manual-val" min="0" step="0.5"
+                                placeholder="Auto: ISO 6336-1 (fsh + fma)" disabled
+                                title="Unchecked: auto-computes mesh misalignment across facewidth from Basic Data Mounting Geometry (fsh) and ISO 1328 (fma). Checked: uses this manual misalignment in microns (e.g. from FEA or carrier twist).">
+                        </div>
+                    </div>
+
+                    <div class="mod-action-bar">
+                        <button type="button" id="run-modifications-btn" class="action-btn primary-btn">Run Transmission
+                            Error Analysis</button>
+                        <button type="button" id="apply-optimal-relief-btn" class="action-btn">Apply Optimal
+                            Modification</button>
+                        <button type="button" id="reset-relief-btn" class="action-btn">Reset Values to 0</button>
+                    </div>
+                </div>
+
+                <div class="gear-properties-section" style="margin-top: 8px;">
+                    <h3 class="section-title">Per-Gear Profile Modification Inputs</h3>
+                    <div class="gear-grid-container">
+                        <div class="gear-column" id="mod-col-1">
+                            <h4 class="gear-title" id="mod-title-1">Gear 1</h4>
+                            <div class="input-group">
+                                <label for="mod-type-1">Profile Modification Type</label>
+                                <select id="mod-type-1" class="mod-type-select" data-gear="1">
+                                    <option value="none">None</option>
+                                    <option value="tip-root-linear" selected>Tip/Root Relief (Linear)</option>
+                                    <option value="tip-root-parabolic">Tip/Root Relief (Parabolic)</option>
+                                    <option value="crown-roll">Profile Crown (Roll-Angle Centered)</option>
+                                    <option value="crown-diam">Profile Crown (Diameter Centered)</option>
+                                </select>
+                            </div>
+                            <div id="mod-none-note-1" class="mod-none-note hidden">
+                                Unmodified profile (&Delta;C = 0 &mu;m). Mating gear must provide required relief.
+                            </div>
+                            <div id="mod-tip-group-1" class="mod-param-group">
+                                <div class="input-group">
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                        <input type="checkbox" id="mod-tip-en-1" checked
+                                            style="width: auto; cursor: pointer;">
+                                        <span>Tip Relief, C<sub>a1</sub> (&mu;m)</span>
+                                    </label>
+                                    <input type="number" id="mod-ca-1" min="0" step="0.5" value="0">
+                                </div>
+                                <div class="input-group">
+                                    <label for="mod-dca-1">Tip Start Dia., d<sub>Ca1</sub> (mm) <span class="mod-hint"
+                                            id="mod-hpstc-hint-1">(Default: HPSTC)</span></label>
+                                    <input type="number" id="mod-dca-1" min="0" step="any" placeholder="Auto (HPSTC)">
+                                </div>
+                            </div>
+                            <div id="mod-root-group-1" class="mod-param-group">
+                                <div class="input-group">
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                        <input type="checkbox" id="mod-root-en-1" checked
+                                            style="width: auto; cursor: pointer;">
+                                        <span>Root Relief, C<sub>f1</sub> (&mu;m)</span>
+                                    </label>
+                                    <input type="number" id="mod-cf-1" min="0" step="0.5" value="0">
+                                </div>
+                                <div class="input-group">
+                                    <label for="mod-dcf-1">Root Start Dia., d<sub>Cf1</sub> (mm) <span class="mod-hint"
+                                            id="mod-lpstc-hint-1">(Default: LPSTC)</span></label>
+                                    <input type="number" id="mod-dcf-1" min="0" step="any" placeholder="Auto (LPSTC)">
+                                </div>
+                            </div>
+                            <div id="mod-crown-group-1" class="mod-param-group hidden">
+                                <div class="input-group">
+                                    <label for="mod-crown-1">Profile Crown, C<sub>&alpha;1</sub> (&mu;m)</label>
+                                    <input type="number" id="mod-crown-1" min="0" step="0.5" value="0">
+                                </div>
+                                <div class="input-group">
+                                    <label for="mod-dcrown-1">Crown Apex Dia., d<sub>C&alpha;1</sub> (mm) <span
+                                            class="mod-hint" id="mod-crown-hint-1">(Default: Mid-Roll)</span></label>
+                                    <input type="number" id="mod-dcrown-1" min="0" step="any"
+                                        placeholder="Auto (Centered)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="gear-column" id="mod-col-2">
+                            <h4 class="gear-title" id="mod-title-2">Gear 2</h4>
+                            <div class="input-group">
+                                <label for="mod-type-2">Profile Modification Type</label>
+                                <select id="mod-type-2" class="mod-type-select" data-gear="2">
+                                    <option value="none">None</option>
+                                    <option value="tip-root-linear" selected>Tip/Root Relief (Linear)</option>
+                                    <option value="tip-root-parabolic">Tip/Root Relief (Parabolic)</option>
+                                    <option value="crown-roll">Profile Crown (Roll-Angle Centered)</option>
+                                    <option value="crown-diam">Profile Crown (Diameter Centered)</option>
+                                </select>
+                            </div>
+                            <div id="mod-none-note-2" class="mod-none-note hidden">
+                                Unmodified profile (&Delta;C = 0 &mu;m). Mating gear must provide required relief.
+                            </div>
+                            <div id="mod-tip-group-2" class="mod-param-group">
+                                <div class="input-group">
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                        <input type="checkbox" id="mod-tip-en-2" checked
+                                            style="width: auto; cursor: pointer;">
+                                        <span>Tip Relief, C<sub>a2</sub> (&mu;m)</span>
+                                    </label>
+                                    <input type="number" id="mod-ca-2" min="0" step="0.5" value="0">
+                                </div>
+                                <div class="input-group">
+                                    <label for="mod-dca-2">Tip Start Dia., d<sub>Ca2</sub> (mm) <span class="mod-hint"
+                                            id="mod-hpstc-hint-2">(Default: HPSTC)</span></label>
+                                    <input type="number" id="mod-dca-2" min="0" step="any" placeholder="Auto (HPSTC)">
+                                </div>
+                            </div>
+                            <div id="mod-root-group-2" class="mod-param-group">
+                                <div class="input-group">
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                        <input type="checkbox" id="mod-root-en-2" checked
+                                            style="width: auto; cursor: pointer;">
+                                        <span>Root Relief, C<sub>f2</sub> (&mu;m)</span>
+                                    </label>
+                                    <input type="number" id="mod-cf-2" min="0" step="0.5" value="0">
+                                </div>
+                                <div class="input-group">
+                                    <label for="mod-dcf-2">Root Start Dia., d<sub>Cf2</sub> (mm) <span class="mod-hint"
+                                            id="mod-lpstc-hint-2">(Default: LPSTC)</span></label>
+                                    <input type="number" id="mod-dcf-2" min="0" step="any" placeholder="Auto (LPSTC)">
+                                </div>
+                            </div>
+                            <div id="mod-crown-group-2" class="mod-param-group hidden">
+                                <div class="input-group">
+                                    <label for="mod-crown-2">Profile Crown, C<sub>&alpha;2</sub> (&mu;m)</label>
+                                    <input type="number" id="mod-crown-2" min="0" step="0.5" value="0">
+                                </div>
+                                <div class="input-group">
+                                    <label for="mod-dcrown-2">Crown Apex Dia., d<sub>C&alpha;2</sub> (mm) <span
+                                            class="mod-hint" id="mod-crown-hint-2">(Default: Mid-Roll)</span></label>
+                                    <input type="number" id="mod-dcrown-2" min="0" step="any"
+                                        placeholder="Auto (Centered)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="gear-column hidden" id="mod-col-3">
+                            <h4 class="gear-title" id="mod-title-3">Gear 3</h4>
+                            <div class="input-group">
+                                <label for="mod-type-3">Profile Modification Type</label>
+                                <select id="mod-type-3" class="mod-type-select" data-gear="3">
+                                    <option value="none">None</option>
+                                    <option value="tip-root-linear" selected>Tip/Root Relief (Linear)</option>
+                                    <option value="tip-root-parabolic">Tip/Root Relief (Parabolic)</option>
+                                    <option value="crown-roll">Profile Crown (Roll-Angle Centered)</option>
+                                    <option value="crown-diam">Profile Crown (Diameter Centered)</option>
+                                </select>
+                            </div>
+                            <div id="mod-none-note-3" class="mod-none-note hidden">
+                                Unmodified profile (&Delta;C = 0 &mu;m). Mating gear must provide required relief.
+                            </div>
+                            <div id="mod-tip-group-3" class="mod-param-group">
+                                <div class="input-group">
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                        <input type="checkbox" id="mod-tip-en-3" checked
+                                            style="width: auto; cursor: pointer;">
+                                        <span>Tip Relief, C<sub>a3</sub> (&mu;m)</span>
+                                    </label>
+                                    <input type="number" id="mod-ca-3" min="0" step="0.5" value="0">
+                                </div>
+                                <div class="input-group">
+                                    <label for="mod-dca-3">Tip Start Dia., d<sub>Ca3</sub> (mm) <span class="mod-hint"
+                                            id="mod-hpstc-hint-3">(Default: HPSTC)</span></label>
+                                    <input type="number" id="mod-dca-3" min="0" step="any" placeholder="Auto (HPSTC)">
+                                </div>
+                            </div>
+                            <div id="mod-root-group-3" class="mod-param-group">
+                                <div class="input-group">
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                        <input type="checkbox" id="mod-root-en-3" checked
+                                            style="width: auto; cursor: pointer;">
+                                        <span>Root Relief, C<sub>f3</sub> (&mu;m)</span>
+                                    </label>
+                                    <input type="number" id="mod-cf-3" min="0" step="0.5" value="0">
+                                </div>
+                                <div class="input-group">
+                                    <label for="mod-dcf-3">Root Start Dia., d<sub>Cf3</sub> (mm) <span class="mod-hint"
+                                            id="mod-lpstc-hint-3">(Default: LPSTC)</span></label>
+                                    <input type="number" id="mod-dcf-3" min="0" step="any" placeholder="Auto (LPSTC)">
+                                </div>
+                            </div>
+                            <div id="mod-crown-group-3" class="mod-param-group hidden">
+                                <div class="input-group">
+                                    <label for="mod-crown-3">Profile Crown, C<sub>&alpha;3</sub> (&mu;m)</label>
+                                    <input type="number" id="mod-crown-3" min="0" step="0.5" value="0">
+                                </div>
+                                <div class="input-group">
+                                    <label for="mod-dcrown-3">Crown Apex Dia., d<sub>C&alpha;3</sub> (mm) <span
+                                            class="mod-hint" id="mod-crown-hint-3">(Default: Mid-Roll)</span></label>
+                                    <input type="number" id="mod-dcrown-3" min="0" step="any"
+                                        placeholder="Auto (Centered)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="gear-column hidden" id="mod-col-4">
+                            <h4 class="gear-title" id="mod-title-4">Gear 4</h4>
+                            <div class="input-group">
+                                <label for="mod-type-4">Profile Modification Type</label>
+                                <select id="mod-type-4" class="mod-type-select" data-gear="4">
+                                    <option value="none">None</option>
+                                    <option value="tip-root-linear" selected>Tip/Root Relief (Linear)</option>
+                                    <option value="tip-root-parabolic">Tip/Root Relief (Parabolic)</option>
+                                    <option value="crown-roll">Profile Crown (Roll-Angle Centered)</option>
+                                    <option value="crown-diam">Profile Crown (Diameter Centered)</option>
+                                </select>
+                            </div>
+                            <div id="mod-none-note-4" class="mod-none-note hidden">
+                                Unmodified profile (&Delta;C = 0 &mu;m). Mating gear must provide required relief.
+                            </div>
+                            <div id="mod-tip-group-4" class="mod-param-group">
+                                <div class="input-group">
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                        <input type="checkbox" id="mod-tip-en-4" checked
+                                            style="width: auto; cursor: pointer;">
+                                        <span>Tip Relief, C<sub>a4</sub> (&mu;m)</span>
+                                    </label>
+                                    <input type="number" id="mod-ca-4" min="0" step="0.5" value="0">
+                                </div>
+                                <div class="input-group">
+                                    <label for="mod-dca-4">Tip Start Dia., d<sub>Ca4</sub> (mm) <span class="mod-hint"
+                                            id="mod-hpstc-hint-4">(Default: HPSTC)</span></label>
+                                    <input type="number" id="mod-dca-4" min="0" step="any" placeholder="Auto (HPSTC)">
+                                </div>
+                            </div>
+                            <div id="mod-root-group-4" class="mod-param-group">
+                                <div class="input-group">
+                                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                        <input type="checkbox" id="mod-root-en-4" checked
+                                            style="width: auto; cursor: pointer;">
+                                        <span>Root Relief, C<sub>f4</sub> (&mu;m)</span>
+                                    </label>
+                                    <input type="number" id="mod-cf-4" min="0" step="0.5" value="0">
+                                </div>
+                                <div class="input-group">
+                                    <label for="mod-dcf-4">Root Start Dia., d<sub>Cf4</sub> (mm) <span class="mod-hint"
+                                            id="mod-lpstc-hint-4">(Default: LPSTC)</span></label>
+                                    <input type="number" id="mod-dcf-4" min="0" step="any" placeholder="Auto (LPSTC)">
+                                </div>
+                            </div>
+                            <div id="mod-crown-group-4" class="mod-param-group hidden">
+                                <div class="input-group">
+                                    <label for="mod-crown-4">Profile Crown, C<sub>&alpha;4</sub> (&mu;m)</label>
+                                    <input type="number" id="mod-crown-4" min="0" step="0.5" value="0">
+                                </div>
+                                <div class="input-group">
+                                    <label for="mod-dcrown-4">Crown Apex Dia., d<sub>C&alpha;4</sub> (mm) <span
+                                            class="mod-hint" id="mod-crown-hint-4">(Default: Mid-Roll)</span></label>
+                                    <input type="number" id="mod-dcrown-4" min="0" step="any"
+                                        placeholder="Auto (Centered)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gear-properties-section" style="margin-top: 8px;">
+                    <h3 class="section-title">Per-Gear Helix / Lead Modification Inputs</h3>
+                    <div class="gear-grid-container">
+                        <div class="gear-column" id="mod-helix-col-1">
+                            <h4 class="gear-title" id="mod-helix-title-1">Gear 1</h4>
+                            <div class="input-group">
+                                <label for="mod-helix-type-1">Helix Modification Type</label>
+                                <select id="mod-helix-type-1" class="mod-helix-type-select" data-gear="1">
+                                    <option value="none" selected>None</option>
+                                    <option value="crown">Helix Crown</option>
+                                    <option value="slope">Helix Slope / Taper</option>
+                                    <option value="crown-slope">Helix Crown + Slope</option>
+                                    <option value="end-relief">End Relief</option>
+                                </select>
+                            </div>
+                            <div id="mod-helix-none-note-1" class="mod-none-note">No lead modification applied.</div>
+                            <div id="mod-helix-crown-group-1" class="mod-param-group hidden">
+                                <div class="input-group">
+                                    <label for="mod-cbeta-1">Helix Crown, C<sub>&beta;1</sub> (&mu;m)</label>
+                                    <input type="number" id="mod-cbeta-1" min="0" step="0.5" value="0"
+                                        title="Parabolic lead crowning at both facewidth ends (microns).">
+                                </div>
+                            </div>
+                            <div id="mod-helix-slope-group-1" class="mod-param-group hidden">
+                                <div class="input-group">
+                                    <label for="mod-chbeta-1">Helix Slope / Taper, C<sub>H&beta;1</sub> (&mu;m)</label>
+                                    <input type="number" id="mod-chbeta-1" step="0.5" value="0"
+                                        title="Linear lead correction across facewidth (positive opposes elastic shaft misalignment).">
+                                </div>
+                            </div>
+                            <div id="mod-helix-end-group-1" class="mod-param-group hidden">
+                                <div class="input-group">
+                                    <label for="mod-cend-1">End Relief, C<sub>end1</sub> (&mu;m)</label>
+                                    <input type="number" id="mod-cend-1" min="0" step="0.5" value="0">
+                                </div>
+                                <div class="input-group">
+                                    <label for="mod-lend-1">End Relief Length, l<sub>end1</sub> (mm)</label>
+                                    <input type="number" id="mod-lend-1" min="0" step="any"
+                                        placeholder="Auto (15% of b)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="gear-column" id="mod-helix-col-2">
+                            <h4 class="gear-title" id="mod-helix-title-2">Gear 2</h4>
+                            <div class="input-group">
+                                <label for="mod-helix-type-2">Helix Modification Type</label>
+                                <select id="mod-helix-type-2" class="mod-helix-type-select" data-gear="2">
+                                    <option value="none" selected>None</option>
+                                    <option value="crown">Helix Crown</option>
+                                    <option value="slope">Helix Slope / Taper</option>
+                                    <option value="crown-slope">Helix Crown + Slope</option>
+                                    <option value="end-relief">End Relief</option>
+                                </select>
+                            </div>
+                            <div id="mod-helix-none-note-2" class="mod-none-note">No lead modification applied.</div>
+                            <div id="mod-helix-crown-group-2" class="mod-param-group hidden">
+                                <div class="input-group">
+                                    <label for="mod-cbeta-2">Helix Crown, C<sub>&beta;2</sub> (&mu;m)</label>
+                                    <input type="number" id="mod-cbeta-2" min="0" step="0.5" value="0">
+                                </div>
+                            </div>
+                            <div id="mod-helix-slope-group-2" class="mod-param-group hidden">
+                                <div class="input-group">
+                                    <label for="mod-chbeta-2">Helix Slope / Taper, C<sub>H&beta;2</sub> (&mu;m)</label>
+                                    <input type="number" id="mod-chbeta-2" step="0.5" value="0">
+                                </div>
+                            </div>
+                            <div id="mod-helix-end-group-2" class="mod-param-group hidden">
+                                <div class="input-group">
+                                    <label for="mod-cend-2">End Relief, C<sub>end2</sub> (&mu;m)</label>
+                                    <input type="number" id="mod-cend-2" min="0" step="0.5" value="0">
+                                </div>
+                                <div class="input-group">
+                                    <label for="mod-lend-2">End Relief Length, l<sub>end2</sub> (mm)</label>
+                                    <input type="number" id="mod-lend-2" min="0" step="any"
+                                        placeholder="Auto (15% of b)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="gear-column hidden" id="mod-helix-col-3">
+                            <h4 class="gear-title" id="mod-helix-title-3">Gear 3</h4>
+                            <div class="input-group">
+                                <label for="mod-helix-type-3">Helix Modification Type</label>
+                                <select id="mod-helix-type-3" class="mod-helix-type-select" data-gear="3">
+                                    <option value="none" selected>None</option>
+                                    <option value="crown">Helix Crown</option>
+                                    <option value="slope">Helix Slope / Taper</option>
+                                    <option value="crown-slope">Helix Crown + Slope</option>
+                                    <option value="end-relief">End Relief</option>
+                                </select>
+                            </div>
+                            <div id="mod-helix-none-note-3" class="mod-none-note">No lead modification applied.</div>
+                            <div id="mod-helix-crown-group-3" class="mod-param-group hidden">
+                                <div class="input-group">
+                                    <label for="mod-cbeta-3">Helix Crown, C<sub>&beta;3</sub> (&mu;m)</label>
+                                    <input type="number" id="mod-cbeta-3" min="0" step="0.5" value="0">
+                                </div>
+                            </div>
+                            <div id="mod-helix-slope-group-3" class="mod-param-group hidden">
+                                <div class="input-group">
+                                    <label for="mod-chbeta-3">Helix Slope / Taper, C<sub>H&beta;3</sub> (&mu;m)</label>
+                                    <input type="number" id="mod-chbeta-3" step="0.5" value="0">
+                                </div>
+                            </div>
+                            <div id="mod-helix-end-group-3" class="mod-param-group hidden">
+                                <div class="input-group">
+                                    <label for="mod-cend-3">End Relief, C<sub>end3</sub> (&mu;m)</label>
+                                    <input type="number" id="mod-cend-3" min="0" step="0.5" value="0">
+                                </div>
+                                <div class="input-group">
+                                    <label for="mod-lend-3">End Relief Length, l<sub>end3</sub> (mm)</label>
+                                    <input type="number" id="mod-lend-3" min="0" step="any"
+                                        placeholder="Auto (15% of b)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="gear-column hidden" id="mod-helix-col-4">
+                            <h4 class="gear-title" id="mod-helix-title-4">Gear 4</h4>
+                            <div class="input-group">
+                                <label for="mod-helix-type-4">Helix Modification Type</label>
+                                <select id="mod-helix-type-4" class="mod-helix-type-select" data-gear="4">
+                                    <option value="none" selected>None</option>
+                                    <option value="crown">Helix Crown</option>
+                                    <option value="slope">Helix Slope / Taper</option>
+                                    <option value="crown-slope">Helix Crown + Slope</option>
+                                    <option value="end-relief">End Relief</option>
+                                </select>
+                            </div>
+                            <div id="mod-helix-none-note-4" class="mod-none-note">No lead modification applied.</div>
+                            <div id="mod-helix-crown-group-4" class="mod-param-group hidden">
+                                <div class="input-group">
+                                    <label for="mod-cbeta-4">Helix Crown, C<sub>&beta;4</sub> (&mu;m)</label>
+                                    <input type="number" id="mod-cbeta-4" min="0" step="0.5" value="0">
+                                </div>
+                            </div>
+                            <div id="mod-helix-slope-group-4" class="mod-param-group hidden">
+                                <div class="input-group">
+                                    <label for="mod-chbeta-4">Helix Slope / Taper, C<sub>H&beta;4</sub> (&mu;m)</label>
+                                    <input type="number" id="mod-chbeta-4" step="0.5" value="0">
+                                </div>
+                            </div>
+                            <div id="mod-helix-end-group-4" class="mod-param-group hidden">
+                                <div class="input-group">
+                                    <label for="mod-cend-4">End Relief, C<sub>end4</sub> (&mu;m)</label>
+                                    <input type="number" id="mod-cend-4" min="0" step="0.5" value="0">
+                                </div>
+                                <div class="input-group">
+                                    <label for="mod-lend-4">End Relief Length, l<sub>end4</sub> (mm)</label>
+                                    <input type="number" id="mod-lend-4" min="0" step="any"
+                                        placeholder="Auto (15% of b)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gear-properties-section" style="margin-top: 8px;">
+                    <h3 class="section-title">System Overview, Relief Adequacy, Sensitivity (Min / Mean / Max STE) &amp;
+                        Numerical Results</h3>
+                    <div id="mod-system-overview"></div>
+                    <div id="mod-feedback-container" class="mod-feedback-grid">
+                        <div style="color: #8b949e; font-style: italic; font-size: 0.9rem;">
+                            Click <strong>Run Transmission Error Analysis</strong> to compute optimal relief
+                            recommendations, sensitivity bounds, and STE metrics.
+                        </div>
+                    </div>
+                    <div id="mod-sensitivity-container" class="mod-sensitivity-panel"></div>
+                    <div id="mod-summary-container" class="mod-summary-grid"></div>
+                </div>
+
+                <div class="gear-properties-section" style="margin-top: 8px;">
+                    <div class="mod-plots-header">
+                        <h3 class="section-title" style="margin: 0;">Deflection, STE &amp; Load-Sharing Plots</h3>
+                        <div id="mod-plot-mesh-btns" class="mod-plot-mesh-btns"></div>
+                    </div>
+                    <div id="mod-plots-container">
+                        <div style="color: #8b949e; font-style: italic; font-size: 0.9rem;">
+                            Plots will appear here after running Transmission Error Analysis.
+                        </div>
+                    </div>
+                </div>
+            </div>
         </main>
+    </div>
+
+    <!-- Click-to-open & pinned Sliding Conditions Plot Popover -->
+    <div id="sliding-plots-popover" style="
+        display: none; position: fixed; top: 80px; right: 28px; z-index: 10000;
+        width: 580px; max-width: calc(100vw - 32px); max-height: calc(100vh - 48px);
+        overflow-y: auto; background: #161b22; border: 1px solid #30363d;
+        border-radius: 10px; padding: 14px 16px 14px;
+        box-shadow: 0 12px 36px rgba(0,0,0,0.65); color: #c9d1d9; font-size: 0.8rem;">
+        <div id="sliding-popover-header" style="
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            border-bottom: 1px solid #30363d; padding-bottom: 8px; margin-bottom: 10px;
+            cursor: move; user-select: none;">
+            <div>
+                <div id="sliding-popover-title" style="font-weight: 700; font-size: 0.9rem; color: #58a6ff;">
+                    Sliding Conditions (ISO 21771 Section 5.6)
+                </div>
+                <div id="sliding-popover-subtitle" style="font-size: 0.74rem; color: #8b949e; margin-top: 2px;">
+                    Nominal geometry &mdash; drag header to reposition
+                </div>
+            </div>
+            <button type="button" id="sliding-popover-close" title="Close" style="background: #21262d; border: 1px solid #30363d; color: #c9d1d9;
+                border-radius: 6px; width: 26px; height: 26px; font-size: 1rem;
+                line-height: 1; cursor: pointer; flex-shrink: 0;">&times;</button>
+        </div>
+        <div id="sliding-popover-tabs" style="display: none; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;"></div>
+        <div id="sliding-popover-body"></div>
     </div>
 
     <script src="ISO-21771.js"></script>
@@ -3143,6 +4191,7 @@
     <script src="popout.js"></script>
     <script src="graphics2D.js"></script>
     <script src="graphics3D.js"></script>
+    <script src="modifications.js"></script>
     <script src="main.js"></script>
 </body>
 
