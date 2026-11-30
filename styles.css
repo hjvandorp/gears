@@ -827,3 +827,100 @@ details.rating-drawer summary:hover {
     color: var(--primary-color);
     font-weight: 600;
 }
+
+/* MANUFACTURING TAB */
+.mfg-charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.mfg-chart-card {
+    background: rgba(1, 4, 9, 0.45);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.mfg-chart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 0.55rem;
+}
+
+.mfg-chart-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #e6edf3;
+}
+
+.mfg-chart-actions {
+    display: flex;
+    gap: 0.45rem;
+}
+
+.mfg-chart-actions button {
+    margin-top: 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+}
+
+.mfg-chart-wrap {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 220px;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.mfg-chart-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+    touch-action: none;
+}
+
+.mfg-zoom-controls {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    border-radius: 5px;
+    padding: 2px 4px;
+    z-index: 5;
+    backdrop-filter: blur(4px);
+}
+
+.mfg-zoom-controls button {
+    background: transparent;
+    border: none;
+    color: #f1f5f9;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1;
+    padding: 3px 5px;
+    margin: 0;
+    border-radius: 3px;
+    cursor: pointer;
+    min-width: 20px;
+}
+
+.mfg-zoom-controls button:hover {
+    background: rgba(255, 255, 255, 0.16);
+}

@@ -550,7 +550,7 @@ function generateReport(currentPower) {
                                 <tr style="border-bottom:1px dotted #dee2e6;">
                                     <td style="padding:4px 6px;color:#495057;">Sensitivity Peak-to-Peak STE (Min / Mean / Max)</td>
                                     <td style="padding:4px 6px;font-weight:600;color:#0f172a;text-align:right;">
-                                        ${sens.stePPMin.toFixed(2)} &mu;m / ${sens.stePPMean.toFixed(2)} &mu;m / ${sens.stePPMax.toFixed(2)} &mu;m (&Delta;C<sub>1</sub>=&plusmn;${sens.deltaC1.toFixed(1)}, &Delta;C<sub>2</sub>=&plusmn;${sens.deltaC2.toFixed(1)} &mu;m)
+                                        ${sens.stePPMin.toFixed(2)} &mu;m / ${sens.stePPMean.toFixed(2)} &mu;m / ${sens.stePPMax.toFixed(2)} &mu;m (Profile &Delta;C=&plusmn;${sens.deltaC1.toFixed(1)}/${sens.deltaC2.toFixed(1)}, Helix &Delta;C<sub>&beta;</sub>=&plusmn;${(sens.deltaH1||0).toFixed(1)}/${(sens.deltaH2||0).toFixed(1)} &mu;m)${sens.helixActive ? ` | K<sub>H&beta;</sub>: ${sens.khBetaMin.toFixed(2)}&ndash;${sens.khBetaMax.toFixed(2)}` : ''}
                                     </td>
                                 </tr>` : '';
                 return `

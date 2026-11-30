@@ -30,6 +30,14 @@
         return (0.55 * m + 5.0) * Math.pow(Math.SQRT2, q - 5);
     }
 
+    function calcIsoHelixFormToleranceUm(d, b, qualityGrade) {
+        const q = Math.min(11, Math.max(1, Number(qualityGrade) || 6));
+        const dAbs = Math.max(1.0, Math.abs(Number(d) || 50));
+        const bAbs = Math.max(1.0, Math.abs(Number(b) || 20));
+        // ISO 1328-1:2013 Formula (11): f_fbetaT = (0.07 * sqrt(d) + 0.45 * sqrt(b) + 4) * (sqrt(2))^(A - 5)
+        return (0.07 * Math.sqrt(dAbs) + 0.45 * Math.sqrt(bAbs) + 4.0) * Math.pow(Math.SQRT2, q - 5);
+    }
+
     const MOD_TYPE_LABELS = {
         'none': 'None',
         'tip-root-linear': 'Tip/Root Relief (Linear)',
@@ -1034,14 +1042,31 @@
         const isMod1 = tipEn1 || rootEn1 || crownEn1;
         const isMod2 = tipEn2 || rootEn2 || crownEn2;
 
+        const helix1 = sensConfig.helix1 || { type: 'none' };
+        const helix2 = sensConfig.helix2 || { type: 'none' };
+        const isHelixMod1 = helix1.type !== 'none';
+        const isHelixMod2 = helix2.type !== 'none';
+        const misalignUm = Number(sensConfig.misalignUm) || 0;
+
         const ffAlphaT1 = sensConfig.ffAlphaT1;
         const ffAlphaT2 = sensConfig.ffAlphaT2;
+        const ffBetaT1 = sensConfig.ffBetaT1 || 0;
+        const ffBetaT2 = sensConfig.ffBetaT2 || 0;
         const manualEnabled = Boolean(sensConfig.manualEnabled);
         const manualTolUm = Math.max(0, Number(sensConfig.manualTolUm) || 0);
+        const helixManualEnabled = (sensConfig.helixManualEnabled !== undefined)
+            ? Boolean(sensConfig.helixManualEnabled)
+            : manualEnabled;
+        const helixManualTolUm = (sensConfig.helixManualTolUm !== undefined)
+            ? Math.max(0, Number(sensConfig.helixManualTolUm) || 0)
+            : manualTolUm;
 
-        // Delta_C = 0 for unmodified gears (type === 'none' or both tip/root unchecked)
-        const deltaC1 = !isMod1 ? 0 : (manualEnabled ? manualTolUm : Math.max(0.5 * ffAlphaT1, 2.5));
-        const deltaC2 = !isMod2 ? 0 : (manualEnabled ? manualTolUm : Math.max(0.5 * ffAlphaT2, 2.5));
+        // Delta_C = 0 for unmodified gears; default is max(0.4 * ff_alpha_T, 2.5 um) for profile
+        // and max(0.4 * ff_beta_T, 2.5 um) for helix modifications
+        const deltaC1 = !isMod1 ? 0 : (manualEnabled ? manualTolUm : Math.max(0.4 * ffAlphaT1, 2.5));
+        const deltaC2 = !isMod2 ? 0 : (manualEnabled ? manualTolUm : Math.max(0.4 * ffAlphaT2, 2.5));
+        const deltaH1 = !isHelixMod1 ? 0 : (helixManualEnabled ? helixManualTolUm : Math.max(0.4 * ffBetaT1, 2.5));
+        const deltaH2 = !isHelixMod2 ? 0 : (helixManualEnabled ? helixManualTolUm : Math.max(0.4 * ffBetaT2, 2.5));
 
         const N = baseModCycle.phases.length;
         const envMin = new Float64Array(N);
@@ -1051,25 +1076,44 @@
             envMax[i] = baseModCycle.phases[i].steUm;
         }
 
+        const nSlices = precomp.numSlices;
+        const flEnvMin = new Float64Array(nSlices);
+        const flEnvMax = new Float64Array(nSlices);
+        for (let m = 0; m < nSlices; m++) {
+            const w0 = baseModCycle.faceLoad.slices[m] ? baseModCycle.faceLoad.slices[m].wNPerMm : 0;
+            flEnvMin[m] = w0;
+            flEnvMax[m] = w0;
+        }
+
         const nominalPP = baseModCycle.stePP;
-        if (deltaC1 <= 1e-9 && deltaC2 <= 1e-9) {
+        const nominalKH = baseModCycle.faceLoad ? baseModCycle.faceLoad.khBetaCalc : 1.0;
+        const profileActive = (deltaC1 > 1e-9 || deltaC2 > 1e-9);
+        const helixActive = (deltaH1 > 1e-9 || deltaH2 > 1e-9);
+
+        if (!profileActive && !helixActive) {
             return {
                 active: false,
+                profileActive: false,
+                helixActive: false,
                 manualEnabled,
                 manualTolUm,
-                ffAlphaT1, ffAlphaT2,
-                deltaC1: 0, deltaC2: 0,
+                helixManualEnabled,
+                helixManualTolUm,
+                ffAlphaT1, ffAlphaT2, ffBetaT1, ffBetaT2,
+                deltaC1: 0, deltaC2: 0, deltaH1: 0, deltaH2: 0,
                 stePPMin: nominalPP, stePPMinArcsec: umToArcsec(nominalPP), minCaseLabel: 'Nominal (No active modification tolerance)',
                 stePPMean: nominalPP, stePPMeanArcsec: umToArcsec(nominalPP),
                 stePPMax: nominalPP, stePPMaxArcsec: umToArcsec(nominalPP), maxCaseLabel: 'Nominal (No active modification tolerance)',
+                khBetaMin: nominalKH, khBetaMean: nominalKH, khBetaMax: nominalKH, khBetaMaxCaseLabel: 'Nominal',
                 envelopeMin: envMin,
                 envelopeMax: envMax,
+                faceLoadEnvMin: flEnvMin,
+                faceLoadEnvMax: flEnvMax,
                 casesEvaluated: 1
             };
         }
 
-        // Build shifted parameter helper (never perturbs unchecked/disabled features)
-        const shiftParams = (sApp1, sRec1, sApp2, sRec2) => {
+        const shiftProfile = (sApp1, sRec1, sApp2, sRec2) => {
             const p = Object.assign({}, userModParams);
             if (tipEn1) p.Ca1 = Math.max(0, userModParams.Ca1 + sRec1 * deltaC1);
             if (rootEn1) p.Cf1 = Math.max(0, userModParams.Cf1 + sApp1 * deltaC1);
@@ -1081,33 +1125,68 @@
             return p;
         };
 
-        const rawScenarios = [
-            { label: 'All Min Relief (-\u0394C)', p: shiftParams(-1, -1, -1, -1) },
-            { label: 'All Max Relief (+\u0394C)', p: shiftParams(1, 1, 1, 1) },
-            { label: 'Approach Min / Recess Max', p: shiftParams(-1, 1, -1, 1) },
-            { label: 'Approach Max / Recess Min', p: shiftParams(1, -1, 1, -1) },
-            { label: 'Gear 1 Min / Gear 2 Max', p: shiftParams(-1, -1, 1, 1) },
-            { label: 'Gear 1 Max / Gear 2 Min', p: shiftParams(1, 1, -1, -1) },
-            { label: 'Mid-Low (-0.5\u0394C)', p: shiftParams(-0.5, -0.5, -0.5, -0.5) },
-            { label: 'Mid-High (+0.5\u0394C)', p: shiftParams(0.5, 0.5, 0.5, 0.5) }
-        ];
+        const shiftHelix = (sH1, sH2) => {
+            const h1 = Object.assign({}, helix1);
+            const h2 = Object.assign({}, helix2);
+            if (isHelixMod1 && sH1 !== 0) {
+                if (h1.type === 'crown' || h1.type === 'crown-slope') h1.crown = Math.max(0, (h1.crown || 0) + sH1 * deltaH1);
+                if (h1.type === 'slope' || h1.type === 'crown-slope') h1.slope = (h1.slope || 0) + sH1 * deltaH1;
+                if (h1.type === 'end-relief') h1.endRelief = Math.max(0, (h1.endRelief || 0) + sH1 * deltaH1);
+            }
+            if (isHelixMod2 && sH2 !== 0) {
+                if (h2.type === 'crown' || h2.type === 'crown-slope') h2.crown = Math.max(0, (h2.crown || 0) + sH2 * deltaH2);
+                if (h2.type === 'slope' || h2.type === 'crown-slope') h2.slope = (h2.slope || 0) + sH2 * deltaH2;
+                if (h2.type === 'end-relief') h2.endRelief = Math.max(0, (h2.endRelief || 0) + sH2 * deltaH2);
+            }
+            return { h1, h2 };
+        };
 
-        // Deduplicate identical parameter vectors for speed
-        const paramKey = (p) => [p.Ca1, p.Cf1, p.crown1, p.Ca2, p.Cf2, p.crown2].map(v => Number(v || 0).toFixed(4)).join('|');
-        const seen = new Set([paramKey(userModParams)]);
+        const rawScenarios = [];
+        if (profileActive) {
+            rawScenarios.push(
+                { label: 'Profile Min (-\u0394C)', p: shiftProfile(-1, -1, -1, -1), h: shiftHelix(0, 0) },
+                { label: 'Profile Max (+\u0394C)', p: shiftProfile(1, 1, 1, 1), h: shiftHelix(0, 0) },
+                { label: 'Approach Min / Recess Max', p: shiftProfile(-1, 1, -1, 1), h: shiftHelix(0, 0) },
+                { label: 'Approach Max / Recess Min', p: shiftProfile(1, -1, 1, -1), h: shiftHelix(0, 0) },
+                { label: 'Gear 1 Min / Gear 2 Max', p: shiftProfile(-1, -1, 1, 1), h: shiftHelix(0, 0) },
+                { label: 'Gear 1 Max / Gear 2 Min', p: shiftProfile(1, 1, -1, -1), h: shiftHelix(0, 0) },
+                { label: 'Profile Mid-Low (-0.5\u0394C)', p: shiftProfile(-0.5, -0.5, -0.5, -0.5), h: shiftHelix(0, 0) },
+                { label: 'Profile Mid-High (+0.5\u0394C)', p: shiftProfile(0.5, 0.5, 0.5, 0.5), h: shiftHelix(0, 0) }
+            );
+        }
+        if (helixActive) {
+            rawScenarios.push(
+                { label: 'Helix Min (-\u0394C\u03b2)', p: userModParams, h: shiftHelix(-1, -1) },
+                { label: 'Helix Max (+\u0394C\u03b2)', p: userModParams, h: shiftHelix(1, 1) },
+                { label: 'Helix G1 Min / G2 Max', p: userModParams, h: shiftHelix(-1, 1) },
+                { label: 'Helix G1 Max / G2 Min', p: userModParams, h: shiftHelix(1, -1) }
+            );
+            if (profileActive) {
+                rawScenarios.push(
+                    { label: 'All Profile & Helix Min', p: shiftProfile(-1, -1, -1, -1), h: shiftHelix(-1, -1) },
+                    { label: 'All Profile & Helix Max', p: shiftProfile(1, 1, 1, 1), h: shiftHelix(1, 1) }
+                );
+            }
+        }
 
-        let bestMinPP = nominalPP;
-        let minCaseLabel = 'Nominal';
-        let worstMaxPP = nominalPP;
-        let maxCaseLabel = 'Nominal';
+        const scenKey = (p, h) => [
+            p.Ca1, p.Cf1, p.crown1, p.Ca2, p.Cf2, p.crown2,
+            h.h1.crown, h.h1.slope, h.h1.endRelief, h.h2.crown, h.h2.slope, h.h2.endRelief
+        ].map(v => Number(v || 0).toFixed(4)).join('|');
+        const seen = new Set([scenKey(userModParams, { h1: helix1, h2: helix2 })]);
+
+        let bestMinPP = nominalPP, minCaseLabel = 'Nominal';
+        let worstMaxPP = nominalPP, maxCaseLabel = 'Nominal';
+        let bestMinKH = nominalKH, worstMaxKH = nominalKH, khBetaMaxCaseLabel = 'Nominal';
         let casesEvaluated = 1;
 
         for (const sc of rawScenarios) {
-            const key = paramKey(sc.p);
+            const key = scenKey(sc.p, sc.h);
             if (seen.has(key)) continue;
             seen.add(key);
 
-            const cyc = evaluateMeshCycle(precomp, sc.p, N);
+            const trialAxial = buildAxialGapArray(nSlices, precomp.bEff, sc.h.h1, sc.h.h2, misalignUm);
+            const cyc = evaluateMeshCycle(precomp, sc.p, N, trialAxial);
             casesEvaluated++;
 
             for (let i = 0; i < N; i++) {
@@ -1115,34 +1194,36 @@
                 if (v < envMin[i]) envMin[i] = v;
                 if (v > envMax[i]) envMax[i] = v;
             }
-            if (cyc.stePP < bestMinPP) {
-                bestMinPP = cyc.stePP;
-                minCaseLabel = sc.label;
+            if (cyc.faceLoad && cyc.faceLoad.slices) {
+                for (let m = 0; m < nSlices; m++) {
+                    const w = cyc.faceLoad.slices[m].wNPerMm;
+                    if (w < flEnvMin[m]) flEnvMin[m] = w;
+                    if (w > flEnvMax[m]) flEnvMax[m] = w;
+                }
+                const kh = cyc.faceLoad.khBetaCalc;
+                if (kh < bestMinKH) bestMinKH = kh;
+                if (kh > worstMaxKH) { worstMaxKH = kh; khBetaMaxCaseLabel = sc.label; }
             }
-            if (cyc.stePP > worstMaxPP) {
-                worstMaxPP = cyc.stePP;
-                maxCaseLabel = sc.label;
-            }
+            if (cyc.stePP < bestMinPP) { bestMinPP = cyc.stePP; minCaseLabel = sc.label; }
+            if (cyc.stePP > worstMaxPP) { worstMaxPP = cyc.stePP; maxCaseLabel = sc.label; }
         }
 
         return {
             active: true,
+            profileActive,
+            helixActive,
             manualEnabled,
             manualTolUm,
-            ffAlphaT1,
-            ffAlphaT2,
-            deltaC1,
-            deltaC2,
-            stePPMin: bestMinPP,
-            stePPMinArcsec: umToArcsec(bestMinPP),
-            minCaseLabel,
-            stePPMean: nominalPP,
-            stePPMeanArcsec: umToArcsec(nominalPP),
-            stePPMax: worstMaxPP,
-            stePPMaxArcsec: umToArcsec(worstMaxPP),
-            maxCaseLabel,
+            ffAlphaT1, ffAlphaT2, ffBetaT1, ffBetaT2,
+            deltaC1, deltaC2, deltaH1, deltaH2,
+            stePPMin: bestMinPP, stePPMinArcsec: umToArcsec(bestMinPP), minCaseLabel,
+            stePPMean: nominalPP, stePPMeanArcsec: umToArcsec(nominalPP),
+            stePPMax: worstMaxPP, stePPMaxArcsec: umToArcsec(worstMaxPP), maxCaseLabel,
+            khBetaMin: bestMinKH, khBetaMean: nominalKH, khBetaMax: worstMaxKH, khBetaMaxCaseLabel,
             envelopeMin: envMin,
             envelopeMax: envMax,
+            faceLoadEnvMin: flEnvMin,
+            faceLoadEnvMax: flEnvMax,
             casesEvaluated
         };
     }
@@ -1401,7 +1482,7 @@
         const rb1Mm = g1.db / 2;
         const umToArcsec = (um) => (rb1Mm > 0) ? ((um * 1e-3) / rb1Mm) * (180 / Math.PI) * 3600 : 0;
 
-        // 4) Sensitivity Analysis (Min / Mean / Max STE)
+        // 4) Sensitivity Analysis (Profile + Helix Min / Mean / Max STE & KHbeta)
         const sensIn = input.sensitivity || {};
         const ffAlphaT1 = (sensIn.ffAlphaT1 && sensIn.ffAlphaT1 > 0)
             ? Number(sensIn.ffAlphaT1)
@@ -1409,12 +1490,25 @@
         const ffAlphaT2 = (sensIn.ffAlphaT2 && sensIn.ffAlphaT2 > 0)
             ? Number(sensIn.ffAlphaT2)
             : calcIsoProfileFormToleranceUm(mn, g2.qualityGrade || 6);
+        const ffBetaT1 = (sensIn.ffBetaT1 && sensIn.ffBetaT1 > 0)
+            ? Number(sensIn.ffBetaT1)
+            : calcIsoHelixFormToleranceUm(g1.d, g1.b || bEff, g1.qualityGrade || 6);
+        const ffBetaT2 = (sensIn.ffBetaT2 && sensIn.ffBetaT2 > 0)
+            ? Number(sensIn.ffBetaT2)
+            : calcIsoHelixFormToleranceUm(g2.d, g2.b || bEff, g2.qualityGrade || 6);
 
         const sensitivity = runSensitivityAnalysis(precomp, userModParams, modCycle, {
             ffAlphaT1,
             ffAlphaT2,
+            ffBetaT1,
+            ffBetaT2,
+            helix1,
+            helix2,
+            misalignUm,
             manualEnabled: Boolean(sensIn.manualEnabled),
-            manualTolUm: Number(sensIn.manualTolUm) || 0
+            manualTolUm: Number(sensIn.manualTolUm) || 0,
+            helixManualEnabled: (sensIn.helixManualEnabled !== undefined) ? Boolean(sensIn.helixManualEnabled) : Boolean(sensIn.manualEnabled),
+            helixManualTolUm: (sensIn.helixManualTolUm !== undefined) ? (Number(sensIn.helixManualTolUm) || 0) : (Number(sensIn.manualTolUm) || 0)
         }, umToArcsec);
 
         // 5) Adequacy Feedback for Approach (at sA) and Recess (at sE)
@@ -1683,8 +1777,12 @@
                 sensitivity: {
                     ffAlphaT1: m.ffAlphaT1 || 0,
                     ffAlphaT2: m.ffAlphaT2 || 0,
+                    ffBetaT1: m.ffBetaT1 || 0,
+                    ffBetaT2: m.ffBetaT2 || 0,
                     manualEnabled: Boolean(sensGlobal.manualEnabled),
-                    manualTolUm: Number(sensGlobal.manualTolUm) || 0
+                    manualTolUm: Number(sensGlobal.manualTolUm) || 0,
+                    helixManualEnabled: (sensGlobal.helixManualEnabled !== undefined) ? Boolean(sensGlobal.helixManualEnabled) : Boolean(sensGlobal.manualEnabled),
+                    helixManualTolUm: (sensGlobal.helixManualTolUm !== undefined) ? (Number(sensGlobal.helixManualTolUm) || 0) : (Number(sensGlobal.manualTolUm) || 0)
                 }
             });
 
@@ -2316,23 +2414,43 @@
                 : pts;
             const bPts = expandSingle(flBasePts);
             const mPts = expandSingle(flModPts);
-            const maxW = Math.max(fl.wMean * 1.35, fl.wMax * 1.15, ...bPts.map(p => p.y * 1.15), 1);
+            const flHiPts = (sens && sens.helixActive && sens.faceLoadEnvMax && sens.faceLoadEnvMax.length === fl.modSlices.length)
+                ? expandSingle(fl.modSlices.map((sl, idx) => ({ x: sl.yMm, y: sens.faceLoadEnvMax[idx] })))
+                : [];
+            const flLoPts = (sens && sens.helixActive && sens.faceLoadEnvMin && sens.faceLoadEnvMin.length === fl.modSlices.length)
+                ? expandSingle(fl.modSlices.map((sl, idx) => ({ x: sl.yMm, y: sens.faceLoadEnvMin[idx] })))
+                : [];
+            const maxW = Math.max(fl.wMean * 1.35, fl.wMax * 1.15, ...bPts.map(p => p.y * 1.15), ...flHiPts.map(p => p.y * 1.15), 1);
+
+            const plot5Legend = [
+                { label: `Unmod (KH\u03b2=${fl.baseKHbeta.toFixed(2)})`, color: c.baseLine, dash: true },
+                { label: `Modified (KH\u03b2=${fl.modKHbeta.toFixed(2)})`, color: c.modLine },
+                { label: `Mean (${fl.wMean.toFixed(1)} N/mm)`, color: c.optLine, dash: true }
+            ];
+            if (flHiPts.length > 0) {
+                plot5Legend.push({ label: `Helix Tol. (KH\u03b2=${sens.khBetaMin.toFixed(2)}\u2013${sens.khBetaMax.toFixed(2)})`, color: c.bandFill, swatch: true });
+            }
 
             plot5 = makeSvgShell(
                 '5. Face Load Distribution Across Facewidth',
-                [
-                    { label: `Unmod (KH\u03b2=${fl.baseKHbeta.toFixed(2)})`, color: c.baseLine, dash: true },
-                    { label: `Modified (KH\u03b2=${fl.modKHbeta.toFixed(2)})`, color: c.modLine },
-                    { label: `Mean (${fl.wMean.toFixed(1)} N/mm)`, color: c.optLine, dash: true }
-                ],
+                plot5Legend,
                 'Facewidth Position, y (mm)',
                 'Line Load (N/mm)',
                 -halfB, halfB, 0, maxW,
-                (sx, sy) => `
-                    <line x1="${sx(-halfB).toFixed(1)}" y1="${sy(fl.wMean).toFixed(1)}" x2="${sx(halfB).toFixed(1)}" y2="${sy(fl.wMean).toFixed(1)}" stroke="${c.optLine}" stroke-width="1.3" stroke-dasharray="5,3"/>
-                    <path d="${polyPath(bPts, sx, sy)}" fill="none" stroke="${c.baseLine}" stroke-width="1.6" stroke-dasharray="4,3"/>
-                    <path d="${polyPath(mPts, sx, sy)}" fill="none" stroke="${c.modLine}" stroke-width="2.2"/>
-                `,
+                (sx, sy) => {
+                    let flBand = '';
+                    if (flHiPts.length > 0) {
+                        const topS = flHiPts.map((p, i) => `${i === 0 ? 'M' : 'L'}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(' ');
+                        const botS = flLoPts.slice().reverse().map(p => `L${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(' ');
+                        flBand = `<path d="${topS} ${botS} Z" fill="${c.bandFill}" stroke="${c.bandStroke}" stroke-width="0.8"/>`;
+                    }
+                    return `
+                        ${flBand}
+                        <line x1="${sx(-halfB).toFixed(1)}" y1="${sy(fl.wMean).toFixed(1)}" x2="${sx(halfB).toFixed(1)}" y2="${sy(fl.wMean).toFixed(1)}" stroke="${c.optLine}" stroke-width="1.3" stroke-dasharray="5,3"/>
+                        <path d="${polyPath(bPts, sx, sy)}" fill="none" stroke="${c.baseLine}" stroke-width="1.6" stroke-dasharray="4,3"/>
+                        <path d="${polyPath(mPts, sx, sy)}" fill="none" stroke="${c.modLine}" stroke-width="2.2"/>
+                    `;
+                },
                 [{ x: 0, label: 'Mid-Face', color: c.markerLine }]
             );
         }

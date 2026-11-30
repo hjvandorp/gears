@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'target-life-hours', 'ka-factor', 'k-gamma-factor', 'reversed-bending-check',
         'lube-type', 'viscosity-grade', 'oil-temp', 'lube-method',
         'torque', 'speed',
-        'mod-load-percent', 'mod-input-speed-rpm', 'mod-opt-objective', 'mod-sens-manual-check', 'mod-sens-manual-val', 'mod-misalign-manual-check', 'mod-misalign-manual-val',
+        'mod-load-percent', 'mod-input-speed-rpm', 'mod-opt-objective', 'mod-sens-manual-check', 'mod-sens-manual-val', 'mod-helix-sens-manual-check', 'mod-helix-sens-manual-val', 'mod-misalign-manual-check', 'mod-misalign-manual-val',
         'mod-type-1', 'mod-tip-en-1', 'mod-ca-1', 'mod-dca-1', 'mod-root-en-1', 'mod-cf-1', 'mod-dcf-1', 'mod-crown-1', 'mod-dcrown-1', 'mod-helix-type-1', 'mod-cbeta-1', 'mod-chbeta-1', 'mod-cend-1', 'mod-lend-1',
         'mod-type-2', 'mod-tip-en-2', 'mod-ca-2', 'mod-dca-2', 'mod-root-en-2', 'mod-cf-2', 'mod-dcf-2', 'mod-crown-2', 'mod-dcrown-2', 'mod-helix-type-2', 'mod-cbeta-2', 'mod-chbeta-2', 'mod-cend-2', 'mod-lend-2',
         'mod-type-3', 'mod-tip-en-3', 'mod-ca-3', 'mod-dca-3', 'mod-root-en-3', 'mod-cf-3', 'mod-dcf-3', 'mod-crown-3', 'mod-dcrown-3', 'mod-helix-type-3', 'mod-cbeta-3', 'mod-chbeta-3', 'mod-cend-3', 'mod-lend-3',

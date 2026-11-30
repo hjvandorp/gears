@@ -14,8 +14,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Cache of fully-resolved gear geometry, populated after each "Calculate All".
-    // Consumed by graphics2D.js → calculateGearProfile().
+    // Consumed by graphics2D.js → calculateGearProfile() and manufacturing.js.
     const gearGeomCache = {};
+    window.gearGeomCache = gearGeomCache;
 
     if (typeof initGraphicsHandlers === 'function') {
         initGraphicsHandlers();
@@ -95,6 +96,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const modHelixCol3 = document.getElementById('mod-helix-col-3');
         const modHelixCol4 = document.getElementById('mod-helix-col-4');
         const modHelixTitle3 = document.getElementById('mod-helix-title-3');
+        const mfgProfCol3 = document.getElementById('mfg-prof-col-3');
+        const mfgProfCol4 = document.getElementById('mfg-prof-col-4');
+        const mfgProfTitle3 = document.getElementById('mfg-prof-title-3');
+        const mfgHelixCol3 = document.getElementById('mfg-helix-col-3');
+        const mfgHelixCol4 = document.getElementById('mfg-helix-col-4');
+        const mfgHelixTitle3 = document.getElementById('mfg-helix-title-3');
         const modMeshSelect = document.getElementById('mod-mesh-select');
 
         const setModMeshOptions = (opts) => {
@@ -187,6 +194,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (modCol4) modCol4.classList.add('hidden');
             if (modHelixCol3) modHelixCol3.classList.add('hidden');
             if (modHelixCol4) modHelixCol4.classList.add('hidden');
+            if (mfgProfCol3) mfgProfCol3.classList.add('hidden');
+            if (mfgProfCol4) mfgProfCol4.classList.add('hidden');
+            if (mfgHelixCol3) mfgHelixCol3.classList.add('hidden');
+            if (mfgHelixCol4) mfgHelixCol4.classList.add('hidden');
             setModMeshOptions([{ val: 1, label: 'Mesh 1-2 (Pinion–Wheel)' }]);
 
             if (awTolGroup1) {
@@ -286,6 +297,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (modHelixTitle3) modHelixTitle3.innerHTML = 'Gear 3 (Ring)';
             if (modHelixCol3) modHelixCol3.classList.remove('hidden');
             if (modHelixCol4) modHelixCol4.classList.add('hidden');
+            if (mfgProfTitle3) mfgProfTitle3.innerHTML = 'Gear 3 (Ring)';
+            if (mfgProfCol3) mfgProfCol3.classList.remove('hidden');
+            if (mfgProfCol4) mfgProfCol4.classList.add('hidden');
+            if (mfgHelixTitle3) mfgHelixTitle3.innerHTML = 'Gear 3 (Ring)';
+            if (mfgHelixCol3) mfgHelixCol3.classList.remove('hidden');
+            if (mfgHelixCol4) mfgHelixCol4.classList.add('hidden');
             setModMeshOptions([
                 { val: 1, label: 'Sun–Planet Mesh (1-2)' },
                 { val: 2, label: 'Planet–Ring Mesh (2-3)' }
@@ -368,6 +385,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (modHelixTitle3) modHelixTitle3.innerHTML = 'Gear 3';
             if (modHelixCol3) modHelixCol3.classList.remove('hidden');
             if (modHelixCol4) modHelixCol4.classList.add('hidden');
+            if (mfgProfTitle3) mfgProfTitle3.innerHTML = 'Gear 3';
+            if (mfgProfCol3) mfgProfCol3.classList.remove('hidden');
+            if (mfgProfCol4) mfgProfCol4.classList.add('hidden');
+            if (mfgHelixTitle3) mfgHelixTitle3.innerHTML = 'Gear 3';
+            if (mfgHelixCol3) mfgHelixCol3.classList.remove('hidden');
+            if (mfgHelixCol4) mfgHelixCol4.classList.add('hidden');
             setModMeshOptions([
                 { val: 1, label: 'Mesh 1-2 (Input–Idler)' },
                 { val: 2, label: 'Mesh 2-3 (Idler–Output)' }
@@ -450,6 +473,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (modHelixTitle3) modHelixTitle3.innerHTML = 'Gear 3';
             if (modHelixCol3) modHelixCol3.classList.remove('hidden');
             if (modHelixCol4) modHelixCol4.classList.remove('hidden');
+            if (mfgProfTitle3) mfgProfTitle3.innerHTML = 'Gear 3';
+            if (mfgProfCol3) mfgProfCol3.classList.remove('hidden');
+            if (mfgProfCol4) mfgProfCol4.classList.remove('hidden');
+            if (mfgHelixTitle3) mfgHelixTitle3.innerHTML = 'Gear 3';
+            if (mfgHelixCol3) mfgHelixCol3.classList.remove('hidden');
+            if (mfgHelixCol4) mfgHelixCol4.classList.remove('hidden');
             setModMeshOptions([
                 { val: 1, label: 'Mesh 1-2 (Input–Idler 1)' },
                 { val: 2, label: 'Mesh 2-3 (Idler 1–Idler 2)' },
@@ -774,29 +803,51 @@ document.addEventListener('DOMContentLoaded', () => {
         initMaterialControls(i);
     }
 
-    // Kgamma tooltip hover
-    const kgammaInfoTrigger = document.getElementById('kgamma-info-trigger');
-    const kgammaTooltip = document.getElementById('kgamma-agma-tooltip');
-    if (kgammaInfoTrigger && kgammaTooltip) {
-        kgammaInfoTrigger.addEventListener('mouseenter', () => { kgammaTooltip.style.display = 'block'; });
-        kgammaInfoTrigger.addEventListener('mouseleave', () => { kgammaTooltip.style.display = 'none'; });
+    // Viewport-clamped hover tooltip helper (prevents tooltips from clipping off narrow screens)
+    function bindViewportClampedTooltip(triggerEl, tooltipEl) {
+        if (!triggerEl || !tooltipEl) return;
+        // Move to document.body so backdrop-filter / overflow ancestors never clip or offset position:fixed
+        if (tooltipEl.parentElement !== document.body) {
+            document.body.appendChild(tooltipEl);
+        }
+        tooltipEl.style.position = 'fixed';
+        tooltipEl.style.pointerEvents = 'none';
+        tooltipEl.style.zIndex = '10001';
+
+        const positionTooltip = () => {
+            tooltipEl.style.visibility = 'hidden';
+            tooltipEl.style.display = 'block';
+            const rect = triggerEl.getBoundingClientRect();
+            const tipW = tooltipEl.offsetWidth || 400;
+            const tipH = tooltipEl.offsetHeight || 200;
+            const margin = 12;
+
+            // Prefer right of trigger, flip left if it overflows, then clamp inside viewport
+            let left = rect.right + 10;
+            if (left + tipW > window.innerWidth - margin) {
+                left = rect.left - tipW - 10;
+            }
+            left = Math.max(margin, Math.min(left, window.innerWidth - tipW - margin));
+
+            let top = rect.top - 8;
+            if (top + tipH > window.innerHeight - margin) {
+                top = window.innerHeight - tipH - margin;
+            }
+            top = Math.max(margin, top);
+
+            tooltipEl.style.left = `${left}px`;
+            tooltipEl.style.top = `${top}px`;
+            tooltipEl.style.right = 'auto';
+            tooltipEl.style.visibility = 'visible';
+        };
+
+        triggerEl.addEventListener('mouseenter', positionTooltip);
+        triggerEl.addEventListener('mouseleave', () => { tooltipEl.style.display = 'none'; });
     }
 
-    // KA tooltip hover
-    const kaInfoTrigger = document.getElementById('ka-info-trigger');
-    const kaTooltip = document.getElementById('ka-agma-tooltip');
-    if (kaInfoTrigger && kaTooltip) {
-        kaInfoTrigger.addEventListener('mouseenter', () => { kaTooltip.style.display = 'block'; });
-        kaInfoTrigger.addEventListener('mouseleave', () => { kaTooltip.style.display = 'none'; });
-    }
-
-    // Optimization Objective tooltip hover
-    const modObjInfoTrigger = document.getElementById('mod-obj-info-trigger');
-    const modObjTooltip = document.getElementById('mod-obj-tooltip');
-    if (modObjInfoTrigger && modObjTooltip) {
-        modObjInfoTrigger.addEventListener('mouseenter', () => { modObjTooltip.style.display = 'block'; });
-        modObjInfoTrigger.addEventListener('mouseleave', () => { modObjTooltip.style.display = 'none'; });
-    }
+    bindViewportClampedTooltip(document.getElementById('kgamma-info-trigger'), document.getElementById('kgamma-agma-tooltip'));
+    bindViewportClampedTooltip(document.getElementById('ka-info-trigger'), document.getElementById('ka-agma-tooltip'));
+    bindViewportClampedTooltip(document.getElementById('mod-obj-info-trigger'), document.getElementById('mod-obj-tooltip'));
 
     // Click-to-open & pinned Sliding Conditions Plot Popover (ISO 21771 Section 5.6)
     window.slidingConditionsCache = { 1: [], 2: [], 3: [], 4: [] };
@@ -4287,6 +4338,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const modSensManualCheckEl = document.getElementById('mod-sens-manual-check');
     const modSensManualValEl = document.getElementById('mod-sens-manual-val');
+    const modHelixSensManualCheckEl = document.getElementById('mod-helix-sens-manual-check');
+    const modHelixSensManualValEl = document.getElementById('mod-helix-sens-manual-val');
     const modMisalignManualCheckEl = document.getElementById('mod-misalign-manual-check');
     const modMisalignManualValEl = document.getElementById('mod-misalign-manual-val');
     const modStatusBannerEl = document.getElementById('mod-status-banner');
@@ -4309,6 +4362,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modSensManualCheckEl) {
         modSensManualCheckEl.addEventListener('change', syncSensManualUI);
         syncSensManualUI();
+    }
+
+    function syncHelixSensManualUI() {
+        if (!modHelixSensManualCheckEl || !modHelixSensManualValEl) return;
+        const isManual = Boolean(modHelixSensManualCheckEl.checked);
+        modHelixSensManualValEl.disabled = !isManual;
+        modHelixSensManualValEl.style.opacity = isManual ? '1' : '0.6';
+    }
+    if (modHelixSensManualCheckEl) {
+        modHelixSensManualCheckEl.addEventListener('change', syncHelixSensManualUI);
+        syncHelixSensManualUI();
     }
 
     function syncMisalignManualUI() {
@@ -4548,21 +4612,34 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (modSensitivityEl && sens) {
-            const tolDesc = sens.manualEnabled
-                ? `Manual &plusmn;${sens.manualTolUm.toFixed(1)} &mu;m`
-                : `Auto max(50% f<sub>f&alpha;T</sub>, 2.5 &mu;m)`;
+            const profRule = sens.manualEnabled ? `Manual &plusmn;${sens.manualTolUm.toFixed(1)} &mu;m` : `Auto max(40% f<sub>f&alpha;T</sub>, 2.5 &mu;m)`;
+            const helixRule = sens.helixManualEnabled ? `Manual &plusmn;${(sens.helixManualTolUm || 0).toFixed(1)} &mu;m` : `Auto max(40% f<sub>f&beta;T</sub>, 2.5 &mu;m)`;
+            const tolDesc = `Profile: ${profRule} | Helix: ${helixRule}`;
             const g1TolStr = sens.deltaC1 > 0
-                ? `&plusmn;${sens.deltaC1.toFixed(2)} &mu;m (f<sub>f&alpha;T</sub>=${sens.ffAlphaT1.toFixed(1)} &mu;m)`
-                : `0.0 &mu;m (None)`;
+                ? `&plusmn;${sens.deltaC1.toFixed(2)} &mu;m`
+                : `0.0 &mu;m`;
             const g2TolStr = sens.deltaC2 > 0
-                ? `&plusmn;${sens.deltaC2.toFixed(2)} &mu;m (f<sub>f&alpha;T</sub>=${sens.ffAlphaT2.toFixed(1)} &mu;m)`
-                : `0.0 &mu;m (None)`;
+                ? `&plusmn;${sens.deltaC2.toFixed(2)} &mu;m`
+                : `0.0 &mu;m`;
+            const h1TolStr = sens.deltaH1 > 0
+                ? `&plusmn;${sens.deltaH1.toFixed(2)} &mu;m`
+                : `0.0 &mu;m`;
+            const h2TolStr = sens.deltaH2 > 0
+                ? `&plusmn;${sens.deltaH2.toFixed(2)} &mu;m`
+                : `0.0 &mu;m`;
+
+            const khBox = sens.helixActive ? `
+                        <div class="mod-sens-box">
+                            <span class="mod-metric-label">Face Load K<sub>H&beta;</sub> (Min / Mean / Max)</span>
+                            <span class="mod-metric-value" style="color:${sens.khBetaMax <= 1.35 ? '#3fb950' : '#e3b341'};">${sens.khBetaMin.toFixed(2)} / ${sens.khBetaMean.toFixed(2)} / ${sens.khBetaMax.toFixed(2)}</span>
+                            <span class="mod-metric-sub">Worst: ${sens.khBetaMaxCaseLabel}</span>
+                        </div>` : '';
 
             modSensitivityEl.innerHTML = `
                 <div class="mod-sens-card">
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                        <strong style="color:#e6edf3;font-size:0.95rem;">Profile Modification Sensitivity Analysis (Min / Mean / Max Peak-to-Peak STE)</strong>
-                        <span style="font-size:0.8rem;color:#8b949e;">Rule: ${tolDesc} &bull; ${res.gear1Label}: ${g1TolStr} | ${res.gear2Label}: ${g2TolStr}</span>
+                        <strong style="color:#e6edf3;font-size:0.95rem;">Profile &amp; Helix Modification Sensitivity Analysis (Min / Mean / Max)</strong>
+                        <span style="font-size:0.8rem;color:#8b949e;">Rule: ${tolDesc} &bull; Profile &Delta;C: ${res.gear1Label} ${g1TolStr}, ${res.gear2Label} ${g2TolStr} | Helix &Delta;C<sub>&beta;</sub>: ${res.gear1Label} ${h1TolStr}, ${res.gear2Label} ${h2TolStr}</span>
                     </div>
                     <div class="mod-sens-grid">
                         <div class="mod-sens-box">
@@ -4580,6 +4657,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <span class="mod-metric-value" style="color:#e3b341;">${sens.stePPMax.toFixed(2)} &mu;m</span>
                             <span class="mod-metric-sub">${sens.stePPMaxArcsec.toFixed(1)} arcsec &bull; ${sens.maxCaseLabel}</span>
                         </div>
+                        ${khBox}
                     </div>
                 </div>
             `;
@@ -4801,7 +4879,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const ffB = (typeof calculateProfileFormTolerance === 'function')
                 ? (calculateProfileFormTolerance(m.mn, m.gear2.qualityGrade || 6)?.value || 0)
                 : 0;
-            return Object.assign({}, m, { meshFreqHz, ffAlphaT1: ffA, ffAlphaT2: ffB });
+            const ffBetaA = (typeof calculateHelixFormTolerance === 'function')
+                ? (calculateHelixFormTolerance(m.gear1.d, m.gear1.b, m.gear1.qualityGrade || 6)?.value || 0)
+                : 0;
+            const ffBetaB = (typeof calculateHelixFormTolerance === 'function')
+                ? (calculateHelixFormTolerance(m.gear2.d, m.gear2.b, m.gear2.qualityGrade || 6)?.value || 0)
+                : 0;
+            return Object.assign({}, m, { meshFreqHz, ffAlphaT1: ffA, ffAlphaT2: ffB, ffBetaT1: ffBetaA, ffBetaT2: ffBetaB });
         });
 
         const rawLoadPct = parseFloat(modLoadPctEl?.value);
@@ -4820,7 +4904,9 @@ document.addEventListener('DOMContentLoaded', () => {
             objective: modOptObjectiveEl?.value || 'rms',
             sensitivity: {
                 manualEnabled: Boolean(modSensManualCheckEl && modSensManualCheckEl.checked),
-                manualTolUm: parseFloat(modSensManualValEl?.value) || 0
+                manualTolUm: parseFloat(modSensManualValEl?.value) || 0,
+                helixManualEnabled: Boolean(modHelixSensManualCheckEl && modHelixSensManualCheckEl.checked),
+                helixManualTolUm: parseFloat(modHelixSensManualValEl?.value) || 0
             }
         });
 
@@ -4909,6 +4995,414 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // ==========================================
+    // MANUFACTURING TAB CONTROLLER (PER-GEAR COLUMNS, DXF, PNG)
+    // ==========================================
+    const mfgRefreshBtn = document.getElementById('refresh-mfg-charts-btn');
+    const mfgStatusBannerEl = document.getElementById('mfg-status-banner');
+    const mfgChartCache = {}; // keyed by gearIdx (1..4): { profChart, helixChart, profSvg, helixSvg }
+
+    function getActiveMfgGearList() {
+        const cfg = document.getElementById('gear-config')?.value || 'pair';
+        if (cfg === 'pair') return [{ idx: 1, label: 'Gear 1' }, { idx: 2, label: 'Gear 2' }];
+        if (cfg === 'planetary') return [{ idx: 1, label: 'Gear 1 (Sun)' }, { idx: 2, label: 'Gear 2 (Planet)' }, { idx: 3, label: 'Gear 3 (Ring)' }];
+        if (cfg === '3-train') return [{ idx: 1, label: 'Gear 1' }, { idx: 2, label: 'Gear 2' }, { idx: 3, label: 'Gear 3' }];
+        return [{ idx: 1, label: 'Gear 1' }, { idx: 2, label: 'Gear 2' }, { idx: 3, label: 'Gear 3' }, { idx: 4, label: 'Gear 4' }];
+    }
+
+    function buildMfgGearInput(gearIdx, gearLabel) {
+        const mn = parseFloat(document.getElementById('module')?.value) || 0;
+        const z = parseFloat(document.getElementById('z' + gearIdx)?.value);
+        const b = parseFloat(document.getElementById('b' + gearIdx)?.value) || 20;
+        const qGrade = parseInt(document.getElementById('quality-grade-' + gearIdx)?.value, 10) || 6;
+        const xVal = (gearIdx === 1)
+            ? (parseFloat(document.getElementById('x1')?.value) || 0)
+            : (parseFloat(document.getElementById('x' + gearIdx + '-out')?.textContent) || 0);
+        const gc = gearGeomCache[gearIdx] || {};
+
+        const d = gc.d || parseFloat(document.getElementById('d' + gearIdx + '-out')?.textContent) || 0;
+        const db = gc.db || parseFloat(document.getElementById('db' + gearIdx + '-out')?.textContent) || 0;
+        const da = gc.da || parseFloat(document.getElementById('da-max-' + gearIdx + '-out')?.textContent) || 0;
+        const dFf = gc.dFf || parseFloat(document.getElementById('dff-' + gearIdx + '-out')?.textContent) || 0;
+        if (!(mn > 0) || !(d > 0) || !(db > 0) || !(da > 0) || isNaN(z) || z === 0) return null;
+
+        // Resolve active root (dNf), HPSTC, LPSTC from any mesh containing this gear
+        let dNf = dFf;
+        let hpstc = (da + d) / 2;
+        let lpstc = (d + dFf) / 2;
+        let dMidRoll = d;
+        const meshes = window.meshAnalysisCache ? Object.values(window.meshAnalysisCache) : [];
+        const matchMesh = meshes.find(m => m.gA === gearIdx || m.gB === gearIdx);
+        if (matchMesh && typeof calculateLineOfActionDistances === 'function') {
+            const cosB = Math.cos((matchMesh.beta || 0) * Math.PI / 180);
+            const p_bt = Math.PI * (matchMesh.mn / cosB) * Math.cos((matchMesh.alpha_t || 20) * Math.PI / 180);
+            const loa = calculateLineOfActionDistances(
+                matchMesh.aw, matchMesh.alpha_wt,
+                matchMesh.gear1.db, matchMesh.gear2.db,
+                matchMesh.gear1.da, matchMesh.gear2.da,
+                p_bt, matchMesh.gear2.z
+            );
+            if (loa && loa.success) {
+                const isG1 = (matchMesh.gA === gearIdx);
+                hpstc = isG1 ? loa.diameters.hpstc1 : loa.diameters.hpstc2;
+                lpstc = isG1 ? loa.diameters.lpstc1 : loa.diameters.lpstc2;
+                const rhoNf = isG1 ? loa.distances.rho_A1 : loa.distances.rho_E2;
+                dNf = Math.sqrt(db * db + 4 * rhoNf * rhoNf);
+                const sMid = 0.5 * (loa.distances.rho_A1 + loa.distances.rho_E1);
+                const rhoMid = isG1 ? sMid : (loa.distances.T1T2 - sMid);
+                dMidRoll = Math.sqrt(db * db + 4 * rhoMid * rhoMid);
+            }
+        }
+        const safeDFf = (dFf > 0) ? dFf : dNf;
+
+        // V-Circle diameter
+        let dV = d + 2 * (z / Math.abs(z)) * xVal * mn;
+        if (typeof calculateVCircleDiameter === 'function') {
+            const vRes = calculateVCircleDiameter(d, z, xVal, mn);
+            if (vRes && vRes.success) dV = vRes.value;
+        }
+
+        // ISO 1328-1 tolerances
+        const fptT = (typeof calculateSinglePitchTolerance === 'function') ? (calculateSinglePitchTolerance(d, mn, qGrade)?.value || 0) : 0;
+        const FpT = (typeof calculateCumulativePitchTolerance === 'function') ? (calculateCumulativePitchTolerance(d, mn, qGrade)?.value || 0) : 0;
+        const FrT = (typeof calculateRunoutTolerance === 'function') ? (calculateRunoutTolerance(FpT)?.value || 0) : 0;
+        const fHalphaT = (typeof calculateProfileSlopeTolerance === 'function') ? (calculateProfileSlopeTolerance(d, mn, qGrade)?.value || 6) : 6;
+        const ffalphaT = (typeof calculateProfileFormTolerance === 'function') ? (calculateProfileFormTolerance(mn, qGrade)?.value || 6) : 6;
+        const F_alphaT = (typeof calculateTotalProfileTolerance === 'function') ? (calculateTotalProfileTolerance(fHalphaT, ffalphaT)?.value || 9) : 9;
+        const fHbetaT = (typeof calculateHelixSlopeTolerance === 'function') ? (calculateHelixSlopeTolerance(d, b, qGrade)?.value || 6) : 6;
+        const ffbetaT = (typeof calculateHelixFormTolerance === 'function') ? (calculateHelixFormTolerance(d, b, qGrade)?.value || 6) : 6;
+        const F_betaT = (typeof calculateTotalHelixTolerance === 'function') ? (calculateTotalHelixTolerance(fHbetaT, ffbetaT)?.value || 9) : 9;
+
+        // Additional macrogeometry & inspection values for CAD data table
+        const readNumText = (id) => {
+            const raw = document.getElementById(id)?.textContent || '';
+            const v = parseFloat(raw);
+            return isFinite(v) ? v : NaN;
+        };
+        const alpha_n = parseFloat(document.getElementById('pressure-angle')?.value) || 20;
+        const beta1 = parseFloat(document.getElementById('helix-angle')?.value) || 0;
+        const gearZsAll = [1, 2, 3, 4].map(k => parseFloat(document.getElementById('z' + k)?.value) || 0);
+        const gearBetasAll = [beta1];
+        for (let k = 1; k < 4; k++) {
+            gearBetasAll[k] = (gearZsAll[k] < 0) ? gearBetasAll[k - 1] : -gearBetasAll[k - 1];
+        }
+        const beta = gearBetasAll[gearIdx - 1] || 0;
+        const helixHand = Math.abs(beta) > 1e-6 ? (beta < 0 ? 'Left' : 'Right') : '';
+        const dw = (matchMesh && matchMesh.alpha_wt)
+            ? (db / Math.cos(matchMesh.alpha_wt * Math.PI / 180))
+            : d;
+        const daMin = readNumText('da-min-' + gearIdx + '-out');
+        const daMax = readNumText('da-max-' + gearIdx + '-out');
+        const dfMin = readNumText('df-min-' + gearIdx + '-out');
+        const dfMax = readNumText('df-max-' + gearIdx + '-out');
+        const snMin = readNumText('sn-min-' + gearIdx + '-out');
+        const snMax = readNumText('sn-max-' + gearIdx + '-out');
+        const dM = readNumText('dm-' + gearIdx + '-out');
+        const mdMin = readNumText('md-min-' + gearIdx + '-out');
+        const mdMax = readNumText('md-max-' + gearIdx + '-out');
+        const kSpanned = parseInt(document.getElementById('k-spanned-' + gearIdx + '-out')?.textContent || '', 10);
+        const wkMin = readNumText('wk-min-' + gearIdx + '-out');
+        const wkMax = readNumText('wk-max-' + gearIdx + '-out');
+
+        // Profile modification settings from Modifications tab
+        const pType = document.getElementById('mod-type-' + gearIdx)?.value || 'tip-root-linear';
+        const tipEn = Boolean(document.getElementById('mod-tip-en-' + gearIdx)?.checked ?? true);
+        const rootEn = Boolean(document.getElementById('mod-root-en-' + gearIdx)?.checked ?? true);
+        const Ca = tipEn ? (parseFloat(document.getElementById('mod-ca-' + gearIdx)?.value) || 0) : 0;
+        const Cf = rootEn ? (parseFloat(document.getElementById('mod-cf-' + gearIdx)?.value) || 0) : 0;
+        const crown = parseFloat(document.getElementById('mod-crown-' + gearIdx)?.value) || 0;
+        const dStartCa = parseFloat(document.getElementById('mod-dca-' + gearIdx)?.value) || hpstc;
+        const dStartCf = parseFloat(document.getElementById('mod-dcf-' + gearIdx)?.value) || lpstc;
+        const dCrownIn = parseFloat(document.getElementById('mod-dcrown-' + gearIdx)?.value);
+        const dCrownApex = (!isNaN(dCrownIn) && dCrownIn > 0) ? dCrownIn : ((pType === 'crown-diam') ? 0.5 * (dNf + da) : dMidRoll);
+
+        const isProfActive = (pType === 'crown-roll' || pType === 'crown-diam') || ((pType === 'tip-root-linear' || pType === 'tip-root-parabolic') && (tipEn || rootEn));
+        const profManual = Boolean(modSensManualCheckEl && modSensManualCheckEl.checked);
+        const profManualVal = Math.max(0, parseFloat(modSensManualValEl?.value) || 0);
+        const deltaC = !isProfActive ? 0 : (profManual ? profManualVal : Math.max(0.4 * ffalphaT, 2.5));
+
+        // Helix modification settings from Modifications tab
+        const hType = document.getElementById('mod-helix-type-' + gearIdx)?.value || 'none';
+        const cBeta = parseFloat(document.getElementById('mod-cbeta-' + gearIdx)?.value) || 0;
+        const cHBeta = parseFloat(document.getElementById('mod-chbeta-' + gearIdx)?.value) || 0;
+        const cEnd = parseFloat(document.getElementById('mod-cend-' + gearIdx)?.value) || 0;
+        const lEnd = parseFloat(document.getElementById('mod-lend-' + gearIdx)?.value) || 0;
+
+        const helixManual = Boolean(modHelixSensManualCheckEl && modHelixSensManualCheckEl.checked);
+        const helixManualVal = Math.max(0, parseFloat(modHelixSensManualValEl?.value) || 0);
+        const deltaH = (hType === 'none') ? 0 : (helixManual ? helixManualVal : Math.max(0.4 * ffbetaT, 2.5));
+
+        const pLabel = (window.MOD_TYPE_LABELS && window.MOD_TYPE_LABELS[pType]) || pType;
+        const hLabel = (window.HELIX_TYPE_LABELS && window.HELIX_TYPE_LABELS[hType]) || hType;
+
+        return {
+            gearIdx,
+            gearLabel,
+            z, mn, alpha_n, beta, helixHand, x: xVal,
+            d, db, dw, da, daMin, daMax, dFf: safeDFf, dNf, dfMin, dfMax, dV, b,
+            snMin, snMax, dM, mdMin, mdMax, kSpanned, wkMin, wkMax,
+            qGrade, fptT, FpT, FrT,
+            F_alphaT, ffalphaT, fHalphaT, deltaC,
+            F_betaT, ffbetaT, fHbetaT, deltaH,
+            profileTypeLabel: pLabel,
+            helixTypeLabel: hLabel,
+            profileMod: { type: pType, tipEnabled: tipEn, rootEnabled: rootEn, Ca, Cf, crown, dStartCa, dStartCf, dCrownApex },
+            helixMod: { type: hType, crown: cBeta, slope: cHBeta, endRelief: cEnd, endLength: lEnd }
+        };
+    }
+
+    function renderManufacturingTab() {
+        if (!window.ManufacturingCharts) return;
+        const gearList = getActiveMfgGearList();
+        let renderedCount = 0;
+
+        const activeIndices = new Set(gearList.map(g => g.idx));
+        for (let i = 1; i <= 4; i++) {
+            const tCol = document.getElementById('mfg-table-col-' + i);
+            const pCol = document.getElementById('mfg-prof-col-' + i);
+            const hCol = document.getElementById('mfg-helix-col-' + i);
+            const show = activeIndices.has(i);
+            if (tCol) tCol.classList.toggle('hidden', !show);
+            if (pCol) pCol.classList.toggle('hidden', !show);
+            if (hCol) hCol.classList.toggle('hidden', !show);
+        }
+
+        gearList.forEach(gObj => {
+            const i = gObj.idx;
+            const tableWrap = document.getElementById('mfg-table-wrap-' + i);
+            const profWrap = document.getElementById('mfg-prof-wrap-' + i);
+            const helixWrap = document.getElementById('mfg-helix-wrap-' + i);
+            const tableTitle = document.getElementById('mfg-table-title-' + i);
+            const profTitle = document.getElementById('mfg-prof-title-' + i);
+            const helixTitle = document.getElementById('mfg-helix-title-' + i);
+            if (tableTitle) tableTitle.textContent = gObj.label;
+            if (profTitle) profTitle.textContent = gObj.label;
+            if (helixTitle) helixTitle.textContent = gObj.label;
+
+            const data = buildMfgGearInput(i, gObj.label);
+            if (!data) {
+                if (tableWrap) tableWrap.innerHTML = '<span style="color: #8b949e; font-style: italic;">Run Calculate All first.</span>';
+                if (profWrap) profWrap.innerHTML = '<span style="color: #8b949e; font-style: italic;">Run Calculate All first.</span>';
+                if (helixWrap) helixWrap.innerHTML = '<span style="color: #8b949e; font-style: italic;">Run Calculate All first.</span>';
+                delete mfgChartCache[i];
+                return;
+            }
+
+            const tableSvg = window.ManufacturingCharts.buildGearDataTableSVG(data);
+            const profChart = window.ManufacturingCharts.computeProfileControlChartData(data);
+            const helixChart = window.ManufacturingCharts.computeHelixControlChartData(data);
+            const profSvg = window.ManufacturingCharts.buildProfileChartSVG(profChart);
+            const helixSvg = window.ManufacturingCharts.buildHelixChartSVG(helixChart);
+            mfgChartCache[i] = { data, tableSvg, profChart, helixChart, profSvg, helixSvg };
+
+            if (tableWrap) {
+                tableWrap.innerHTML = tableSvg;
+                attachMfgSvgZoomPan(tableWrap);
+            }
+            if (profWrap) {
+                profWrap.innerHTML = profSvg;
+                attachMfgSvgZoomPan(profWrap);
+            }
+            if (helixWrap) {
+                helixWrap.innerHTML = helixSvg;
+                attachMfgSvgZoomPan(helixWrap);
+            }
+            renderedCount++;
+        });
+
+        if (mfgStatusBannerEl) {
+            if (renderedCount === 0) {
+                mfgStatusBannerEl.className = 'mod-status-banner stale';
+                mfgStatusBannerEl.innerHTML = 'Run <strong>Calculate All</strong> first to resolve gear geometry and ISO 1328 tolerances.';
+            } else {
+                mfgStatusBannerEl.className = 'mod-status-banner ready';
+                mfgStatusBannerEl.innerHTML = `Generated CAD-ready Data Tables, Profile &amp; Helix Control Charts for ${renderedCount} active gears. Scroll to zoom, drag to pan, double-click to reset, or export individually as DXF (R12, ~100 mm) or high-DPI PNG.`;
+            }
+        }
+    }
+
+    function attachMfgSvgZoomPan(wrapEl) {
+        const svg = wrapEl ? wrapEl.querySelector('svg') : null;
+        if (!svg) return;
+        const vbAttr = svg.getAttribute('viewBox');
+        if (!vbAttr) return;
+        const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+        if (parts.length !== 4 || parts.some(isNaN)) return;
+
+        const orig = { x: parts[0], y: parts[1], w: parts[2], h: parts[3] };
+        const state = { x: orig.x, y: orig.y, w: orig.w, h: orig.h };
+        const MIN_ZOOM = 1;
+        const MAX_ZOOM = 8;
+
+        const controls = document.createElement('div');
+        controls.className = 'mfg-zoom-controls';
+        controls.innerHTML = `
+            <button type="button" data-zoom="out" title="Zoom Out">&minus;</button>
+            <button type="button" data-zoom="reset" title="Reset Zoom (Double-click chart)">100%</button>
+            <button type="button" data-zoom="in" title="Zoom In">+</button>
+        `;
+        wrapEl.appendChild(controls);
+        const resetBtn = controls.querySelector('[data-zoom="reset"]');
+
+        const applyViewBox = () => {
+            state.w = Math.max(orig.w / MAX_ZOOM, Math.min(orig.w / MIN_ZOOM, state.w));
+            state.h = orig.h * (state.w / orig.w);
+            state.x = Math.max(orig.x, Math.min(orig.x + orig.w - state.w, state.x));
+            state.y = Math.max(orig.y, Math.min(orig.y + orig.h - state.h, state.y));
+            svg.setAttribute('viewBox', `${state.x.toFixed(2)} ${state.y.toFixed(2)} ${state.w.toFixed(2)} ${state.h.toFixed(2)}`);
+            const pct = Math.round((orig.w / state.w) * 100);
+            if (resetBtn) resetBtn.textContent = `${pct}%`;
+            svg.style.cursor = pct > 100 ? 'grab' : 'zoom-in';
+        };
+
+        const zoomAt = (factor, fracX, fracY) => {
+            const newW = Math.max(orig.w / MAX_ZOOM, Math.min(orig.w / MIN_ZOOM, state.w / factor));
+            const newH = orig.h * (newW / orig.w);
+            const focusX = state.x + fracX * state.w;
+            const focusY = state.y + fracY * state.h;
+            state.x = focusX - fracX * newW;
+            state.y = focusY - fracY * newH;
+            state.w = newW;
+            state.h = newH;
+            applyViewBox();
+        };
+
+        controls.addEventListener('click', (e) => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            const act = btn.getAttribute('data-zoom');
+            if (act === 'in') zoomAt(1.35, 0.5, 0.5);
+            else if (act === 'out') zoomAt(1 / 1.35, 0.5, 0.5);
+            else if (act === 'reset') {
+                state.x = orig.x; state.y = orig.y; state.w = orig.w; state.h = orig.h;
+                applyViewBox();
+            }
+        });
+
+        svg.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const rect = svg.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+            const fx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            const fy = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+            const factor = e.deltaY < 0 ? 1.18 : (1 / 1.18);
+            zoomAt(factor, fx, fy);
+        }, { passive: false });
+
+        svg.addEventListener('dblclick', () => {
+            state.x = orig.x; state.y = orig.y; state.w = orig.w; state.h = orig.h;
+            applyViewBox();
+        });
+
+        let dragging = false;
+        let startClientX = 0, startClientY = 0, startVbX = 0, startVbY = 0;
+
+        svg.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0 || state.w >= orig.w - 0.5) return;
+            dragging = true;
+            startClientX = e.clientX;
+            startClientY = e.clientY;
+            startVbX = state.x;
+            startVbY = state.y;
+            svg.style.cursor = 'grabbing';
+            if (svg.setPointerCapture) svg.setPointerCapture(e.pointerId);
+        });
+
+        svg.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const rect = svg.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+            const dx = (e.clientX - startClientX) * (state.w / rect.width);
+            const dy = (e.clientY - startClientY) * (state.h / rect.height);
+            state.x = startVbX - dx;
+            state.y = startVbY - dy;
+            applyViewBox();
+        });
+
+        const endDrag = (e) => {
+            if (!dragging) return;
+            dragging = false;
+            if (svg.releasePointerCapture && e.pointerId !== undefined) {
+                try { svg.releasePointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+            }
+            applyViewBox();
+        };
+        svg.addEventListener('pointerup', endDrag);
+        svg.addEventListener('pointercancel', endDrag);
+
+        applyViewBox();
+    }
+
+    const mfgFilePrefix = (gearIdx) => {
+        const proj = (document.getElementById('project-name')?.value || 'GearDesign').trim().replace(/\s+/g, '_');
+        return `${proj}_Gear${gearIdx}`;
+    };
+
+    if (mfgRefreshBtn) mfgRefreshBtn.addEventListener('click', renderManufacturingTab);
+
+    for (let i = 1; i <= 4; i++) {
+        const tDxf = document.getElementById('mfg-export-table-dxf-' + i);
+        const tPng = document.getElementById('mfg-export-table-png-' + i);
+        const pDxf = document.getElementById('mfg-export-prof-dxf-' + i);
+        const pPng = document.getElementById('mfg-export-prof-png-' + i);
+        const hDxf = document.getElementById('mfg-export-helix-dxf-' + i);
+        const hPng = document.getElementById('mfg-export-helix-png-' + i);
+
+        if (tDxf) {
+            tDxf.addEventListener('click', () => {
+                if (!mfgChartCache[i]) renderManufacturingTab();
+                if (!mfgChartCache[i]) return;
+                const dxf = window.ManufacturingCharts.buildGearDataTableDXF(mfgChartCache[i].data);
+                window.ManufacturingCharts.downloadTextFile(dxf, `${mfgFilePrefix(i)}_GearDataTable.dxf`, 'application/dxf');
+            });
+        }
+        if (tPng) {
+            tPng.addEventListener('click', () => {
+                if (!mfgChartCache[i]) renderManufacturingTab();
+                if (!mfgChartCache[i]) return;
+                window.ManufacturingCharts.exportSvgStringAsPNG(mfgChartCache[i].tableSvg, `${mfgFilePrefix(i)}_GearDataTable.png`, 3);
+            });
+        }
+
+        if (pDxf) {
+            pDxf.addEventListener('click', () => {
+                if (!mfgChartCache[i]) renderManufacturingTab();
+                if (!mfgChartCache[i]) return;
+                const dxf = window.ManufacturingCharts.buildProfileChartDXF(mfgChartCache[i].profChart);
+                window.ManufacturingCharts.downloadTextFile(dxf, `${mfgFilePrefix(i)}_ProfileChart.dxf`, 'application/dxf');
+            });
+        }
+        if (pPng) {
+            pPng.addEventListener('click', () => {
+                if (!mfgChartCache[i]) renderManufacturingTab();
+                if (!mfgChartCache[i]) return;
+                window.ManufacturingCharts.exportSvgStringAsPNG(mfgChartCache[i].profSvg, `${mfgFilePrefix(i)}_ProfileChart.png`, 3);
+            });
+        }
+        if (hDxf) {
+            hDxf.addEventListener('click', () => {
+                if (!mfgChartCache[i]) renderManufacturingTab();
+                if (!mfgChartCache[i]) return;
+                const dxf = window.ManufacturingCharts.buildHelixChartDXF(mfgChartCache[i].helixChart);
+                window.ManufacturingCharts.downloadTextFile(dxf, `${mfgFilePrefix(i)}_HelixChart.dxf`, 'application/dxf');
+            });
+        }
+        if (hPng) {
+            hPng.addEventListener('click', () => {
+                if (!mfgChartCache[i]) renderManufacturingTab();
+                if (!mfgChartCache[i]) return;
+                window.ManufacturingCharts.exportSvgStringAsPNG(mfgChartCache[i].helixSvg, `${mfgFilePrefix(i)}_HelixChart.png`, 3);
+            });
+        }
+    }
+
+    // Auto-refresh Manufacturing charts whenever the user switches to the Manufacturing tab
+    tabBtns.forEach(btn => {
+        if (btn.getAttribute('data-tab') === 'manufacturing') {
+            btn.addEventListener('click', renderManufacturingTab);
+        }
+    });
 
     // Number of Teeth Spanned (k) Constraints and Validation (2 to 50% of z)
     for (let i = 1; i <= 4; i++) {

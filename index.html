@@ -44,6 +44,7 @@
                 <button class="tab-btn" data-tab="rating">Rating</button>
                 <button class="tab-btn" data-tab="graphics">Graphics</button>
                 <button class="tab-btn" data-tab="modifications">Modifications</button>
+                <button class="tab-btn" data-tab="manufacturing">Manufacturing</button>
             </div>
 
             <div class="tab-content active" id="basic-data">
@@ -3693,11 +3694,20 @@
                         <div class="input-group">
                             <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                                 <input type="checkbox" id="mod-sens-manual-check" style="width: auto; cursor: pointer;">
-                                <span>Manual Sensitivity Tol. (&plusmn;&mu;m)</span>
+                                <span>Manual Profile Sens. Tol. (&plusmn;&mu;m)</span>
                             </label>
                             <input type="number" id="mod-sens-manual-val" min="0" step="0.5"
-                                placeholder="Auto: max(50% ffαT, 2.5 µm)" disabled
-                                title="Unchecked: defaults to greater of ±50% ISO 1328 profile form tolerance (ffαT) or ±2.5 µm per modified gear (0 µm for None). Checked: uses this manual ±µm value.">
+                                placeholder="Auto: max(40% ffαT, 2.5 µm)" disabled
+                                title="Unchecked: defaults to greater of ±40% ISO 1328 profile form tolerance (ffαT) or ±2.5 µm per modified gear (0 µm for None). Checked: uses this manual ±µm value.">
+                        </div>
+                        <div class="input-group">
+                            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                <input type="checkbox" id="mod-helix-sens-manual-check" style="width: auto; cursor: pointer;">
+                                <span>Manual Helix Sens. Tol. (&plusmn;&mu;m)</span>
+                            </label>
+                            <input type="number" id="mod-helix-sens-manual-val" min="0" step="0.5"
+                                placeholder="Auto: max(40% ffβT, 2.5 µm)" disabled
+                                title="Unchecked: defaults to greater of ±40% ISO 1328 helix form tolerance (ffβT) or ±2.5 µm per helix-modified gear (0 µm for None). Checked: uses this manual ±µm value.">
                         </div>
                         <div class="input-group">
                             <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
@@ -4146,6 +4156,128 @@
                     </div>
                 </div>
             </div>
+
+            <div class="tab-content" id="manufacturing">
+                <div class="gear-properties-section" style="margin-top: 0;">
+                    <div class="mod-plots-header">
+                        <h3 class="section-title" style="margin: 0;">Gear Macrogeometry &amp; Quality Data Tables</h3>
+                        <button type="button" id="refresh-mfg-charts-btn" class="action-btn primary-btn" style="margin-top: 0; padding: 0.45rem 0.95rem; font-size: 0.88rem;">Refresh Manufacturing Data</button>
+                    </div>
+                    <div id="mfg-status-banner" class="mod-status-banner">
+                        Run <strong>Calculate All</strong> (and optionally configure modifications in the Modifications tab) to view and export CAD-ready DXF / PNG tables and control charts.
+                    </div>
+                    <div class="gear-grid-container" id="mfg-table-container">
+                        <div class="gear-column" id="mfg-table-col-1">
+                            <h4 class="gear-title" id="mfg-table-title-1">Gear 1</h4>
+                            <div id="mfg-table-wrap-1" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No table generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-table-dxf-1" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-table-png-1" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                        <div class="gear-column" id="mfg-table-col-2">
+                            <h4 class="gear-title" id="mfg-table-title-2">Gear 2</h4>
+                            <div id="mfg-table-wrap-2" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No table generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-table-dxf-2" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-table-png-2" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                        <div class="gear-column hidden" id="mfg-table-col-3">
+                            <h4 class="gear-title" id="mfg-table-title-3">Gear 3</h4>
+                            <div id="mfg-table-wrap-3" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No table generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-table-dxf-3" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-table-png-3" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                        <div class="gear-column hidden" id="mfg-table-col-4">
+                            <h4 class="gear-title" id="mfg-table-title-4">Gear 4</h4>
+                            <div id="mfg-table-wrap-4" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No table generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-table-dxf-4" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-table-png-4" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gear-properties-section" style="margin-top: 20px;">
+                    <h3 class="section-title">Profile Control Charts</h3>
+                    <div class="gear-grid-container" id="mfg-prof-container">
+                        <div class="gear-column" id="mfg-prof-col-1">
+                            <h4 class="gear-title" id="mfg-prof-title-1">Gear 1</h4>
+                            <div id="mfg-prof-wrap-1" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-prof-dxf-1" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-prof-png-1" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                        <div class="gear-column" id="mfg-prof-col-2">
+                            <h4 class="gear-title" id="mfg-prof-title-2">Gear 2</h4>
+                            <div id="mfg-prof-wrap-2" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-prof-dxf-2" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-prof-png-2" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                        <div class="gear-column hidden" id="mfg-prof-col-3">
+                            <h4 class="gear-title" id="mfg-prof-title-3">Gear 3</h4>
+                            <div id="mfg-prof-wrap-3" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-prof-dxf-3" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-prof-png-3" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                        <div class="gear-column hidden" id="mfg-prof-col-4">
+                            <h4 class="gear-title" id="mfg-prof-title-4">Gear 4</h4>
+                            <div id="mfg-prof-wrap-4" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-prof-dxf-4" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-prof-png-4" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gear-properties-section" style="margin-top: 20px;">
+                    <h3 class="section-title">Helix / Lead Control Charts</h3>
+                    <div class="gear-grid-container" id="mfg-helix-container">
+                        <div class="gear-column" id="mfg-helix-col-1">
+                            <h4 class="gear-title" id="mfg-helix-title-1">Gear 1</h4>
+                            <div id="mfg-helix-wrap-1" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-helix-dxf-1" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-helix-png-1" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                        <div class="gear-column" id="mfg-helix-col-2">
+                            <h4 class="gear-title" id="mfg-helix-title-2">Gear 2</h4>
+                            <div id="mfg-helix-wrap-2" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-helix-dxf-2" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-helix-png-2" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                        <div class="gear-column hidden" id="mfg-helix-col-3">
+                            <h4 class="gear-title" id="mfg-helix-title-3">Gear 3</h4>
+                            <div id="mfg-helix-wrap-3" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-helix-dxf-3" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-helix-png-3" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                        <div class="gear-column hidden" id="mfg-helix-col-4">
+                            <h4 class="gear-title" id="mfg-helix-title-4">Gear 4</h4>
+                            <div id="mfg-helix-wrap-4" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-helix-dxf-4" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-helix-png-4" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </main>
     </div>
 
@@ -4192,6 +4324,7 @@
     <script src="graphics2D.js"></script>
     <script src="graphics3D.js"></script>
     <script src="modifications.js"></script>
+    <script src="manufacturing.js"></script>
     <script src="main.js"></script>
 </body>
 
