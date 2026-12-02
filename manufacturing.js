@@ -687,13 +687,13 @@
         const lines = [];
         const add = (code, val) => { lines.push(String(code), String(val)); };
 
-        // Minimal, rock-solid R12 Header + Tables (Layers) + Entities
+        // Minimal, rock-solid R12 Header + Tables (Layers & Arial Text Style) + Entities
         add(0, 'SECTION'); add(2, 'HEADER');
         add(9, '$INSUNITS'); add(70, 4); // 4 = millimeters
+        add(9, '$TEXTSTYLE'); add(7, 'ARIAL');
         add(0, 'ENDSEC');
 
         add(0, 'SECTION'); add(2, 'TABLES');
-        add(0, 'TABLE'); add(2, 'LAYER'); add(70, 6);
         const layers = [
             ['AXIS', 7],
             ['GRID', 8],
@@ -703,9 +703,24 @@
             ['MARKERS', 3],
             ['TEXT', 7]
         ];
+        add(0, 'TABLE'); add(2, 'LAYER'); add(70, layers.length);
         layers.forEach(([name, aci]) => {
             add(0, 'LAYER'); add(2, name); add(70, 0); add(62, aci); add(6, 'CONTINUOUS');
         });
+        add(0, 'ENDTAB');
+
+        // Text Style table specifying Arial TrueType font (arial.ttf)
+        add(0, 'TABLE'); add(2, 'STYLE'); add(70, 1);
+        add(0, 'STYLE');
+        add(2, 'ARIAL');
+        add(70, 0);
+        add(40, '0.0');   // Variable height (set per TEXT entity)
+        add(41, '1.0');   // Width factor
+        add(50, '0.0');   // Oblique angle
+        add(71, 0);       // Normal generation
+        add(42, '2.0');   // Last height used
+        add(3, 'arial.ttf');
+        add(4, '');
         add(0, 'ENDTAB');
         add(0, 'ENDSEC');
 
@@ -739,6 +754,7 @@
                 .replace(/\u03b2/g, 'b')
                 .replace(/\u0394/g, 'd');
             add(0, 'TEXT'); add(8, layer);
+            add(7, 'ARIAL');
             add(10, x.toFixed(4)); add(20, y.toFixed(4)); add(30, '0.0');
             add(40, height.toFixed(3));
             add(1, safeStr);

@@ -2378,7 +2378,14 @@ document.addEventListener('DOMContentLoaded', () => {
                                                 }
                                                 const canvas3d = document.getElementById('canvas-3d-' + i);
                                                 if (canvas3d && typeof _drawGear3D === 'function') {
-                                                    _drawGear3D(canvas3d, profileRes.points, profileRes.geom, bVal, gBeta, diVal, holePattern);
+                                                    const isGraphicsActive = document.getElementById('graphics')?.classList.contains('active');
+                                                    if (isGraphicsActive) {
+                                                        _drawGear3D(canvas3d, profileRes.points, profileRes.geom, bVal, gBeta, diVal, holePattern);
+                                                        if (window.pending3DGears) delete window.pending3DGears[i];
+                                                    } else {
+                                                        if (!window.pending3DGears) window.pending3DGears = {};
+                                                        window.pending3DGears[i] = { canvas3d, points: profileRes.points, geom: profileRes.geom, bVal, gBeta, diVal, holePattern };
+                                                    }
                                                 }
 
                                                 // Calculate and render cutting tool 2D profiles
@@ -3324,9 +3331,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const canvasAssembly3D = document.getElementById('canvas-assembly-3d');
         if (canvasAssembly3D && window.assemblyCache) {
-            if (typeof _drawFullAssembly3D === 'function') {
-                _drawFullAssembly3D(canvasAssembly3D);
+            const isGraphicsActive = document.getElementById('graphics')?.classList.contains('active');
+            if (isGraphicsActive) {
+                if (typeof _drawFullAssembly3D === 'function') {
+                    _drawFullAssembly3D(canvasAssembly3D);
+                }
+                window.pending3DAssembly = false;
+            } else {
+                window.pending3DAssembly = true;
             }
+        }
+        window.mfgNeedsRefresh = true;
+        if (document.getElementById('manufacturing')?.classList.contains('active') && typeof renderManufacturingTab === 'function') {
+            renderManufacturingTab();
+            window.mfgNeedsRefresh = false;
         }
 
         // Notify any open pop-out windows that new data is available
@@ -4349,7 +4367,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const modSummaryEl = document.getElementById('mod-summary-container');
     const modPlotsEl = document.getElementById('mod-plots-container');
     const modPlotMeshBtnsEl = document.getElementById('mod-plot-mesh-btns');
-    const runModBtn = document.getElementById('run-modifications-btn');
     const applyOptBtn = document.getElementById('apply-optimal-relief-btn');
     const resetReliefBtn = document.getElementById('reset-relief-btn');
 
@@ -4532,16 +4549,26 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
+        if (fromCalcAll) {
+            window.modNeedsRefresh = true;
+            const isModActive = document.getElementById('modifications')?.classList.contains('active');
+            if (isModActive && cached) {
+                requestAnimationFrame(() => {
+                    if (window.modNeedsRefresh) runModificationsForSelectedMesh();
+                });
+            }
+        }
+
         if (modStatusBannerEl) {
             if (!cached) {
                 modStatusBannerEl.className = 'mod-status-banner';
-                modStatusBannerEl.innerHTML = 'Run <strong>Calculate All</strong> first to resolve gear geometry and nominal loads, then click <strong>Run Transmission Error Analysis</strong>.';
-            } else if (fromCalcAll && window.modificationsResults && Object.keys(window.modificationsResults).length > 0) {
+                modStatusBannerEl.innerHTML = 'Run <strong>Calculate All</strong> first to resolve gear geometry and nominal loads.';
+            } else if (fromCalcAll && !document.getElementById('modifications')?.classList.contains('active')) {
                 modStatusBannerEl.className = 'mod-status-banner stale';
-                modStatusBannerEl.innerHTML = `Geometry/loads updated by Calculate All for <strong>${cached.meshTitle}</strong>. Click <strong>Run Transmission Error Analysis</strong> to refresh deflection, STE, and sensitivity.`;
+                modStatusBannerEl.innerHTML = `Geometry/loads updated for <strong>${cached.meshTitle}</strong> — refreshing automatically...`;
             } else if (!window.modificationsResults[meshId]) {
                 modStatusBannerEl.className = 'mod-status-banner';
-                modStatusBannerEl.innerHTML = `Ready to analyze <strong>${cached.meshTitle}</strong> (Nominal F<sub>t</sub> = ${cached.FtNominal.toFixed(1)} N). Click <strong>Run Transmission Error Analysis</strong>.`;
+                modStatusBannerEl.innerHTML = `Analyzing <strong>${cached.meshTitle}</strong> (Nominal F<sub>t</sub> = ${cached.FtNominal.toFixed(1)} N)...`;
             }
         }
     }
@@ -4917,16 +4944,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         window.systemModificationsResult = sysRes;
         window.modificationsResults = sysRes.meshResultsById;
+        window.modNeedsRefresh = false;
 
         const meshId = parseInt(modMeshSelectEl?.value || '1', 10) || 1;
         const activeRes = sysRes.meshResultsById[meshId] || sysRes.meshList[0];
         renderSystemOverview(sysRes, activeRes.meshId);
         renderModificationsResults(activeRes);
         return sysRes;
-    }
-
-    if (runModBtn) {
-        runModBtn.addEventListener('click', runModificationsForSelectedMesh);
     }
 
     if (applyOptBtn) {
@@ -4961,6 +4985,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
 
+            window.mfgNeedsRefresh = true;
             runModificationsForSelectedMesh();
         });
     }
@@ -4977,6 +5002,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (el) el.value = '';
                 });
             }
+            window.mfgNeedsRefresh = true;
             if (window.meshAnalysisCache && Object.keys(window.meshAnalysisCache).length > 0) {
                 runModificationsForSelectedMesh();
             }
@@ -4999,7 +5025,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     // MANUFACTURING TAB CONTROLLER (PER-GEAR COLUMNS, DXF, PNG)
     // ==========================================
-    const mfgRefreshBtn = document.getElementById('refresh-mfg-charts-btn');
     const mfgStatusBannerEl = document.getElementById('mfg-status-banner');
     const mfgChartCache = {}; // keyed by gearIdx (1..4): { profChart, helixChart, profSvg, helixSvg }
 
@@ -5339,8 +5364,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return `${proj}_Gear${gearIdx}`;
     };
 
-    if (mfgRefreshBtn) mfgRefreshBtn.addEventListener('click', renderManufacturingTab);
-
     for (let i = 1; i <= 4; i++) {
         const tDxf = document.getElementById('mfg-export-table-dxf-' + i);
         const tPng = document.getElementById('mfg-export-table-png-' + i);
@@ -5397,10 +5420,76 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Auto-refresh Manufacturing charts whenever the user switches to the Manufacturing tab
+    // Lazy 3D graphics builder (only builds WebGL geometries when Graphics tab is visible or STL is exported)
+    function flushPending3DGraphics() {
+        if (window.pending3DGears && typeof _drawGear3D === 'function') {
+            Object.keys(window.pending3DGears).forEach(k => {
+                const p = window.pending3DGears[k];
+                if (p && p.canvas3d) {
+                    _drawGear3D(p.canvas3d, p.points, p.geom, p.bVal, p.gBeta, p.diVal, p.holePattern);
+                }
+                delete window.pending3DGears[k];
+            });
+        }
+        if (window.pending3DAssembly && typeof _drawFullAssembly3D === 'function') {
+            const canvasAssembly3D = document.getElementById('canvas-assembly-3d');
+            if (canvasAssembly3D && window.assemblyCache) {
+                _drawFullAssembly3D(canvasAssembly3D);
+            }
+            window.pending3DAssembly = false;
+        }
+        if (typeof window._renderAllVisible3DScenes === 'function') {
+            window._renderAllVisible3DScenes();
+        }
+    }
+    window.flushPending3DGraphics = flushPending3DGraphics;
+
+    // Mark Manufacturing & Modifications dirty whenever Modifications inputs change,
+    // and auto-refresh STE analysis (debounced 300ms) while on the Modifications tab.
+    let modAutoRunTimer = null;
+    const scheduleModAutoRun = (e) => {
+        if (e && e.target && e.target.id === 'mod-mesh-select') return;
+        window.mfgNeedsRefresh = true;
+        if (document.getElementById('manufacturing')?.classList.contains('active') && typeof renderManufacturingTab === 'function') {
+            renderManufacturingTab();
+            window.mfgNeedsRefresh = false;
+        }
+        window.modNeedsRefresh = true;
+        if (!document.getElementById('modifications')?.classList.contains('active')) return;
+        if (!window.meshAnalysisCache || Object.keys(window.meshAnalysisCache).length === 0) return;
+        clearTimeout(modAutoRunTimer);
+        modAutoRunTimer = setTimeout(() => {
+            if (window.modNeedsRefresh) runModificationsForSelectedMesh();
+        }, 300);
+    };
+    const modTabEl = document.getElementById('modifications');
+    if (modTabEl) {
+        modTabEl.addEventListener('input', scheduleModAutoRun);
+        modTabEl.addEventListener('change', scheduleModAutoRun);
+    }
+
+    // Tab activation hooks (lazy Modifications auto-run, lazy Manufacturing refresh, lazy 3D Graphics build/render)
     tabBtns.forEach(btn => {
-        if (btn.getAttribute('data-tab') === 'manufacturing') {
-            btn.addEventListener('click', renderManufacturingTab);
+        const targetTab = btn.getAttribute('data-tab');
+        if (targetTab === 'modifications') {
+            btn.addEventListener('click', () => {
+                if (window.modNeedsRefresh !== false && window.meshAnalysisCache && Object.keys(window.meshAnalysisCache).length > 0) {
+                    requestAnimationFrame(() => {
+                        if (window.modNeedsRefresh !== false) runModificationsForSelectedMesh();
+                    });
+                }
+            });
+        } else if (targetTab === 'manufacturing') {
+            btn.addEventListener('click', () => {
+                if (window.mfgNeedsRefresh !== false) {
+                    renderManufacturingTab();
+                    window.mfgNeedsRefresh = false;
+                }
+            });
+        } else if (targetTab === 'graphics') {
+            btn.addEventListener('click', () => {
+                requestAnimationFrame(flushPending3DGraphics);
+            });
         }
     });
 
@@ -5448,6 +5537,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const btn = document.getElementById('export-stl-' + i);
         if (btn) {
             btn.addEventListener('click', () => {
+                flushPending3DGraphics();
                 const canvasId = 'canvas-3d-' + i;
                 const projectName = document.getElementById('project-name').value || 'Project';
                 const filename = `${projectName}_Gear${i}.stl`.replace(/\s+/g, '_');
@@ -5464,6 +5554,9 @@ document.addEventListener('DOMContentLoaded', () => {
         // auto-trigger calculate to ensure fresh values
         const calcAllBtn = document.getElementById('calc-all-btn');
         if (calcAllBtn) calcAllBtn.click();
+        if (window.modNeedsRefresh !== false && window.meshAnalysisCache && Object.keys(window.meshAnalysisCache).length > 0) {
+            runModificationsForSelectedMesh();
+        }
         generateReport(currentPower);
     });
 

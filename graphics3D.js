@@ -77,6 +77,7 @@ function _drawGear3D(canvas, points, geom, b, beta, di, holePattern) {
         controls.target.copy(state.resetTarget);
         state.initialized = true;
     }
+    if (state.requestRender) state.requestRender();
 }
 
 /**
@@ -90,7 +91,7 @@ function _init3DScene(canvas) {
     const camera = new THREE.PerspectiveCamera(45, canvas.width / canvas.height, 0.1, 10000);
 
     const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
-    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     
     const width = canvas.width;
     const height = canvas.height;
@@ -144,6 +145,9 @@ function _init3DScene(canvas) {
             new THREE.Vector3().subVectors(worldPoint, controls.target), scale
         );
         controls.update();
+        if (canvas3DStates[id] && canvas3DStates[id].requestRender) {
+            canvas3DStates[id].requestRender();
+        }
     }, { capture: true, passive: false });
 
     // Lighting
@@ -162,15 +166,43 @@ function _init3DScene(canvas) {
     fillLight.position.set(-200, -100, 100);
     scene.add(fillLight);
 
-    canvas3DStates[id] = { scene, camera, renderer, controls, gearMesh: null, initialized: false };
+    // On-demand WebGL render scheduler: renders only when visible and interacting/damping/updating
+    const prevCamPos = new THREE.Vector3();
+    const prevTarget = new THREE.Vector3();
+    let rafPending = false;
 
-    const animate = () => {
-        if (!canvas3DStates[id]) return;
-        requestAnimationFrame(animate);
+    const renderFrame = () => {
+        rafPending = false;
+        const st = canvas3DStates[id];
+        if (!st) return;
+        // Skip rendering completely when the Graphics tab / canvas is hidden
+        if (canvas.offsetParent === null || canvas.clientWidth === 0 || canvas.clientHeight === 0) return;
+
+        prevCamPos.copy(camera.position);
+        prevTarget.copy(controls.target);
         controls.update();
         renderer.render(scene, camera);
+
+        const moved = prevCamPos.distanceToSquared(camera.position) + prevTarget.distanceToSquared(controls.target);
+        if (moved > 1e-6) {
+            rafPending = true;
+            requestAnimationFrame(renderFrame);
+        }
     };
-    animate();
+
+    const requestRender = () => {
+        if (rafPending) return;
+        if (canvas.offsetParent === null || canvas.clientWidth === 0 || canvas.clientHeight === 0) return;
+        rafPending = true;
+        requestAnimationFrame(renderFrame);
+    };
+
+    if (typeof controls.addEventListener === 'function') {
+        controls.addEventListener('change', requestRender);
+    }
+
+    canvas3DStates[id] = { scene, camera, renderer, controls, gearMesh: null, initialized: false, requestRender };
+    requestRender();
 
     // Handle resize
     const resizeObserver = new ResizeObserver(() => {
@@ -178,9 +210,16 @@ function _init3DScene(canvas) {
         camera.aspect = canvas.clientWidth / canvas.clientHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+        requestRender();
     });
     resizeObserver.observe(canvas);
 }
+
+window._renderAllVisible3DScenes = function () {
+    Object.values(canvas3DStates).forEach(st => {
+        if (st && st.requestRender) st.requestRender();
+    });
+};
 
 /**
  * Generates the 3D BufferGeometry for a gear by extruding and twisting a 2D profile
@@ -206,15 +245,24 @@ function _generateGearGeometry(points, b, beta, geom, di, holePattern) {
     const n = uniquePoints.length;
     if (n < 3) return new THREE.BufferGeometry();
 
-    // Slicing approach for helical gears
+    // Adaptive slicing: spur gears (beta == 0) are straight Z-extrusions and need only 2 slices
+    // (100% geometrically identical, ~10-25x fewer side triangles). Helical gears slice to keep
+    // chordal radial error <= 0.002 mm (2 um) and twist per slice <= 1.5 deg.
     const absB = Math.abs(b) || 1;
-    const numSlices = Math.max(2, Math.ceil(absB / 2));
-    const zStep = b / (numSlices - 1);
-
-    // Calculate Lead pz = (d * PI) / tan(beta)
     const betaRad = beta * Math.PI / 180;
     const refDia = (geom.da + geom.dFf) / 2;
-    const pz = (Math.abs(beta) < 1e-6) ? Infinity : (refDia * Math.PI) / Math.tan(betaRad);
+    const isSpur = Math.abs(beta) < 1e-6;
+    const pz = isSpur ? Infinity : (refDia * Math.PI) / Math.tan(betaRad);
+
+    let numSlices = 2;
+    if (!isSpur && isFinite(pz) && Math.abs(pz) > 1e-9) {
+        const totalTwistRad = Math.abs((b / pz) * 2 * Math.PI);
+        const rMax = Math.max(Math.abs(geom.da || refDia || 10), Math.abs(refDia || 10)) * 0.5;
+        const chordTolMm = 0.002;
+        const dThetaMax = Math.min(1.5 * Math.PI / 180, Math.sqrt(8 * chordTolMm / Math.max(1, rMax)));
+        numSlices = Math.max(4, Math.min(80, Math.ceil(totalTwistRad / dThetaMax) + 1));
+    }
+    const zStep = b / (numSlices - 1);
 
     const isInternal = geom.z < 0;
     const effectiveDi = (isInternal && (!di || di <= 0)) ? ((geom.da || 100) + 4 * (geom.mn || 2)) : di;
@@ -561,11 +609,16 @@ function _drawFullAssembly3D(canvas) {
 
         let geom = geomCacheByIndex[idx];
         if (!geom) {
-            const b = d.b || parseFloat(document.getElementById('b' + idx)?.value) || 10;
-            const beta = d.beta ?? 0;
-            const di = d.di ?? (d.cache?.di || 0);
-            const holePattern = d.holePattern ?? d.cache?.holePattern;
-            geom = _generateGearGeometry(d.points, b, beta, d.geom, di, holePattern);
+            const singleState = canvas3DStates['canvas-3d-' + idx];
+            if (singleState && singleState.gearMesh && singleState.gearMesh.geometry) {
+                geom = singleState.gearMesh.geometry.clone();
+            } else {
+                const b = d.b || parseFloat(document.getElementById('b' + idx)?.value) || 10;
+                const beta = d.beta ?? 0;
+                const di = d.di ?? (d.cache?.di || 0);
+                const holePattern = d.holePattern ?? d.cache?.holePattern;
+                geom = _generateGearGeometry(d.points, b, beta, d.geom, di, holePattern);
+            }
             geomCacheByIndex[idx] = geom;
         }
 
@@ -611,6 +664,7 @@ function _drawFullAssembly3D(canvas) {
         state.initialized = true;
         state.lastConfig = config;
     }
+    if (state.requestRender) state.requestRender();
 }
 window._drawFullAssembly3D = _drawFullAssembly3D;
 
@@ -625,6 +679,7 @@ function _updateAssembly3DRotation(state) {
             mesh.rotation.z = mesh.userData.rot_static + phi * (mesh.userData.k_rot || 0);
         }
     });
+    if (state.requestRender) state.requestRender();
 }
 window._updateAssembly3DRotation = _updateAssembly3DRotation;
 
@@ -754,6 +809,7 @@ function initGraphics3DHandlers() {
                 state.camera.position.copy(state.resetPos);
                 state.controls.target.copy(state.resetTarget);
                 state.controls.update();
+                if (state.requestRender) state.requestRender();
             }
         });
     });
