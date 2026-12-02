@@ -61,6 +61,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const calcCol4 = document.getElementById('mfg-res-col-4');
         const calcTitle3 = document.getElementById('mfg-res-title-3');
 
+        const basicCalcCol3 = document.getElementById('calc-col-3');
+        const basicCalcCol4 = document.getElementById('calc-col-4');
+        const basicCalcTitle3 = document.getElementById('calc-title-3');
+
         const tolCalcCol3 = document.getElementById('tol-calc-col-3');
         const tolCalcCol4 = document.getElementById('tol-calc-col-4');
         const tolCalcTitle3 = document.getElementById('tol-calc-title-3');
@@ -136,9 +140,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const speedLabel2Reset = document.getElementById('speed-label-2');
         if (speedLabel2Reset) speedLabel2Reset.innerHTML = 'Speed, n<sub>2</sub> (RPM)';
         const torqueLabel2Reset = document.getElementById('torque-label-2');
-        if (torqueLabel2Reset) torqueLabel2Reset.innerHTML = 'Torque, T<sub>2</sub> (Nm)';
+        if (torqueLabel2Reset) torqueLabel2Reset.innerHTML = `Torque, T<sub>2</sub> (<span data-unit="torque">${Units.htmlLabel('torque')}</span>)`;
         const powerLabel2Reset = document.getElementById('power-label-2');
-        if (powerLabel2Reset) powerLabel2Reset.innerHTML = 'Power, P<sub>2</sub> (kW)';
+        if (powerLabel2Reset) powerLabel2Reset.innerHTML = `Power, P<sub>2</sub> (<span data-unit="power">${Units.htmlLabel('power')}</span>)`;
 
         const refGearRadio3Reset = document.getElementById('ref-gear-radio-3');
         if (refGearRadio3Reset) refGearRadio3Reset.disabled = false;
@@ -157,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const cdLabel2 = document.querySelector('#cd-group-2 label');
 
         if (config === 'pair') {
-            cdLabel1.innerHTML = 'Working Center Distance (a<sub>w</sub>, mm)';
+            cdLabel1.innerHTML = `Working Center Distance (a<sub>w</sub>, <span data-unit="length">${Units.htmlLabel('length')}</span>)`;
             cgGroup2.classList.add('hidden');
             cgGroup3.classList.add('hidden');
             if (numPlanetsGroup) numPlanetsGroup.classList.add('hidden');
@@ -178,6 +182,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (tolCol4) tolCol4.classList.add('hidden');
             if (calcCol3) calcCol3.classList.add('hidden');
             if (calcCol4) calcCol4.classList.add('hidden');
+            if (basicCalcCol3) basicCalcCol3.classList.add('hidden');
+            if (basicCalcCol4) basicCalcCol4.classList.add('hidden');
             if (tolCalcCol3) tolCalcCol3.classList.add('hidden');
             if (tolCalcCol4) tolCalcCol4.classList.add('hidden');
             if (dffDebugCol3) dffDebugCol3.classList.add('hidden');
@@ -214,8 +220,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (z2) z2.removeAttribute('min');
         } else if (config === 'planetary') {
-            cdLabel1.innerHTML = 'Working Center Distance, Sun-Planet (a<sub>w,12</sub>, mm)';
-            if (cdLabel2) cdLabel2.innerHTML = 'Working Center Distance, Planet-Ring (a<sub>w,23</sub>, mm)';
+            cdLabel1.innerHTML = `Working Center Distance, Sun-Planet (a<sub>w,12</sub>, <span data-unit="length">${Units.htmlLabel('length')}</span>)`;
+            if (cdLabel2) cdLabel2.innerHTML = `Working Center Distance, Planet-Ring (a<sub>w,23</sub>, <span data-unit="length">${Units.htmlLabel('length')}</span>)`;
             cgGroup2.classList.remove('hidden');
             cgGroup3.classList.add('hidden');
             if (numPlanetsGroup) numPlanetsGroup.classList.remove('hidden');
@@ -247,9 +253,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const speedLabel2 = document.getElementById('speed-label-2');
             if (speedLabel2) speedLabel2.innerHTML = 'Speed, n<sub>c</sub> (RPM)';
             const torqueLabel2 = document.getElementById('torque-label-2');
-            if (torqueLabel2) torqueLabel2.innerHTML = 'Torque, T<sub>c</sub> (Nm)';
+            if (torqueLabel2) torqueLabel2.innerHTML = `Torque, T<sub>c</sub> (<span data-unit="torque">${Units.htmlLabel('torque')}</span>)`;
             const powerLabel2 = document.getElementById('power-label-2');
-            if (powerLabel2) powerLabel2.innerHTML = 'Power, P<sub>c</sub> (kW)';
+            if (powerLabel2) powerLabel2.innerHTML = `Power, P<sub>c</sub> (<span data-unit="power">${Units.htmlLabel('power')}</span>)`;
 
             // Ring gear speed is 0 (fixed/stationary), so ring gear cannot be reference
             const refGearRadio3 = document.getElementById('ref-gear-radio-3');
@@ -271,6 +277,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (calcTitle3) calcTitle3.innerHTML = 'Gear 3 (Ring)';
             if (calcCol3) calcCol3.classList.remove('hidden');
             if (calcCol4) calcCol4.classList.add('hidden');
+            if (basicCalcTitle3) basicCalcTitle3.innerHTML = 'Gear 3 (Ring)';
+            if (basicCalcCol3) basicCalcCol3.classList.remove('hidden');
+            if (basicCalcCol4) basicCalcCol4.classList.add('hidden');
             if (tolCalcTitle3) tolCalcTitle3.innerHTML = 'Gear 3 (Ring)';
             if (tolCalcCol3) tolCalcCol3.classList.remove('hidden');
             if (tolCalcCol4) tolCalcCol4.classList.add('hidden');
@@ -329,8 +338,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (z3) z3.removeAttribute('min');
         } else if (config === '3-train') {
-            cdLabel1.innerHTML = 'Working Center Distance, Gear 1-2 (a<sub>w,12</sub>, mm)';
-            if (cdLabel2) cdLabel2.innerHTML = 'Working Center Distance, Gear 2-3 (a<sub>w,23</sub>, mm)';
+            cdLabel1.innerHTML = `Working Center Distance, Gear 1-2 (a<sub>w,12</sub>, <span data-unit="length">${Units.htmlLabel('length')}</span>)`;
+            if (cdLabel2) cdLabel2.innerHTML = `Working Center Distance, Gear 2-3 (a<sub>w,23</sub>, <span data-unit="length">${Units.htmlLabel('length')}</span>)`;
             cgGroup2.classList.remove('hidden');
             cgGroup3.classList.add('hidden');
             if (numPlanetsGroup) numPlanetsGroup.classList.add('hidden');
@@ -359,6 +368,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (calcTitle3) calcTitle3.innerHTML = 'Gear 3';
             if (calcCol3) calcCol3.classList.remove('hidden');
             if (calcCol4) calcCol4.classList.add('hidden');
+            if (basicCalcTitle3) basicCalcTitle3.innerHTML = 'Gear 3';
+            if (basicCalcCol3) basicCalcCol3.classList.remove('hidden');
+            if (basicCalcCol4) basicCalcCol4.classList.add('hidden');
             if (tolCalcTitle3) tolCalcTitle3.innerHTML = 'Gear 3';
             if (tolCalcCol3) tolCalcCol3.classList.remove('hidden');
             if (tolCalcCol4) tolCalcCol4.classList.add('hidden');
@@ -417,8 +429,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (z3) z3.removeAttribute('min');
         } else if (config === '4-train') {
-            cdLabel1.innerHTML = 'Working Center Distance, Gear 1-2 (a<sub>w,12</sub>, mm)';
-            if (cdLabel2) cdLabel2.innerHTML = 'Working Center Distance, Gear 2-3 (a<sub>w,23</sub>, mm)';
+            cdLabel1.innerHTML = `Working Center Distance, Gear 1-2 (a<sub>w,12</sub>, <span data-unit="length">${Units.htmlLabel('length')}</span>)`;
+            if (cdLabel2) cdLabel2.innerHTML = `Working Center Distance, Gear 2-3 (a<sub>w,23</sub>, <span data-unit="length">${Units.htmlLabel('length')}</span>)`;
             cgGroup2.classList.remove('hidden');
             cgGroup3.classList.remove('hidden');
             if (numPlanetsGroup) numPlanetsGroup.classList.add('hidden');
@@ -447,6 +459,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (calcTitle3) calcTitle3.innerHTML = 'Gear 3';
             if (calcCol3) calcCol3.classList.remove('hidden');
             if (calcCol4) calcCol4.classList.remove('hidden');
+            if (basicCalcTitle3) basicCalcTitle3.innerHTML = 'Gear 3';
+            if (basicCalcCol3) basicCalcCol3.classList.remove('hidden');
+            if (basicCalcCol4) basicCalcCol4.classList.remove('hidden');
             if (tolCalcTitle3) tolCalcTitle3.innerHTML = 'Gear 3';
             if (tolCalcCol3) tolCalcCol3.classList.remove('hidden');
             if (tolCalcCol4) tolCalcCol4.classList.remove('hidden');
@@ -718,7 +733,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const resBending = calculateNominalBendingStress_sigmaFlim(matKey, actualQual, isNaN(hardVal) ? undefined : hardVal, options);
 
             if (resContact && resContact.success) {
-                sigHOut.innerHTML = `${resContact.value.toFixed(1)} <span style="font-size: 0.85rem; color: #6c757d;">N/mm\u00b2</span>`;
+                const sUnit = Units.isUS() ? 'ksi' : 'N/mm\u00b2';
+                sigHOut.innerHTML = `${Units.formatNum(resContact.value, 'stress', 1)} <span style="font-size: 0.85rem; color: #6c757d;">${sUnit}</span>`;
                 sigHOut.style.color = '#0056b3';
             } else {
                 sigHOut.textContent = '--';
@@ -726,7 +742,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (resBending && resBending.success) {
-                sigFOut.innerHTML = `${resBending.value.toFixed(1)} <span style="font-size: 0.85rem; color: #6c757d;">N/mm\u00b2</span>`;
+                const sUnit = Units.isUS() ? 'ksi' : 'N/mm\u00b2';
+                sigFOut.innerHTML = `${Units.formatNum(resBending.value, 'stress', 1)} <span style="font-size: 0.85rem; color: #6c757d;">${sUnit}</span>`;
                 sigFOut.style.color = '#0056b3';
             } else {
                 sigFOut.textContent = '--';
@@ -1299,19 +1316,30 @@ document.addEventListener('DOMContentLoaded', () => {
         if (config === 'planetary') {
             const aw1Input = document.getElementById('aw1');
             const aw2Input = document.getElementById('aw2');
-            if (aw1Input && aw2Input) aw2Input.value = aw1Input.value;
+            if (aw1Input && aw2Input) {
+                aw2Input.value = aw1Input.value;
+                aw2Input.dataset.metricVal = aw1Input.dataset.metricVal || '';
+                aw2Input.dataset.displayStr = aw1Input.dataset.displayStr || '';
+            }
 
             const awTol1Input = document.getElementById('aw-tol-1');
             const awTol2Input = document.getElementById('aw-tol-2');
-            if (awTol1Input && awTol2Input) awTol2Input.value = awTol1Input.value;
+            if (awTol1Input && awTol2Input) {
+                awTol2Input.value = awTol1Input.value;
+                awTol2Input.dataset.metricVal = awTol1Input.dataset.metricVal || '';
+                awTol2Input.dataset.displayStr = awTol1Input.dataset.displayStr || '';
+            }
         }
+
+        // Refresh material stress limits in active unit system
+        for (let gi = 1; gi <= 4; gi++) updateMaterialStressLimits(gi);
 
         // 1. Basic Data (Reference Diameter)
         const z1 = parseFloat(document.getElementById('z1') ? document.getElementById('z1').value : NaN);
         const z2 = parseFloat(document.getElementById('z2') ? document.getElementById('z2').value : NaN);
         const z3 = parseFloat(document.getElementById('z3') ? document.getElementById('z3').value : NaN);
         const z4 = parseFloat(document.getElementById('z4') ? document.getElementById('z4').value : NaN);
-        const mn = parseFloat(document.getElementById('module').value);
+        const mn = Units.readInputMetric('module', 'pitch');
 
         const beta = parseFloat(document.getElementById('helix-angle').value) || 0;
         const alphaN = parseFloat(document.getElementById('pressure-angle').value);
@@ -1375,13 +1403,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     const pdRes = calculateReferenceDiameter(zVal, mn, Math.abs(beta));
                     if (pdRes.success) {
                         const dVal = pdRes.value;
-                        dOut.textContent = `${dVal.toFixed(3)} mm`;
+                        dOut.textContent = Units.format(dVal, 'length', 3);
                         dOut.style.color = '#0056b3';
 
                         if (dbOut) {
                             const dbRes = calculateBaseDiameter(dVal, alphaT);
                             if (dbRes.success) {
-                                dbOut.textContent = `${dbRes.value.toFixed(3)} mm`;
+                                dbOut.textContent = Units.format(dbRes.value, 'length', 3);
                                 dbOut.style.color = '#0056b3';
                             } else {
                                 dbOut.textContent = 'Error';
@@ -1400,9 +1428,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        const aw1 = parseFloat(document.getElementById('aw1') ? document.getElementById('aw1').value : NaN);
-        const aw2 = parseFloat(document.getElementById('aw2') ? document.getElementById('aw2').value : NaN);
-        const aw3 = parseFloat(document.getElementById('aw3') ? document.getElementById('aw3').value : NaN);
+        const aw1 = Units.readInputMetric('aw1', 'length');
+        const aw2 = Units.readInputMetric('aw2', 'length');
+        const aw3 = Units.readInputMetric('aw3', 'length');
 
         const cdStd1 = document.getElementById('cd-std-1');
         const cdStd2 = document.getElementById('cd-std-2');
@@ -1417,7 +1445,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (cdStd1 && awAlpha1) {
             const stdRes1 = calculateStandardCenterDistance(z1, z2, mn, beta);
-            cdStd1.textContent = stdRes1.success ? `${stdRes1.value.toFixed(3)} mm` : (stdRes1.error || '--');
+            cdStd1.textContent = stdRes1.success ? Units.format(stdRes1.value, 'length', 3) : (stdRes1.error || '--');
             cdStd1.style.color = stdRes1.success ? '#0056b3' : '#dc3545';
 
             awRes1 = calculateWorkingTransversePressureAngle(z1, z2, mn, alphaT, aw1, beta);
@@ -1447,7 +1475,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cdStd2 && awAlpha2) {
             if (config === '3-train' || config === '4-train' || config === 'planetary') {
                 const stdRes2 = calculateStandardCenterDistance(z2, z3, mn, beta);
-                cdStd2.textContent = stdRes2.success ? `${stdRes2.value.toFixed(3)} mm` : (stdRes2.error || '--');
+                cdStd2.textContent = stdRes2.success ? Units.format(stdRes2.value, 'length', 3) : (stdRes2.error || '--');
                 cdStd2.style.color = stdRes2.success ? '#0056b3' : '#dc3545';
 
                 awRes2 = calculateWorkingTransversePressureAngle(z2, z3, mn, alphaT, aw2, beta);
@@ -1464,7 +1492,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cdStd3 && awAlpha3) {
             if (config === '4-train') {
                 const stdRes3 = calculateStandardCenterDistance(z3, z4, mn, beta);
-                cdStd3.textContent = stdRes3.success ? `${stdRes3.value.toFixed(3)} mm` : (stdRes3.error || '--');
+                cdStd3.textContent = stdRes3.success ? Units.format(stdRes3.value, 'length', 3) : (stdRes3.error || '--');
                 cdStd3.style.color = stdRes3.success ? '#0056b3' : '#dc3545';
 
                 awRes3 = calculateWorkingTransversePressureAngle(z3, z4, mn, alphaT, aw3, beta);
@@ -1477,6 +1505,53 @@ document.addEventListener('DOMContentLoaded', () => {
                 awAlpha3.style.color = '#6c757d';
             }
         }
+
+        // 1.6 Operating Pitch Diameter (d_w = d_b / cos(alpha_wt)) per gear
+        (() => {
+            const gearMeshes = {
+                1: [{ tag: '1-2', res: awRes1 }],
+                2: [{ tag: '1-2', res: awRes1 }],
+                3: [],
+                4: []
+            };
+            if (config === '3-train' || config === '4-train' || config === 'planetary') {
+                gearMeshes[2].push({ tag: '2-3', res: awRes2 });
+                gearMeshes[3].push({ tag: '2-3', res: awRes2 });
+            }
+            if (config === '4-train') {
+                gearMeshes[3].push({ tag: '3-4', res: awRes3 });
+                gearMeshes[4].push({ tag: '3-4', res: awRes3 });
+            }
+
+            [1, 2, 3, 4].forEach(i => {
+                const dwOut = document.getElementById('dw' + i + '-out');
+                if (!dwOut) return;
+                const dbVal = Units.readOutputMetric('db' + i + '-out', 'length');
+                const entries = [];
+                if (!isNaN(dbVal) && dbVal > 0) {
+                    gearMeshes[i].forEach(m => {
+                        if (m.res && m.res.success) {
+                            const cosAwt = Math.cos(m.res.value * Math.PI / 180);
+                            if (cosAwt > 0) {
+                                entries.push({ tag: m.tag, val: dbVal / cosAwt });
+                            }
+                        }
+                    });
+                }
+                if (entries.length === 1) {
+                    dwOut.textContent = Units.format(entries[0].val, 'length', 3);
+                    dwOut.style.color = '#0056b3';
+                } else if (entries.length > 1) {
+                    dwOut.innerHTML = entries
+                        .map(e => `<div style="font-size: 0.95rem; line-height: 1.3; margin-top: 2px;">M${e.tag}: ${Units.format(e.val, 'length', 3)}</div>`)
+                        .join('');
+                    dwOut.style.color = '#0056b3';
+                } else {
+                    dwOut.textContent = '--';
+                    dwOut.style.color = '#6c757d';
+                }
+            });
+        })();
 
         // 1.8 Dynamic Profile Shifts Cascades
         const x1 = parseFloat(document.getElementById('x1') ? document.getElementById('x1').value : NaN);
@@ -1548,10 +1623,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     if (!isNaN(haPCoeff2)) {
                         const tipAlteration2El = document.getElementById('tip-alteration-2');
-                        const tipAlteration2Mm = parseFloat(tipAlteration2El ? tipAlteration2El.value : 0) || 0;
+                        const tipAlteration2Mm = Units.readInputMetric(tipAlteration2El, 'length') || 0;
                         const kCoeff2 = (mn > 0) ? (tipAlteration2Mm / mn) : 0;
                         const daTol2El = document.getElementById('da-tol-2');
-                        const daTol2 = daTol2El ? Math.abs(parseFloat(daTol2El.value) || 0) : 0;
+                        const daTol2 = daTol2El ? Math.abs(Units.readInputMetric(daTol2El, 'length') || 0) : 0;
 
                         const cosBeta = Math.cos(Math.abs(beta) * Math.PI / 180);
                         const d2 = (Math.abs(z2) * mn) / cosBeta;
@@ -1608,18 +1683,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const powerRefInput = document.getElementById('power-' + refGear);
 
         let nRef = parseFloat(speedRefInput ? speedRefInput.value : NaN);
-        let tRef = parseFloat(torqueRefInput ? torqueRefInput.value : NaN);
-        let pRef = parseFloat(powerRefInput ? powerRefInput.value : NaN);
+        let tRef = Units.readInputMetric(torqueRefInput, 'torque');
+        let pRef = Units.readInputMetric(powerRefInput, 'power');
 
         let opError = null;
 
-        // Calculate missing reference gear parameter
+        // Calculate missing reference gear parameter (in canonical Metric: Nm, kW, RPM)
         if (calcMode === 'power') {
             if (isNaN(nRef) || isNaN(tRef)) {
                 opError = 'Please enter valid speed and torque for reference gear.';
             } else {
                 pRef = (tRef * nRef * 2 * Math.PI) / 60000;
-                if (powerRefInput) powerRefInput.value = pRef.toFixed(3);
+                if (powerRefInput) Units.setInputMetric(powerRefInput, pRef, 'power', 3);
             }
         } else if (calcMode === 'torque') {
             if (isNaN(nRef) || isNaN(pRef)) {
@@ -1628,7 +1703,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 opError = 'Speed cannot be 0 to calculate torque.';
             } else {
                 tRef = (pRef * 60000) / (nRef * 2 * Math.PI);
-                if (torqueRefInput) torqueRefInput.value = tRef.toFixed(3);
+                if (torqueRefInput) Units.setInputMetric(torqueRefInput, tRef, 'torque', 3);
             }
         } else if (calcMode === 'speed') {
             if (isNaN(tRef) || isNaN(pRef)) {
@@ -1709,12 +1784,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     for (let i = 1; i <= 3; i++) {
                         if (i !== refGear) {
                             if (speedInputs[i - 1]) speedInputs[i - 1].value = Math.abs(speeds[i - 1]).toFixed(2);
-                            if (torqueInputs[i - 1]) torqueInputs[i - 1].value = Math.abs(torques[i - 1]).toFixed(2);
-                            if (powerInputs[i - 1]) powerInputs[i - 1].value = powers[i - 1].toFixed(3);
+                            if (torqueInputs[i - 1]) Units.setInputMetric(torqueInputs[i - 1], Math.abs(torques[i - 1]), 'torque', 2);
+                            if (powerInputs[i - 1]) Units.setInputMetric(powerInputs[i - 1], powers[i - 1], 'power', 3);
                         }
                     }
 
-                    currentPower = `${pRef.toFixed(3)} kW`;
+                    currentPower = Units.format(pRef, 'power', 3);
                     showResult(ratingResultContainer, ratingResultValue, 'Operating Power', currentPower);
 
                     // Backward compatibility for hidden torque & speed
@@ -1753,12 +1828,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     if (i !== refGear) {
                         if (sInput) sInput.value = Math.abs(ni).toFixed(2);
-                        if (tInput) tInput.value = Math.abs(ti).toFixed(2);
-                        if (pInput) pInput.value = pi.toFixed(3);
+                        if (tInput) Units.setInputMetric(tInput, Math.abs(ti), 'torque', 2);
+                        if (pInput) Units.setInputMetric(pInput, pi, 'power', 3);
                     }
                 }
 
-                currentPower = `${pRef.toFixed(3)} kW`;
+                currentPower = Units.format(pRef, 'power', 3);
                 showResult(ratingResultContainer, ratingResultValue, 'Operating Power', currentPower);
 
                 // Backward compatibility for hidden torque & speed
@@ -1791,7 +1866,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const ffbetaOut = document.getElementById('ffbeta-' + i + '-out');
             const FbetaOut = document.getElementById('Fbeta-' + i + '-out');
 
-            const bVal = parseFloat(document.getElementById('b' + i) ? document.getElementById('b' + i).value : NaN);
+            const bVal = Units.readInputMetric('b' + i, 'length');
 
             const allOuts = [fpTOut, bigFpTOut, bigFrtOut, fHalphaOut, ffalphaOut, FalphaOut, fHbetaOut, ffbetaOut, FbetaOut];
 
@@ -1802,7 +1877,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const pdResForHint = calculateReferenceDiameter(zVal, mn, Math.abs(beta));
                     if (pdResForHint.success) {
                         const suggestedTol = 0.05 + 0.001 * pdResForHint.value;
-                        daTolSuggestedSpan.textContent = `${suggestedTol.toFixed(3)} mm`;
+                        daTolSuggestedSpan.textContent = Units.format(suggestedTol, 'length', 3);
                     } else {
                         daTolSuggestedSpan.textContent = '--';
                     }
@@ -1830,7 +1905,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (fpTOut) {
                             const fptRes = calculateSinglePitchTolerance(d, mn, aVal);
                             if (fptRes.success) {
-                                fpTOut.textContent = fptRes.value.toFixed(1);
+                                fpTOut.textContent = Units.formatNum(fptRes.value, 'micro', 1);
                                 fpTOut.style.color = '#0056b3';
                             } else {
                                 fpTOut.textContent = 'Error';
@@ -1842,7 +1917,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             const FptRes = calculateCumulativePitchTolerance(d, mn, aVal);
                             if (FptRes.success) {
                                 FpTVal = FptRes.value;
-                                bigFpTOut.textContent = FpTVal.toFixed(1);
+                                bigFpTOut.textContent = Units.formatNum(FpTVal, 'micro', 1);
                                 bigFpTOut.style.color = '#0056b3';
                             } else {
                                 bigFpTOut.textContent = 'Error';
@@ -1855,7 +1930,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 const FrtRes = calculateRunoutTolerance(FpTVal);
                                 if (FrtRes.success) {
                                     const frtVal = FrtRes.value;
-                                    bigFrtOut.textContent = frtVal.toFixed(1);
+                                    bigFrtOut.textContent = Units.formatNum(frtVal, 'micro', 1);
                                     bigFrtOut.style.color = '#0056b3';
                                     frtValues[i - 1] = frtVal;
                                 } else {
@@ -1873,7 +1948,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             if (fHalphaRes.success) {
                                 fHalphaT_unrounded = fHalphaRes.value;
                                 if (fHalphaOut) {
-                                    fHalphaOut.textContent = fHalphaT_unrounded.toFixed(1);
+                                    fHalphaOut.textContent = Units.formatNum(fHalphaT_unrounded, 'micro', 1);
                                     fHalphaOut.style.color = '#0056b3';
                                 }
                             } else {
@@ -1886,7 +1961,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             if (ffalphaRes.success) {
                                 ffalphaT_unrounded = ffalphaRes.value;
                                 if (ffalphaOut) {
-                                    ffalphaOut.textContent = ffalphaT_unrounded.toFixed(1);
+                                    ffalphaOut.textContent = Units.formatNum(ffalphaT_unrounded, 'micro', 1);
                                     ffalphaOut.style.color = '#0056b3';
                                 }
                             } else {
@@ -1898,7 +1973,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             if (!isNaN(fHalphaT_unrounded) && !isNaN(ffalphaT_unrounded)) {
                                 const FalphaRes = calculateTotalProfileTolerance(fHalphaT_unrounded, ffalphaT_unrounded);
                                 if (FalphaRes.success) {
-                                    FalphaOut.textContent = FalphaRes.value.toFixed(1);
+                                    FalphaOut.textContent = Units.formatNum(FalphaRes.value, 'micro', 1);
                                     FalphaOut.style.color = '#0056b3';
                                 } else {
                                     FalphaOut.textContent = 'Error';
@@ -1916,7 +1991,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 if (fHbetaRes.success) {
                                     fHbetaT_unrounded = fHbetaRes.value;
                                     if (fHbetaOut) {
-                                        fHbetaOut.textContent = fHbetaT_unrounded.toFixed(1);
+                                        fHbetaOut.textContent = Units.formatNum(fHbetaT_unrounded, 'micro', 1);
                                         fHbetaOut.style.color = '#0056b3';
                                     }
                                 } else {
@@ -1929,7 +2004,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 if (ffbetaRes.success) {
                                     ffbetaT_unrounded = ffbetaRes.value;
                                     if (ffbetaOut) {
-                                        ffbetaOut.textContent = ffbetaT_unrounded.toFixed(1);
+                                        ffbetaOut.textContent = Units.formatNum(ffbetaT_unrounded, 'micro', 1);
                                         ffbetaOut.style.color = '#0056b3';
                                     }
                                 } else {
@@ -1941,7 +2016,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 if (!isNaN(fHbetaT_unrounded) && !isNaN(ffbetaT_unrounded)) {
                                     const FbetaRes = calculateTotalHelixTolerance(fHbetaT_unrounded, ffbetaT_unrounded);
                                     if (FbetaRes.success) {
-                                        FbetaOut.textContent = FbetaRes.value.toFixed(1);
+                                        FbetaOut.textContent = Units.formatNum(FbetaRes.value, 'micro', 1);
                                         FbetaOut.style.color = '#0056b3';
                                     } else {
                                         FbetaOut.textContent = 'Error';
@@ -1970,16 +2045,16 @@ document.addEventListener('DOMContentLoaded', () => {
         // 5. Center Distance Range Calculations
         [1, 2, 3].forEach(i => {
             const awInput = document.getElementById('aw' + i);
-            const awVal = awInput ? parseFloat(awInput.value) : NaN;
+            const awVal = Units.readInputMetric(awInput, 'length');
             const tolInput = document.getElementById('aw-tol-' + i);
             const awMaxSpan = document.getElementById('aw-max-' + i);
             const awMinSpan = document.getElementById('aw-min-' + i);
 
             if (awMaxSpan && awMinSpan) {
-                const tol = tolInput ? parseFloat(tolInput.value) : NaN;
+                const tol = Units.readInputMetric(tolInput, 'length');
                 if (!isNaN(awVal) && !isNaN(tol)) {
-                    awMaxSpan.textContent = `${(awVal + tol).toFixed(3)} mm`;
-                    awMinSpan.textContent = `${(awVal - tol).toFixed(3)} mm`;
+                    awMaxSpan.textContent = Units.format(awVal + tol, 'length', 3);
+                    awMinSpan.textContent = Units.format(awVal - tol, 'length', 3);
                     awMaxSpan.style.color = '#0056b3';
                     awMinSpan.style.color = '#0056b3';
                 } else {
@@ -2005,8 +2080,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const tolInput = document.getElementById('aw-tol-' + m.id);
             if (!awInput || !tolInput) return;
 
-            const aw = parseFloat(awInput.value);
-            const tol = parseFloat(tolInput.value);
+            const aw = Units.readInputMetric(awInput, 'length');
+            const tol = Units.readInputMetric(tolInput, 'length');
 
             // Check if mesh is active based on config and group visibility
             const group = document.getElementById('aw-tol-group-' + m.id);
@@ -2069,13 +2144,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 const val = requiredReductions[i - 1];
                 const detail = backlashDetails[i - 1];
 
-                spanMain.textContent = val > 0 ? `${val.toFixed(4)} mm` : '--';
+                spanMain.textContent = val > 0 ? Units.format(val, 'length', 4) : '--';
 
                 if (detail && val > 0) {
                     if (spanAlpha) spanAlpha.textContent = `${detail.alphaWt.toFixed(3)}°`;
-                    if (spanSumFrt) spanSumFrt.textContent = `${detail.sumFrt.toFixed(2)} μm`;
-                    if (spanDsT) spanDsT.textContent = `${detail.dsT.toFixed(4)} mm`;
-                    if (spanDsN) spanDsN.textContent = `${detail.dsN.toFixed(4)} mm`;
+                    if (spanSumFrt) spanSumFrt.textContent = Units.format(detail.sumFrt, 'micro', 2);
+                    if (spanDsT) spanDsT.textContent = Units.format(detail.dsT, 'length', 4);
+                    if (spanDsN) spanDsN.textContent = Units.format(detail.dsN, 'length', 4);
                 } else {
                     if (spanAlpha) spanAlpha.textContent = '--';
                     if (spanSumFrt) spanSumFrt.textContent = '--';
@@ -2097,8 +2172,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const xNom = xValues[i - 1];
             const snUpperEl = document.getElementById('sn-tol-upper-' + i);
             const snLowerEl = document.getElementById('sn-tol-lower-' + i);
-            const snUpper = snUpperEl ? parseFloat(snUpperEl.value) : 0;
-            const snLower = snLowerEl ? parseFloat(snLowerEl.value) : 0;
+            const snUpper = Units.readInputMetric(snUpperEl, 'length');
+            const snLower = Units.readInputMetric(snLowerEl, 'length');
             const xeMaxDisplay = document.getElementById('xe-max-' + i + '-out');
             const xeMinDisplay = document.getElementById('xe-min-' + i + '-out');
             const stMaxDisplay = document.getElementById('st-max-' + i + '-out');
@@ -2137,12 +2212,12 @@ document.addEventListener('DOMContentLoaded', () => {
                             if (dfRes1.success && dfRes2.success) {
                                 const val1 = dfRes1.value;
                                 const val2 = dfRes2.value;
-                                const dfAllowance = parseFloat(document.getElementById('df-allowance-' + i).value) || 0;
+                                const dfAllowance = Units.readInputMetric('df-allowance-' + i, 'length') || 0;
                                 const baseMax = Math.max(val1, val2);
                                 const baseMin = Math.min(val1, val2);
                                 //the next two lines add the additional root diameter tolerance to the theoretical generated root diameters.
-                                dfMaxDisplay.textContent = (baseMax + 0.5 * dfAllowance).toFixed(3);
-                                dfMinDisplay.textContent = (baseMin - 0.5 * dfAllowance).toFixed(3);
+                                dfMaxDisplay.textContent = Units.formatNum(baseMax + 0.5 * dfAllowance, 'length', 3);
+                                dfMinDisplay.textContent = Units.formatNum(baseMin - 0.5 * dfAllowance, 'length', 3);
                                 dfMaxDisplay.style.color = '#0056b3';
                                 dfMinDisplay.style.color = '#0056b3';
                             } else {
@@ -2163,7 +2238,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const daMinDisplay = document.getElementById('da-min-' + i + '-out');
                     const haPCoeff = parseFloat(document.getElementById('addendum-coeff-' + i).value);
                     const tipAlterationInputEl = document.getElementById('tip-alteration-' + i);
-                    const tipAlterationVal = parseFloat(tipAlterationInputEl ? tipAlterationInputEl.value : NaN);
+                    const tipAlterationVal = Units.readInputMetric(tipAlterationInputEl, 'length');
                     const tipAlterationMm = !isNaN(tipAlterationVal) ? tipAlterationVal : 0;
                     const kCoeff = (mn > 0) ? (tipAlterationMm / mn) : 0;
 
@@ -2177,7 +2252,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
 
                     const daTolEl = document.getElementById('da-tol-' + i);
-                    const daTol = daTolEl ? Math.abs(parseFloat(daTolEl.value) || 0) : 0;
+                    const daTol = daTolEl ? Math.abs(Units.readInputMetric(daTolEl, 'length') || 0) : 0;
 
                     if (daMaxDisplay && daMinDisplay) {
                         if (resMax.success && resMin.success && !isNaN(haPCoeff) && !isNaN(zVal) && !isNaN(beta)) {
@@ -2198,8 +2273,8 @@ document.addEventListener('DOMContentLoaded', () => {
                                     daMax = baseTipDia + daTol;
                                 }
 
-                                daMaxDisplay.textContent = daMax.toFixed(3);
-                                daMinDisplay.textContent = daMin.toFixed(3);
+                                daMaxDisplay.textContent = Units.formatNum(daMax, 'length', 3);
+                                daMinDisplay.textContent = Units.formatNum(daMin, 'length', 3);
                                 daMaxDisplay.style.color = '#0056b3';
                                 daMinDisplay.style.color = '#0056b3';
                             } else {
@@ -2262,7 +2337,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 }
                                 const diRecEl = document.getElementById('di-rec-' + i);
                                 if (diRecEl) {
-                                    diRecEl.textContent = diRec.toFixed(3) + ' mm';
+                                    diRecEl.textContent = Units.format(diRec, 'length', 3);
                                 }
 
                                 const dffRes1 = calculateRootFormDiameterPinionCutter(zVal, mn, alphaN, beta, d, db, snMax, dF, dA, alphaP0, haPCoeff, hfPCoeff, rhoFpCoeff, z0, toolType);
@@ -2273,7 +2348,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                     const v2 = dffRes2.value;
                                     const maxDff = Math.max(v1, v2);
                                     currentDff = maxDff;
-                                    dffDisplay.textContent = maxDff.toFixed(3);
+                                    dffDisplay.textContent = Units.formatNum(maxDff, 'length', 3);
                                     dffDisplay.style.color = '#0056b3';
 
                                     const stepsContainer = document.getElementById('dff-steps-' + i);
@@ -2306,15 +2381,15 @@ document.addEventListener('DOMContentLoaded', () => {
                                         if (maxRootRadiusCoeffEl) {
                                             maxRootRadiusCoeffEl.textContent = eqResult.value.rhoaP_coeff_max.toFixed(4);
                                         }
-                                        const diVal = parseFloat(document.getElementById('di' + i)?.value) || 0;
-                                        const holeCircle = parseFloat(document.getElementById('hole-circle-' + i)?.value) || 0;
-                                        const holeDiameter = parseFloat(document.getElementById('hole-diameter-' + i)?.value) || 0;
+                                        const diVal = Units.readInputMetric('di' + i, 'length') || 0;
+                                        const holeCircle = Units.readInputMetric('hole-circle-' + i, 'length') || 0;
+                                        const holeDiameter = Units.readInputMetric('hole-diameter-' + i, 'length') || 0;
                                         const numHoles = parseInt(document.getElementById('num-holes-' + i)?.value, 10) || 0;
                                         const holePattern = { holeCircle, holeDiameter, numHoles };
 
                                         const stMax = snMax / cosBetaG;
-                                        const dmVal = parseFloat(document.getElementById('dm-' + i)?.value) || 0;
-                                        const bVal = parseFloat(document.getElementById('b' + i)?.value) || 10;
+                                        const dmVal = Units.readInputMetric('dm-' + i, 'length') || 0;
+                                        const bVal = Units.readInputMetric('b' + i, 'length') || 10;
                                         const gBeta = gearBetas[i - 1] || 0;
 
                                         // Calculate Measurement Diameter for Span Measurement (dM)
@@ -2336,7 +2411,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                         }
                                         const dmSpanLegend = document.getElementById('dm-span-' + i + '-val');
                                         if (dmSpanLegend) {
-                                            dmSpanLegend.textContent = dMSpan !== null ? `${dMSpan.toFixed(3)} mm` : '--';
+                                            dmSpanLegend.textContent = dMSpan !== null ? Units.format(dMSpan, 'length', 3) : '--';
                                         }
 
                                         gearGeomCache[i] = {
@@ -2476,11 +2551,14 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (resMax.success) {
                             const stMaxRes = calculateTransverseToothThickness(mn, Math.abs(beta), resMax.value, alphaN);
                             if (stMaxRes.success) {
-                                stMaxDisplay.textContent = stMaxRes.value.toFixed(3);
+                                stMaxDisplay.textContent = Units.formatNum(stMaxRes.value, 'length', 3);
+                                stMaxDisplay.dataset.metricVal = String(stMaxRes.value);
                                 stMaxDisplay.style.color = '#0056b3';
                                 // sn = st * cos(beta)
                                 if (snMaxDisplay) {
-                                    snMaxDisplay.textContent = (stMaxRes.value * cosBeta).toFixed(3);
+                                    const snMaxVal = stMaxRes.value * cosBeta;
+                                    snMaxDisplay.textContent = Units.formatNum(snMaxVal, 'length', 3);
+                                    snMaxDisplay.dataset.metricVal = String(snMaxVal);
                                     snMaxDisplay.style.color = '#0056b3';
                                 }
                             } else {
@@ -2494,7 +2572,8 @@ document.addEventListener('DOMContentLoaded', () => {
                                 const d = (Math.abs(zVal) * mn) / cosBeta;
                                 const dvRes = calculateVCircleDiameter(d, zVal, resMax.value, mn);
                                 if (dvRes.success) {
-                                    dvMaxDisplay.textContent = dvRes.value.toFixed(3);
+                                    dvMaxDisplay.textContent = Units.formatNum(dvRes.value, 'length', 3);
+                                    dvMaxDisplay.dataset.metricVal = String(dvRes.value);
                                     dvMaxDisplay.style.color = '#0056b3';
                                 } else {
                                     dvMaxDisplay.textContent = '--';
@@ -2511,11 +2590,14 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (resMin.success) {
                             const stMinRes = calculateTransverseToothThickness(mn, Math.abs(beta), resMin.value, alphaN);
                             if (stMinRes.success) {
-                                stMinDisplay.textContent = stMinRes.value.toFixed(3);
+                                stMinDisplay.textContent = Units.formatNum(stMinRes.value, 'length', 3);
+                                stMinDisplay.dataset.metricVal = String(stMinRes.value);
                                 stMinDisplay.style.color = '#0056b3';
                                 // sn = st * cos(beta)
                                 if (snMinDisplay) {
-                                    snMinDisplay.textContent = (stMinRes.value * cosBeta).toFixed(3);
+                                    const snMinVal = stMinRes.value * cosBeta;
+                                    snMinDisplay.textContent = Units.formatNum(snMinVal, 'length', 3);
+                                    snMinDisplay.dataset.metricVal = String(snMinVal);
                                     snMinDisplay.style.color = '#0056b3';
                                 }
                             } else {
@@ -2531,11 +2613,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         // 7.1. Ball Dimension Calculations
                         const dmInput = document.getElementById('dm-' + i);
-                        const dmVal = dmInput ? parseFloat(dmInput.value) : NaN;
+                        const dmVal = Units.readInputMetric(dmInput, 'length');
                         const dmOut = document.getElementById('dm-' + i + '-out');
                         if (dmOut) {
                             if (!isNaN(dmVal) && dmVal > 0) {
-                                dmOut.textContent = dmVal.toFixed(3);
+                                dmOut.textContent = Units.formatNum(dmVal, 'length', 3);
+                                dmOut.dataset.metricVal = String(dmVal);
                                 dmOut.style.color = '#0056b3';
                             } else {
                                 dmOut.textContent = '--';
@@ -2573,7 +2656,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             }
 
                             if (mdMaxResult.success) {
-                                mdMaxDisplay.textContent = mdMaxResult.value.toFixed(3);
+                                mdMaxDisplay.textContent = Units.formatNum(mdMaxResult.value, 'length', 3);
                                 mdMaxDisplay.style.color = '#0056b3';
                             } else {
                                 mdMaxDisplay.textContent = '--';
@@ -2581,7 +2664,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             }
 
                             if (mdMinResult.success) {
-                                mdMinDisplay.textContent = mdMinResult.value.toFixed(3);
+                                mdMinDisplay.textContent = Units.formatNum(mdMinResult.value, 'length', 3);
                                 mdMinDisplay.style.color = '#0056b3';
                             } else {
                                 mdMinDisplay.textContent = '--';
@@ -2659,8 +2742,8 @@ document.addEventListener('DOMContentLoaded', () => {
                                     const wkMax = Math.max(wkRes1.value, wkRes2.value);
                                     const wkMin = Math.min(wkRes1.value, wkRes2.value);
 
-                                    wkMinDisplay.textContent = wkMin.toFixed(3);
-                                    wkMaxDisplay.textContent = wkMax.toFixed(3);
+                                    wkMinDisplay.textContent = Units.formatNum(wkMin, 'length', 3);
+                                    wkMaxDisplay.textContent = Units.formatNum(wkMax, 'length', 3);
                                     wkMinDisplay.style.color = '#0056b3';
                                     wkMaxDisplay.style.color = '#0056b3';
 
@@ -2669,7 +2752,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                     const dmSpanLegendEl = document.getElementById('dm-span-' + i + '-val');
                                     if (dMSpanRes.success) {
                                         const dmValSpan = dMSpanRes.value;
-                                        if (dmSpanLegendEl) dmSpanLegendEl.textContent = `${dmValSpan.toFixed(3)} mm`;
+                                        if (dmSpanLegendEl) dmSpanLegendEl.textContent = Units.format(dmValSpan, 'length', 3);
                                         if (window.canvasStates && window.canvasStates['canvas-2d-' + i] && window.canvasStates['canvas-2d-' + i].geom) {
                                             window.canvasStates['canvas-2d-' + i].geom.dM_span = dmValSpan;
                                             window.canvasStates['canvas-2d-' + i].geom.kVal = kVal;
@@ -2744,8 +2827,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const bMinOut = document.getElementById('b-min-' + i + '-out');
             const bMaxOut = document.getElementById('b-max-' + i + '-out');
 
-            const bNom = bNomEl ? parseFloat(bNomEl.value) : NaN;
-            const bTolRaw = bTolEl ? parseFloat(bTolEl.value) : 0;
+            const bNom = Units.readInputMetric(bNomEl, 'length');
+            const bTolRaw = Units.readInputMetric(bTolEl, 'length');
             const bTol = !isNaN(bTolRaw) ? Math.abs(bTolRaw) : 0;
 
             if (!isNaN(bNom) && bNom > 0) {
@@ -2754,11 +2837,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 bMinValues[i - 1] = bMin;
                 bMaxValues[i - 1] = bMax;
                 if (bMinOut) {
-                    bMinOut.textContent = bMin.toFixed(3);
+                    bMinOut.textContent = Units.formatNum(bMin, 'length', 3);
                     bMinOut.style.color = '#0056b3';
                 }
                 if (bMaxOut) {
-                    bMaxOut.textContent = `${bMax.toFixed(3)} mm`;
+                    bMaxOut.textContent = Units.format(bMax, 'length', 3);
                     bMaxOut.style.color = '#0056b3';
                 }
             } else {
@@ -2792,14 +2875,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const awInput = document.getElementById('aw' + m.id);
             const tolInput = document.getElementById('aw-tol-' + m.id);
             if (!awInput || !tolInput) return;
-            const awNom = parseFloat(awInput.value);
-            const awTol = parseFloat(tolInput.value) || 0;
+            const awNom = Units.readInputMetric(awInput, 'length');
+            const awTol = Units.readInputMetric(tolInput, 'length') || 0;
             const awValues = [awNom - awTol, awNom + awTol];
 
-            const parseOut = (id) => {
-                const el = document.getElementById(id);
-                return el && el.textContent !== '--' ? parseFloat(el.textContent) : NaN;
-            };
+            const parseOut = (id) => Units.readOutputMetric(id, 'length');
 
             const dbA = parseOut('db' + m.gA + '-out');
             const daMinA = parseOut('da-min-' + m.gA + '-out');
@@ -2848,9 +2928,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const valB = calcDeepest(awValues[0], awValues[1], dbB, dbA, daMinA, daMaxA, zB, zA);
             if (valB !== null) dNfResults[m.gB - 1].push({ mesh: `${m.gA}-${m.gB}`, val: valB });
 
-            // Calculate Tight Mesh Center Distance and Tight Mesh Active Root Diameter (using minimum tooth thicknesses xE_min)
-            const xEMinA = parseOut('xe-min-' + m.gA + '-out');
-            const xEMinB = parseOut('xe-min-' + m.gB + '-out');
+            // Calculate Tight Mesh Center Distance and Tight Mesh Active Root Diameter (using minimum tooth thicknesses xE_min, dimensionless)
+            const parseDimlessOut = (id) => {
+                const el = document.getElementById(id);
+                return el && el.textContent !== '--' ? parseFloat(el.textContent) : NaN;
+            };
+            const xEMinA = parseDimlessOut('xe-min-' + m.gA + '-out');
+            const xEMinB = parseDimlessOut('xe-min-' + m.gB + '-out');
             if (!isNaN(xEMinA) && !isNaN(xEMinB) && typeof calculateTightMeshCenterDistance === 'function') {
                 const tightRes = calculateTightMeshCenterDistance(zA, zB, mn, alphaN, alphaT, Math.abs(beta), xEMinA, xEMinB);
                 if (tightRes && tightRes.success) {
@@ -3039,23 +3123,38 @@ document.addEventListener('DOMContentLoaded', () => {
             const out = document.getElementById('dnf-' + i + '-out');
             const reserveOut = document.getElementById('reserve-' + i + '-out');
             const dffEl = document.getElementById('dff-' + i + '-out');
-            const dffVal = (dffEl && dffEl.textContent !== '--') ? parseFloat(dffEl.textContent) : NaN;
+            const dffVal = Units.readOutputMetric(dffEl, 'length');
             const zInput = document.getElementById('z' + i);
             const zVal = zInput ? parseFloat(zInput.value) : NaN;
             const isActive = !isNaN(zVal);
+            const lenUnit = Units.label('length');
 
             if (out) {
                 const resArray = dNfResults[i - 1];
                 if (resArray.length > 0) {
                     if (resArray.length === 1) {
-                        out.innerHTML = resArray[0].val.toFixed(3) + ' <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">mm</span>';
+                        out.innerHTML = Units.formatNum(resArray[0].val, 'length', 3) + ` <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">${lenUnit}</span>`;
                     } else {
-                        out.innerHTML = resArray.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}: ${r.val.toFixed(3)} <span style="font-size: 0.85rem; color: #6c757d;">mm</span></div>`).join('');
+                        out.innerHTML = resArray.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}: ${Units.formatNum(r.val, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`).join('');
                     }
                     out.style.color = '#0056b3';
                 } else {
                     out.textContent = '--';
                     out.style.color = isActive ? '#dc3545' : '#6c757d';
+                }
+            }
+
+            // Update 2D Gear Profile canvas with minimum active root diameter (dNf)
+            if (window.canvasStates && window.canvasStates['canvas-2d-' + i] && window.canvasStates['canvas-2d-' + i].geom) {
+                const resArray = dNfResults[i - 1];
+                const minDNf = (resArray && resArray.length > 0)
+                    ? Math.min(...resArray.map(r => r.val))
+                    : null;
+                window.canvasStates['canvas-2d-' + i].geom.dNf = minDNf;
+                const c2d = document.getElementById('canvas-2d-' + i);
+                if (c2d && typeof _drawGear2D === 'function') {
+                    const s2d = window.canvasStates['canvas-2d-' + i];
+                    _drawGear2D(c2d, s2d.points, s2d.geom, s2d.di, s2d.holePattern);
                 }
             }
 
@@ -3070,9 +3169,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
                     const anyNegative = reserves.some(r => r.val < 0);
                     if (reserves.length === 1) {
-                        reserveOut.innerHTML = reserves[0].val.toFixed(3) + ' <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">mm</span>';
+                        reserveOut.innerHTML = Units.formatNum(reserves[0].val, 'length', 3) + ` <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">${lenUnit}</span>`;
                     } else {
-                        reserveOut.innerHTML = reserves.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px; color:${r.val < 0 ? '#dc3545' : '#0056b3'};">M${r.mesh}: ${r.val.toFixed(3)} <span style="font-size: 0.85rem; color: #6c757d;">mm</span></div>`).join('');
+                        reserveOut.innerHTML = reserves.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px; color:${r.val < 0 ? '#dc3545' : '#0056b3'};">M${r.mesh}: ${Units.formatNum(r.val, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`).join('');
                     }
                     reserveOut.style.color = anyNegative ? '#dc3545' : '#0056b3';
                 } else {
@@ -3104,11 +3203,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     if (hpstcArr.length === 1) {
                         const r = hpstcArr[0];
-                        hpstcOut.innerHTML = `${r.min.toFixed(3)} <span style="color: #6c757d; margin: 0 5px;">/</span> ${r.mean.toFixed(3)} <span style="color: #6c757d; margin: 0 5px;">/</span> ${r.max.toFixed(3)} <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">mm</span>`;
+                        hpstcOut.innerHTML = `${Units.formatNum(r.min, 'length', 3)} <span style="color: #6c757d; margin: 0 5px;">/</span> ${Units.formatNum(r.mean, 'length', 3)} <span style="color: #6c757d; margin: 0 5px;">/</span> ${Units.formatNum(r.max, 'length', 3)} <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">${lenUnit}</span>`;
                     } else {
                         hpstcOut.innerHTML = hpstcArr.map(r => {
                             const tag = (!allDouble && anyDouble) ? ` (${r.isDoubleTooth ? 'HPDTC' : 'HPSTC'})` : '';
-                            return `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}${tag}: ${r.min.toFixed(3)} <span style="color:#6c757d;">/</span> ${r.mean.toFixed(3)} <span style="color:#6c757d;">/</span> ${r.max.toFixed(3)} <span style="font-size: 0.85rem; color: #6c757d;">mm</span></div>`;
+                            return `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}${tag}: ${Units.formatNum(r.min, 'length', 3)} <span style="color:#6c757d;">/</span> ${Units.formatNum(r.mean, 'length', 3)} <span style="color:#6c757d;">/</span> ${Units.formatNum(r.max, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`;
                         }).join('');
                     }
                     hpstcOut.style.color = '#0056b3';
@@ -3145,11 +3244,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     if (lpstcArr.length === 1) {
                         const r = lpstcArr[0];
-                        lpstcOut.innerHTML = `${r.min.toFixed(3)} <span style="color: #6c757d; margin: 0 5px;">/</span> ${r.mean.toFixed(3)} <span style="color: #6c757d; margin: 0 5px;">/</span> ${r.max.toFixed(3)} <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">mm</span>`;
+                        lpstcOut.innerHTML = `${Units.formatNum(r.min, 'length', 3)} <span style="color: #6c757d; margin: 0 5px;">/</span> ${Units.formatNum(r.mean, 'length', 3)} <span style="color: #6c757d; margin: 0 5px;">/</span> ${Units.formatNum(r.max, 'length', 3)} <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">${lenUnit}</span>`;
                     } else {
                         lpstcOut.innerHTML = lpstcArr.map(r => {
                             const tag = (!allDouble && anyDouble) ? ` (${r.isDoubleTooth ? 'LPDTC' : 'LPSTC'})` : '';
-                            return `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}${tag}: ${r.min.toFixed(3)} <span style="color:#6c757d;">/</span> ${r.mean.toFixed(3)} <span style="color:#6c757d;">/</span> ${r.max.toFixed(3)} <span style="font-size: 0.85rem; color: #6c757d;">mm</span></div>`;
+                            return `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}${tag}: ${Units.formatNum(r.min, 'length', 3)} <span style="color:#6c757d;">/</span> ${Units.formatNum(r.mean, 'length', 3)} <span style="color:#6c757d;">/</span> ${Units.formatNum(r.max, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`;
                         }).join('');
                     }
                     lpstcOut.style.color = '#0056b3';
@@ -3241,9 +3340,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (awTightOut) {
                 if (awTightArr.length > 0) {
                     if (awTightArr.length === 1) {
-                        awTightOut.innerHTML = awTightArr[0].val.toFixed(3) + ' <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">mm</span>';
+                        awTightOut.innerHTML = Units.formatNum(awTightArr[0].val, 'length', 3) + ` <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">${lenUnit}</span>`;
                     } else {
-                        awTightOut.innerHTML = awTightArr.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}: ${r.val.toFixed(3)} <span style="font-size: 0.85rem; color: #6c757d;">mm</span></div>`).join('');
+                        awTightOut.innerHTML = awTightArr.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}: ${Units.formatNum(r.val, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`).join('');
                     }
                     awTightOut.style.color = '#0056b3';
                 } else {
@@ -3259,9 +3358,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (dnfTightOut) {
                 if (dnfTightArr.length > 0) {
                     if (dnfTightArr.length === 1) {
-                        dnfTightOut.innerHTML = dnfTightArr[0].val.toFixed(3) + ' <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">mm</span>';
+                        dnfTightOut.innerHTML = Units.formatNum(dnfTightArr[0].val, 'length', 3) + ` <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">${lenUnit}</span>`;
                     } else {
-                        dnfTightOut.innerHTML = dnfTightArr.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}: ${r.val.toFixed(3)} <span style="font-size: 0.85rem; color: #6c757d;">mm</span></div>`).join('');
+                        dnfTightOut.innerHTML = dnfTightArr.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}: ${Units.formatNum(r.val, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`).join('');
                     }
                     dnfTightOut.style.color = '#0056b3';
                 } else {
@@ -3280,9 +3379,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
                     const anyNegative = reservesTight.some(r => r.val < 0);
                     if (reservesTight.length === 1) {
-                        reserveTightOut.innerHTML = reservesTight[0].val.toFixed(3) + ' <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">mm</span>';
+                        reserveTightOut.innerHTML = Units.formatNum(reservesTight[0].val, 'length', 3) + ` <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">${lenUnit}</span>`;
                     } else {
-                        reserveTightOut.innerHTML = reservesTight.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px; color:${r.val < 0 ? '#dc3545' : '#0056b3'};">M${r.mesh}: ${r.val.toFixed(3)} <span style="font-size: 0.85rem; color: #6c757d;">mm</span></div>`).join('');
+                        reserveTightOut.innerHTML = reservesTight.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px; color:${r.val < 0 ? '#dc3545' : '#0056b3'};">M${r.mesh}: ${Units.formatNum(r.val, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`).join('');
                     }
                     reserveTightOut.style.color = anyNegative ? '#dc3545' : '#0056b3';
                 } else {
@@ -3369,7 +3468,8 @@ document.addEventListener('DOMContentLoaded', () => {
             // Read Lubrication Parameters
             const lubeType = document.getElementById('lube-type')?.value || 'mineral';
             const v40 = parseFloat(document.getElementById('viscosity-grade')?.value) || 220;
-            const oilTemp = parseFloat(document.getElementById('oil-temp')?.value) || 70;
+            const oilTempRaw = Units.readInputMetric('oil-temp', 'temp');
+            const oilTemp = isFinite(oilTempRaw) ? oilTempRaw : 70;
             const lubeMethod = document.getElementById('lube-method')?.value || 'splash';
 
             // Active mesh definitions based on gear configuration
@@ -3471,12 +3571,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const zA_raw = parseFloat(document.getElementById('z' + gA)?.value);
                 const zB_raw = parseFloat(document.getElementById('z' + gB)?.value);
-                const bA = parseFloat(document.getElementById('b' + gA)?.value) || 30;
-                const bB = parseFloat(document.getElementById('b' + gB)?.value) || 30;
+                const bA = Units.readInputMetric('b' + gA, 'length') || 30;
+                const bB = Units.readInputMetric('b' + gB, 'length') || 30;
                 const bMesh = Math.min(bA, bB);
 
                 const speedA = Math.abs(parseFloat(document.getElementById('speed-' + gA)?.value) || 0);
-                const torqueA = Math.abs(parseFloat(document.getElementById('torque-' + gA)?.value) || 0);
+                const torqueA = Math.abs(Units.readInputMetric('torque-' + gA, 'torque') || 0);
                 const speedB = Math.abs(parseFloat(document.getElementById('speed-' + gB)?.value) || 0);
 
                 const zA = Math.abs(zA_raw);
@@ -3499,22 +3599,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 const db2 = d2 * Math.cos(alphaTRad);
 
                 // Tip diameters
-                const da1 = parseFloat(document.getElementById('da-max-' + gA + '-out')?.textContent) || (d1 + 2 * mn);
-                const da2 = parseFloat(document.getElementById('da-max-' + gB + '-out')?.textContent) || (d2 + (mesh.isInternal ? -2 * mn : 2 * mn));
+                const da1 = Units.readOutputMetric('da-max-' + gA + '-out', 'length') || (d1 + 2 * mn);
+                const da2 = Units.readOutputMetric('da-max-' + gB + '-out', 'length') || (d2 + (mesh.isInternal ? -2 * mn : 2 * mn));
 
                 // Working transverse pressure angle & center distance
                 let alpha_wt = alphaT;
                 let awMesh = (mesh.isInternal ? Math.abs(d2 - d1) : (d1 + d2)) / 2;
                 if (mesh.id === 1) {
-                    const awVal = parseFloat(document.getElementById('aw1')?.value);
+                    const awVal = Units.readInputMetric('aw1', 'length');
                     if (!isNaN(awVal) && awVal > 0) awMesh = awVal;
                     if (awRes1 && awRes1.success) alpha_wt = awRes1.value;
                 } else if (mesh.id === 2) {
-                    const awVal = parseFloat(document.getElementById('aw2')?.value);
+                    const awVal = Units.readInputMetric('aw2', 'length');
                     if (!isNaN(awVal) && awVal > 0) awMesh = awVal;
                     if (awRes2 && awRes2.success) alpha_wt = awRes2.value;
                 } else if (mesh.id === 3) {
-                    const awVal = parseFloat(document.getElementById('aw3')?.value);
+                    const awVal = Units.readInputMetric('aw3', 'length');
                     if (!isNaN(awVal) && awVal > 0) awMesh = awVal;
                     if (awRes3 && awRes3.success) alpha_wt = awRes3.value;
                 }
@@ -3557,7 +3657,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const zP = Math.abs(parseFloat(document.getElementById('z2')?.value) || 1);
                     const zR = Math.abs(parseFloat(document.getElementById('z3')?.value) || 1);
                     const nSun = Math.abs(parseFloat(document.getElementById('speed-1')?.value) || 0);
-                    const tSun = Math.abs(parseFloat(document.getElementById('torque-1')?.value) || 0);
+                    const tSun = Math.abs(Units.readInputMetric('torque-1', 'torque') || 0);
                     const nCarrier = Math.abs(parseFloat(document.getElementById('speed-2')?.value) || 0);
                     const dSun = (zS * mn) / cosBetaRef;
 
@@ -3590,15 +3690,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Material limits from ISO-6336-5 outputs
                 const matA = document.getElementById('mat' + gA)?.value || 'Eh';
                 const matB = document.getElementById('mat' + gB)?.value || 'Eh';
-                const sigHlimA = parseFloat(document.getElementById('sigma-H-lim-' + gA + '-out')?.textContent) || 1500;
-                const sigHlimB = parseFloat(document.getElementById('sigma-H-lim-' + gB + '-out')?.textContent) || 1500;
-                const sigFlimA = parseFloat(document.getElementById('sigma-F-lim-' + gA + '-out')?.textContent) || 430;
-                const sigFlimB = parseFloat(document.getElementById('sigma-F-lim-' + gB + '-out')?.textContent) || 430;
+                const sigHlimA = Units.readOutputMetric('sigma-H-lim-' + gA + '-out', 'stress') || 1500;
+                const sigHlimB = Units.readOutputMetric('sigma-H-lim-' + gB + '-out', 'stress') || 1500;
+                const sigFlimA = Units.readOutputMetric('sigma-F-lim-' + gA + '-out', 'stress') || 430;
+                const sigFlimB = Units.readOutputMetric('sigma-F-lim-' + gB + '-out', 'stress') || 430;
 
                 // Shaft and mounting defaults / inputs
-                const dshInputA = parseFloat(document.getElementById('dsh-' + gA)?.value);
-                const lSpanInputA = parseFloat(document.getElementById('l-span-' + gA)?.value);
-                const sOffsetInputA = parseFloat(document.getElementById('s-offset-' + gA)?.value);
+                const dshInputA = Units.readInputMetric('dsh-' + gA, 'length');
+                const lSpanInputA = Units.readInputMetric('l-span-' + gA, 'length');
+                const sOffsetInputA = Units.readInputMetric('s-offset-' + gA, 'length');
                 const mountTypeA = document.getElementById('mount-type-' + gA)?.value || 'symmetric';
 
                 const dshA = (!isNaN(dshInputA) && dshInputA > 0) ? dshInputA : (0.85 * d1);
@@ -3639,10 +3739,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 const xValB = (gB === 1)
                     ? (parseFloat(document.getElementById('x1')?.value) || 0)
                     : (parseFloat(document.getElementById('x' + gB + '-out')?.textContent) || 0);
-                const df1Val = g1Cache.df || parseFloat(document.getElementById('df-max-' + gA + '-out')?.textContent) || (d1 - 2.5 * mn);
-                const df2Val = g2Cache.df || parseFloat(document.getElementById('df-max-' + gB + '-out')?.textContent) || (d2 + (mesh.isInternal ? 2.5 * mn : -2.5 * mn));
-                const di1Val = parseFloat(document.getElementById('di' + gA)?.value) || 0;
-                const di2Val = parseFloat(document.getElementById('di' + gB)?.value) || 0;
+                const df1Val = g1Cache.df || Units.readOutputMetric('df-max-' + gA + '-out', 'length') || (d1 - 2.5 * mn);
+                const df2Val = g2Cache.df || Units.readOutputMetric('df-max-' + gB + '-out', 'length') || (d2 + (mesh.isInternal ? 2.5 * mn : -2.5 * mn));
+                const di1Val = Units.readInputMetric('di' + gA, 'length') || 0;
+                const di2Val = Units.readInputMetric('di' + gB, 'length') || 0;
                 const g1LabelMod = (config === 'planetary' && gA === 1) ? 'Gear 1 (Sun)'
                     : ((config === 'planetary' && gA === 2) ? 'Gear 2 (Planet)' : `Gear ${gA}`);
                 const g2LabelMod = (config === 'planetary' && gB === 2) ? 'Gear 2 (Planet)'
@@ -3794,10 +3894,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 // Rim thickness sR and tooth height ht from Mounting Geometry (di)
-                const diInputA = parseFloat(document.getElementById('di' + gA)?.value);
-                const diInputB = parseFloat(document.getElementById('di' + gB)?.value);
-                const dfA = parseFloat(document.getElementById('df-max-' + gA + '-out')?.textContent) || (d1 - 2.5 * mn);
-                const dfB = parseFloat(document.getElementById('df-max-' + gB + '-out')?.textContent) || (d2 + (mesh.isInternal ? 2.5 * mn : -2.5 * mn));
+                const diInputA = Units.readInputMetric('di' + gA, 'length');
+                const diInputB = Units.readInputMetric('di' + gB, 'length');
+                const dfA = Units.readOutputMetric('df-max-' + gA + '-out', 'length') || (d1 - 2.5 * mn);
+                const dfB = Units.readOutputMetric('df-max-' + gB + '-out', 'length') || (d2 + (mesh.isInternal ? 2.5 * mn : -2.5 * mn));
 
                 const ht1 = Math.abs(da1 - dfA) / 2.0;
                 const ht2 = Math.abs(da2 - dfB) / 2.0;
@@ -3859,8 +3959,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const coreHardA = (!isNaN(coreHardInputA) && coreHardInputA > 0) ? coreHardInputA : 350;
                 const coreHardB = (!isNaN(coreHardInputB) && coreHardInputB > 0) ? coreHardInputB : 350;
 
-                const chdInputA = parseFloat(document.getElementById('chd-' + gA)?.value);
-                const chdInputB = parseFloat(document.getElementById('chd-' + gB)?.value);
+                const chdInputA = Units.readInputMetric('chd-' + gA, 'length');
+                const chdInputB = Units.readInputMetric('chd-' + gB, 'length');
                 const chdA = (!isNaN(chdInputA) && chdInputA > 0) ? chdInputA : (0.2 * mn);
                 const chdB = (!isNaN(chdInputB) && chdInputB > 0) ? chdInputB : (0.2 * mn);
 
@@ -4239,7 +4339,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Face Load Factor Bending (K<sub>F&beta;</sub>):</td><td style="font-weight:500; text-align:right;">${KFbeta.toFixed(3)}</td></tr>
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Transverse Factor Contact (K<sub>H&alpha;</sub>):</td><td style="font-weight:500; text-align:right;">${KHalpha.toFixed(3)}</td></tr>
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Transverse Factor Bending (K<sub>F&alpha;</sub>):</td><td style="font-weight:500; text-align:right;">${KFalpha.toFixed(3)}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Mesh Stiffness c<sub>&gamma;&alpha;</sub> / c<sub>&gamma;&beta;</sub>:</td><td style="font-weight:500; text-align:right;">${c_gamma_alpha.toFixed(2)} / ${c_gamma_beta.toFixed(2)} N/(&mu;m&middot;mm)</td></tr>
+                                    <tr><td style="color:#8b949e; padding: 2px 0;">Mesh Stiffness c<sub>&gamma;&alpha;</sub> / c<sub>&gamma;&beta;</sub>:</td><td style="font-weight:500; text-align:right;">${Units.formatNum(c_gamma_alpha, 'stiffness', 2)} / ${Units.formatNum(c_gamma_beta, 'stiffness', 2)} ${Units.htmlLabel('stiffness')}</td></tr>
                                 </table>
                             </div>
                             <div>
@@ -4248,13 +4348,13 @@ document.addEventListener('DOMContentLoaded', () => {
                                 </div>
                                 <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Zone Factor (Z<sub>H</sub>):</td><td style="font-weight:500; text-align:right;">${fp.ZH ? fp.ZH.toFixed(3) : '-'}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Elasticity Factor (Z<sub>E</sub>):</td><td style="font-weight:500; text-align:right;">${fp.ZE ? fp.ZE.toFixed(1) : '-'} &radic;MPa</td></tr>
+                                    <tr><td style="color:#8b949e; padding: 2px 0;">Elasticity Factor (Z<sub>E</sub>):</td><td style="font-weight:500; text-align:right;">${fp.ZE ? (Units.isUS() ? (fp.ZE / Math.sqrt(Units.MPA_PER_KSI)).toFixed(2) + ' &radic;ksi' : fp.ZE.toFixed(1) + ' &radic;MPa') : '-'}</td></tr>
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Contact Ratio Factor (Z<sub>&epsilon;</sub>):</td><td style="font-weight:500; text-align:right;">${fp.Zeps ? fp.Zeps.toFixed(3) : '-'}</td></tr>
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Helix Angle Factor (Z<sub>&beta;</sub>):</td><td style="font-weight:500; text-align:right;">${fp.Zbeta ? fp.Zbeta.toFixed(3) : '-'}</td></tr>
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Lubricant Influence Z<sub>L</sub> &middot; Z<sub>v</sub> &middot; Z<sub>R</sub>:</td><td style="font-weight:500; text-align:right;">${(fp.ZL1 && fp.ZV1 && fp.ZR1) ? (fp.ZL1 * fp.ZV1 * fp.ZR1).toFixed(3) : '-'}</td></tr>
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Life Factor (Z<sub>NT1</sub> / Z<sub>NT2</sub>):</td><td style="font-weight:500; text-align:right;">${fp.ZNT1 ? fp.ZNT1.toFixed(3) : '-'} / ${fp.ZNT2 ? fp.ZNT2.toFixed(3) : '-'}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Contact Stress &sigma;<sub>H1</sub> / &sigma;<sub>H2</sub>:</td><td style="font-weight:500; text-align:right;">${resPitting.sigma_H1 ? resPitting.sigma_H1.toFixed(1) : '-'} / ${resPitting.sigma_H2 ? resPitting.sigma_H2.toFixed(1) : '-'} MPa</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Permissible Stress &sigma;<sub>HP1</sub> / &sigma;<sub>HP2</sub>:</td><td style="font-weight:500; text-align:right;">${resPitting.sigma_HP1 ? resPitting.sigma_HP1.toFixed(1) : '-'} / ${resPitting.sigma_HP2 ? resPitting.sigma_HP2.toFixed(1) : '-'} MPa</td></tr>
+                                    <tr><td style="color:#8b949e; padding: 2px 0;">Contact Stress &sigma;<sub>H1</sub> / &sigma;<sub>H2</sub>:</td><td style="font-weight:500; text-align:right;">${resPitting.sigma_H1 ? Units.formatNum(resPitting.sigma_H1, 'stress', 1) : '-'} / ${resPitting.sigma_H2 ? Units.formatNum(resPitting.sigma_H2, 'stress', 1) : '-'} ${Units.label('stress')}</td></tr>
+                                    <tr><td style="color:#8b949e; padding: 2px 0;">Permissible Stress &sigma;<sub>HP1</sub> / &sigma;<sub>HP2</sub>:</td><td style="font-weight:500; text-align:right;">${resPitting.sigma_HP1 ? Units.formatNum(resPitting.sigma_HP1, 'stress', 1) : '-'} / ${resPitting.sigma_HP2 ? Units.formatNum(resPitting.sigma_HP2, 'stress', 1) : '-'} ${Units.label('stress')}</td></tr>
                                     ${isVariableLoadActive ? `
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Miner Sum U<sub>H1</sub> / U<sub>H2</sub> (S=1):</td><td style="font-weight:500; text-align:right;">${formatMiner(spectrumSummary.minerH1)} / ${formatMiner(spectrumSummary.minerH2)}</td></tr>
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Static Safety S<sub>H,stat</sub> (Peak):</td><td style="font-weight:500; text-align:right;">${spectrumSummary.staticSH1.toFixed(2)} / ${spectrumSummary.staticSH2.toFixed(2)}</td></tr>` : ''}
@@ -4272,8 +4372,8 @@ document.addEventListener('DOMContentLoaded', () => {
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Rim Thickness Factor (Y<sub>B1</sub> / Y<sub>B2</sub>):</td><td style="font-weight:500; text-align:right;">${fb.YB1 ? fb.YB1.toFixed(3) : '-'} / ${fb.YB2 ? fb.YB2.toFixed(3) : '-'}</td></tr>
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Reversed Bending Factor (Y<sub>M1</sub> / Y<sub>M2</sub>):</td><td style="font-weight:500; text-align:right; color: ${(YM1 < 1.0 || YM2 < 1.0) ? '#e3b341' : 'inherit'};">${YM1.toFixed(2)} / ${YM2.toFixed(2)}</td></tr>
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Life Factor (Y<sub>NT1</sub> / Y<sub>NT2</sub>):</td><td style="font-weight:500; text-align:right;">${fb.YNT1 ? fb.YNT1.toFixed(3) : '-'} / ${fb.YNT2 ? fb.YNT2.toFixed(3) : '-'}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Bending Stress &sigma;<sub>F1</sub> / &sigma;<sub>F2</sub>:</td><td style="font-weight:500; text-align:right;">${resBending.sigma_F1 ? resBending.sigma_F1.toFixed(1) : '-'} / ${resBending.sigma_F2 ? resBending.sigma_F2.toFixed(1) : '-'} MPa</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Permissible Stress &sigma;<sub>FP1</sub> / &sigma;<sub>FP2</sub>:</td><td style="font-weight:500; text-align:right;">${resBending.sigma_FP1 ? resBending.sigma_FP1.toFixed(1) : '-'} / ${resBending.sigma_FP2 ? resBending.sigma_FP2.toFixed(1) : '-'} MPa</td></tr>
+                                    <tr><td style="color:#8b949e; padding: 2px 0;">Bending Stress &sigma;<sub>F1</sub> / &sigma;<sub>F2</sub>:</td><td style="font-weight:500; text-align:right;">${resBending.sigma_F1 ? Units.formatNum(resBending.sigma_F1, 'stress', 1) : '-'} / ${resBending.sigma_F2 ? Units.formatNum(resBending.sigma_F2, 'stress', 1) : '-'} ${Units.label('stress')}</td></tr>
+                                    <tr><td style="color:#8b949e; padding: 2px 0;">Permissible Stress &sigma;<sub>FP1</sub> / &sigma;<sub>FP2</sub>:</td><td style="font-weight:500; text-align:right;">${resBending.sigma_FP1 ? Units.formatNum(resBending.sigma_FP1, 'stress', 1) : '-'} / ${resBending.sigma_FP2 ? Units.formatNum(resBending.sigma_FP2, 'stress', 1) : '-'} ${Units.label('stress')}</td></tr>
                                     ${isVariableLoadActive ? `
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Miner Sum U<sub>F1</sub> / U<sub>F2</sub> (S=1):</td><td style="font-weight:500; text-align:right;">${formatMiner(spectrumSummary.minerF1)} / ${formatMiner(spectrumSummary.minerF2)}</td></tr>
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Static Safety S<sub>F,stat</sub> (Peak):</td><td style="font-weight:500; text-align:right;">${spectrumSummary.staticSF1.toFixed(2)} / ${spectrumSummary.staticSF2.toFixed(2)}</td></tr>` : ''}
@@ -4285,11 +4385,11 @@ document.addEventListener('DOMContentLoaded', () => {
                                     Flank Fracture (ISO/TS 6336-4)
                                 </div>
                                 <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Case Depth CHD<sub>550</sub> (G${gA}/G${gB}):</td><td style="font-weight:500; text-align:right;">${chdA.toFixed(2)} / ${chdB.toFixed(2)} mm</td></tr>
+                                    <tr><td style="color:#8b949e; padding: 2px 0;">Case Depth CHD<sub>550</sub> (G${gA}/G${gB}):</td><td style="font-weight:500; text-align:right;">${Units.formatNum(chdA, 'length', 2)} / ${Units.formatNum(chdB, 'length', 2)} ${Units.label('length')}</td></tr>
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Surface Hardness (G${gA}/G${gB}):</td><td style="font-weight:500; text-align:right;">${hardA.toFixed(0)} / ${hardB.toFixed(0)} HV</td></tr>
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Core Hardness (G${gA}/G${gB}):</td><td style="font-weight:500; text-align:right;">${coreHardA.toFixed(0)} / ${coreHardB.toFixed(0)} HV</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Hertzian Half-Width b<sub>H</sub>:</td><td style="font-weight:500; text-align:right;">${resTFF1.bH ? resTFF1.bH.toFixed(3) : '-'} mm</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Dynamic Contact Stress p<sub>dyn</sub>:</td><td style="font-weight:500; text-align:right;">${resTFF1.pdyn_CP ? resTFF1.pdyn_CP.toFixed(1) : '-'} MPa</td></tr>
+                                    <tr><td style="color:#8b949e; padding: 2px 0;">Hertzian Half-Width b<sub>H</sub>:</td><td style="font-weight:500; text-align:right;">${resTFF1.bH ? Units.format(resTFF1.bH, 'length', 3) : '-'}</td></tr>
+                                    <tr><td style="color:#8b949e; padding: 2px 0;">Dynamic Contact Stress p<sub>dyn</sub>:</td><td style="font-weight:500; text-align:right;">${resTFF1.pdyn_CP ? Units.format(resTFF1.pdyn_CP, 'stress', 1) : '-'}</td></tr>
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Max Exposure A<sub>FF,max</sub> (G${gA}/G${gB}):</td><td style="font-weight:500; text-align:right;">${resTFF1.AFF_max ? resTFF1.AFF_max.toFixed(3) : '-'} / ${resTFF2.AFF_max ? resTFF2.AFF_max.toFixed(3) : '-'}</td></tr>
                                     <tr><td style="color:#8b949e; padding: 2px 0;">Safety Factor S<sub>FF</sub> (G${gA}/G${gB}):</td><td style="font-weight:600; text-align:right; color: ${sffPass ? '#3fb950' : '#f85149'};">${SFF1.toFixed(2)} / ${SFF2.toFixed(2)}</td></tr>
                                 </table>
@@ -4514,10 +4614,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 const l1 = document.getElementById('mod-lpstc-hint-' + cached.gA);
                 const h2 = document.getElementById('mod-hpstc-hint-' + cached.gB);
                 const l2 = document.getElementById('mod-lpstc-hint-' + cached.gB);
-                if (h1) h1.textContent = `(HPSTC: ${loa.diameters.hpstc1.toFixed(3)} mm)`;
-                if (l1) l1.textContent = `(LPSTC: ${loa.diameters.lpstc1.toFixed(3)} mm)`;
-                if (h2) h2.textContent = `(HPSTC: ${loa.diameters.hpstc2.toFixed(3)} mm)`;
-                if (l2) l2.textContent = `(LPSTC: ${loa.diameters.lpstc2.toFixed(3)} mm)`;
+                if (h1) h1.textContent = `(HPSTC: ${Units.format(loa.diameters.hpstc1, 'length', 3)})`;
+                if (l1) l1.textContent = `(LPSTC: ${Units.format(loa.diameters.lpstc1, 'length', 3)})`;
+                if (h2) h2.textContent = `(HPSTC: ${Units.format(loa.diameters.hpstc2, 'length', 3)})`;
+                if (l2) l2.textContent = `(LPSTC: ${Units.format(loa.diameters.lpstc2, 'length', 3)})`;
 
                 // Crown apex hints (Roll-Angle Centered vs Diameter Centered)
                 const sMid = 0.5 * (loa.distances.rho_A1 + loa.distances.rho_E1);
@@ -4538,13 +4638,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 const t2Val = document.getElementById('mod-type-' + cached.gB)?.value;
                 if (c1) {
                     c1.textContent = (t1Val === 'crown-diam')
-                        ? `(Mid-Dia: ${dMidDiam1.toFixed(3)} mm)`
-                        : `(Mid-Roll: ${rollMid1Deg.toFixed(1)}\u00b0 / ${dMidRoll1.toFixed(3)} mm)`;
+                        ? `(Mid-Dia: ${Units.format(dMidDiam1, 'length', 3)})`
+                        : `(Mid-Roll: ${rollMid1Deg.toFixed(1)}\u00b0 / ${Units.format(dMidRoll1, 'length', 3)})`;
                 }
                 if (c2) {
                     c2.textContent = (t2Val === 'crown-diam')
-                        ? `(Mid-Dia: ${dMidDiam2.toFixed(3)} mm)`
-                        : `(Mid-Roll: ${rollMid2Deg.toFixed(1)}\u00b0 / ${dMidRoll2.toFixed(3)} mm)`;
+                        ? `(Mid-Dia: ${Units.format(dMidDiam2, 'length', 3)})`
+                        : `(Mid-Roll: ${rollMid2Deg.toFixed(1)}\u00b0 / ${Units.format(dMidRoll2, 'length', 3)})`;
                 }
             }
         }
@@ -4568,7 +4668,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 modStatusBannerEl.innerHTML = `Geometry/loads updated for <strong>${cached.meshTitle}</strong> — refreshing automatically...`;
             } else if (!window.modificationsResults[meshId]) {
                 modStatusBannerEl.className = 'mod-status-banner';
-                modStatusBannerEl.innerHTML = `Analyzing <strong>${cached.meshTitle}</strong> (Nominal F<sub>t</sub> = ${cached.FtNominal.toFixed(1)} N)...`;
+                modStatusBannerEl.innerHTML = `Analyzing <strong>${cached.meshTitle}</strong> (Nominal F<sub>t</sub> = ${Units.format(cached.FtNominal, 'force', 1)})...`;
             }
         }
     }
@@ -4587,10 +4687,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const fbA = res.feedback.approach;
         const fbR = res.feedback.recess;
         const sens = res.sensitivity;
+        const muLbl = Units.htmlLabel('micro');
+        const fmtMu1 = v => `${Units.formatNum(v, 'micro', 1)} ${muLbl}`;
+        const fmtMu2 = v => `${Units.formatNum(v, 'micro', 2)} ${muLbl}`;
 
         if (modStatusBannerEl) {
             modStatusBannerEl.className = 'mod-status-banner ready';
-            modStatusBannerEl.innerHTML = `Completed <strong>${res.meshTitle}</strong> &bull; ${mi.isHelical ? `Helical Multi-Slice (${mi.numSlices} slices)` : 'Spur (1 slice)'}${mi.isInternal ? ' &bull; Internal Ring' : ''} &bull; ${res.gear1Label}: <strong>${mi.type1Label}</strong>, ${res.gear2Label}: <strong>${mi.type2Label}</strong> @ ${res.load.loadPercent}% nominal load (F<sub>n</sub> = ${res.load.Fn.toFixed(1)} N)`;
+            modStatusBannerEl.innerHTML = `Completed <strong>${res.meshTitle}</strong> &bull; ${mi.isHelical ? `Helical Multi-Slice (${mi.numSlices} slices)` : 'Spur (1 slice)'}${mi.isInternal ? ' &bull; Internal Ring' : ''} &bull; ${res.gear1Label}: <strong>${mi.type1Label}</strong>, ${res.gear2Label}: <strong>${mi.type2Label}</strong> @ ${res.load.loadPercent}% nominal load (F<sub>n</sub> = ${Units.format(res.load.Fn, 'force', 1)})`;
         }
 
         if (modFeedbackEl) {
@@ -4601,11 +4704,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="mod-badge ${fb.status}">${fb.statusText}</span>
                     </div>
                     <div style="font-size:0.86rem;color:#c9d1d9;">
-                        Recommended Total Relief: <strong style="color:#3fb950;">${fb.recommendedUm.toFixed(1)} &mu;m</strong>
+                        Recommended Total Relief: <strong style="color:#3fb950;">${fmtMu1(fb.recommendedUm)}</strong>
                     </div>
                     <div style="font-size:0.84rem;color:#8b949e;">
-                        Currently Applied: <strong style="color:#58a6ff;">${fb.appliedUm.toFixed(1)} &mu;m</strong>
-                        (${fb.g1Role}: ${fb.appliedG1Um.toFixed(1)} &mu;m + ${fb.g2Role}: ${fb.appliedG2Um.toFixed(1)} &mu;m)
+                        Currently Applied: <strong style="color:#58a6ff;">${fmtMu1(fb.appliedUm)}</strong>
+                        (${fb.g1Role}: ${fmtMu1(fb.appliedG1Um)} + ${fb.g2Role}: ${fmtMu1(fb.appliedG2Um)})
                     </div>
                 </div>
             `;
@@ -4613,10 +4716,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!fl) return '';
                 const fmtH = (h, label) => {
                     if (!h || h.type === 'none') return `${label}: None`;
-                    if (h.type === 'crown') return `${label}: C<sub>&beta;</sub>=${h.crown.toFixed(1)} &mu;m`;
-                    if (h.type === 'slope') return `${label}: C<sub>H&beta;</sub>=${h.slope.toFixed(1)} &mu;m`;
-                    if (h.type === 'crown-slope') return `${label}: C<sub>&beta;</sub>=${h.crown.toFixed(1)}, C<sub>H&beta;</sub>=${h.slope.toFixed(1)} &mu;m`;
-                    if (h.type === 'end-relief') return `${label}: C<sub>end</sub>=${h.endRelief.toFixed(1)} &mu;m (l=${h.endLength.toFixed(1)} mm)`;
+                    if (h.type === 'crown') return `${label}: C<sub>&beta;</sub>=${fmtMu1(h.crown)}`;
+                    if (h.type === 'slope') return `${label}: C<sub>H&beta;</sub>=${fmtMu1(h.slope)}`;
+                    if (h.type === 'crown-slope') return `${label}: C<sub>&beta;</sub>=${Units.formatNum(h.crown, 'micro', 1)}, C<sub>H&beta;</sub>=${fmtMu1(h.slope)}`;
+                    if (h.type === 'end-relief') return `${label}: C<sub>end</sub>=${fmtMu1(h.endRelief)} (l=${Units.format(h.endLength, 'length', 1)})`;
                     return `${label}: None`;
                 };
                 const badgeCls = fl.modContactPct < 75 ? 'over' : (fl.modKHbeta > 1.35 ? 'under' : 'optimal');
@@ -4624,7 +4727,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return `
                 <div class="mod-feedback-card">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                        <strong style="color:#e6edf3;font-size:0.95rem;">Helix / Lead Distribution (Misalign: ${fl.misalignUm.toFixed(1)} &mu;m)</strong>
+                        <strong style="color:#e6edf3;font-size:0.95rem;">Helix / Lead Distribution (Misalign: ${fmtMu1(fl.misalignUm)})</strong>
                         <span class="mod-badge ${badgeCls}">${fl.statusText}</span>
                     </div>
                     <div style="font-size:0.86rem;color:#c9d1d9;">
@@ -4639,21 +4742,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (modSensitivityEl && sens) {
-            const profRule = sens.manualEnabled ? `Manual &plusmn;${sens.manualTolUm.toFixed(1)} &mu;m` : `Auto max(40% f<sub>f&alpha;T</sub>, 2.5 &mu;m)`;
-            const helixRule = sens.helixManualEnabled ? `Manual &plusmn;${(sens.helixManualTolUm || 0).toFixed(1)} &mu;m` : `Auto max(40% f<sub>f&beta;T</sub>, 2.5 &mu;m)`;
+            const minFloorStr = Units.isUS() ? '0.10 mil' : '2.5 &mu;m';
+            const profRule = sens.manualEnabled ? `Manual &plusmn;${fmtMu1(sens.manualTolUm)}` : `Auto max(40% f<sub>f&alpha;T</sub>, ${minFloorStr})`;
+            const helixRule = sens.helixManualEnabled ? `Manual &plusmn;${fmtMu1(sens.helixManualTolUm || 0)}` : `Auto max(40% f<sub>f&beta;T</sub>, ${minFloorStr})`;
             const tolDesc = `Profile: ${profRule} | Helix: ${helixRule}`;
             const g1TolStr = sens.deltaC1 > 0
-                ? `&plusmn;${sens.deltaC1.toFixed(2)} &mu;m`
-                : `0.0 &mu;m`;
+                ? `&plusmn;${fmtMu2(sens.deltaC1)}`
+                : `0.0 ${muLbl}`;
             const g2TolStr = sens.deltaC2 > 0
-                ? `&plusmn;${sens.deltaC2.toFixed(2)} &mu;m`
-                : `0.0 &mu;m`;
+                ? `&plusmn;${fmtMu2(sens.deltaC2)}`
+                : `0.0 ${muLbl}`;
             const h1TolStr = sens.deltaH1 > 0
-                ? `&plusmn;${sens.deltaH1.toFixed(2)} &mu;m`
-                : `0.0 &mu;m`;
+                ? `&plusmn;${fmtMu2(sens.deltaH1)}`
+                : `0.0 ${muLbl}`;
             const h2TolStr = sens.deltaH2 > 0
-                ? `&plusmn;${sens.deltaH2.toFixed(2)} &mu;m`
-                : `0.0 &mu;m`;
+                ? `&plusmn;${fmtMu2(sens.deltaH2)}`
+                : `0.0 ${muLbl}`;
 
             const khBox = sens.helixActive ? `
                         <div class="mod-sens-box">
@@ -4671,17 +4775,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="mod-sens-grid">
                         <div class="mod-sens-box">
                             <span class="mod-metric-label">Min Peak-to-Peak STE (Best Case)</span>
-                            <span class="mod-metric-value" style="color:#3fb950;">${sens.stePPMin.toFixed(2)} &mu;m</span>
+                            <span class="mod-metric-value" style="color:#3fb950;">${fmtMu2(sens.stePPMin)}</span>
                             <span class="mod-metric-sub">${sens.stePPMinArcsec.toFixed(1)} arcsec &bull; ${sens.minCaseLabel}</span>
                         </div>
                         <div class="mod-sens-box">
                             <span class="mod-metric-label">Mean / Nominal Peak-to-Peak STE</span>
-                            <span class="mod-metric-value">${sens.stePPMean.toFixed(2)} &mu;m</span>
+                            <span class="mod-metric-value">${fmtMu2(sens.stePPMean)}</span>
                             <span class="mod-metric-sub">${sens.stePPMeanArcsec.toFixed(1)} arcsec &bull; At Nominal Inputs</span>
                         </div>
                         <div class="mod-sens-box">
                             <span class="mod-metric-label">Max Peak-to-Peak STE (Worst Case)</span>
-                            <span class="mod-metric-value" style="color:#e3b341;">${sens.stePPMax.toFixed(2)} &mu;m</span>
+                            <span class="mod-metric-value" style="color:#e3b341;">${fmtMu2(sens.stePPMax)}</span>
                             <span class="mod-metric-sub">${sens.stePPMaxArcsec.toFixed(1)} arcsec &bull; ${sens.maxCaseLabel}</span>
                         </div>
                         ${khBox}
@@ -4691,37 +4795,37 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (modSummaryEl) {
-            const isoRef = mi.isoCGammaAlpha ? `ISO 6336-1 c<sub>&gamma;&alpha;</sub>: ${mi.isoCGammaAlpha.toFixed(2)}` : 'Potential Energy Method';
+            const isoRef = mi.isoCGammaAlpha ? `ISO 6336-1 c<sub>&gamma;&alpha;</sub>: ${Units.formatNum(mi.isoCGammaAlpha, 'stiffness', 2)}` : 'Potential Energy Method';
             const ac = res.acoustics;
             let acCard = '';
             if (ac) {
                 const dbVal = ac.nvhChangeDb || 0;
                 const dbStr = `${dbVal > 0.05 ? '+' : ''}${dbVal.toFixed(1)} dB(A)`;
                 const dbColor = dbVal <= -0.1 ? '#3fb950' : (dbVal >= 0.1 ? '#f85149' : '#c9d1d9');
-                const h1 = ac.harmonics && ac.harmonics[0] ? ac.harmonics[0].ampUm.toFixed(2) : '--';
-                const h2 = ac.harmonics && ac.harmonics[1] ? ac.harmonics[1].ampUm.toFixed(2) : '--';
-                const h3 = ac.harmonics && ac.harmonics[2] ? ac.harmonics[2].ampUm.toFixed(2) : '--';
+                const h1 = ac.harmonics && ac.harmonics[0] ? Units.formatNum(ac.harmonics[0].ampUm, 'micro', 2) : '--';
+                const h2 = ac.harmonics && ac.harmonics[1] ? Units.formatNum(ac.harmonics[1].ampUm, 'micro', 2) : '--';
+                const h3 = ac.harmonics && ac.harmonics[2] ? Units.formatNum(ac.harmonics[2].ampUm, 'micro', 2) : '--';
                 acCard = `
                 <div class="mod-metric-card">
                     <span class="mod-metric-label">NVH Whine Change (vs. Unmod.)</span>
                     <span class="mod-metric-value" style="color:${dbColor};">${dbStr}</span>
-                    <span class="mod-metric-sub">f<sub>m</sub>=${ac.meshFreqHz.toFixed(1)} Hz &bull; Orders 1/2/3: ${h1} / ${h2} / ${h3} &mu;m</span>
+                    <span class="mod-metric-sub">f<sub>m</sub>=${ac.meshFreqHz.toFixed(1)} Hz &bull; Orders 1/2/3: ${h1} / ${h2} / ${h3} ${muLbl}</span>
                 </div>`;
             }
             modSummaryEl.innerHTML = `
                 <div class="mod-metric-card">
                     <span class="mod-metric-label">Peak-to-Peak STE (Unmodified)</span>
-                    <span class="mod-metric-value">${s.baseStePP.toFixed(2)} &mu;m</span>
-                    <span class="mod-metric-sub">${s.baseStePPArcsec.toFixed(1)} arcsec &bull; Mean: ${s.baseSteMean.toFixed(2)} &mu;m</span>
+                    <span class="mod-metric-value">${fmtMu2(s.baseStePP)}</span>
+                    <span class="mod-metric-sub">${s.baseStePPArcsec.toFixed(1)} arcsec &bull; Mean: ${fmtMu2(s.baseSteMean)}</span>
                 </div>
                 <div class="mod-metric-card">
                     <span class="mod-metric-label">Peak-to-Peak STE (Current Modified)</span>
-                    <span class="mod-metric-value" style="color:${s.steReductionPct >= 0 ? '#3fb950' : '#f85149'};">${s.modStePP.toFixed(2)} &mu;m</span>
+                    <span class="mod-metric-value" style="color:${s.steReductionPct >= 0 ? '#3fb950' : '#f85149'};">${fmtMu2(s.modStePP)}</span>
                     <span class="mod-metric-sub">${s.modStePPArcsec.toFixed(1)} arcsec (${s.steReductionPct >= 0 ? '-' : '+'}${Math.abs(s.steReductionPct).toFixed(1)}% vs. unmod.)</span>
                 </div>
                 <div class="mod-metric-card">
                     <span class="mod-metric-label">Peak-to-Peak STE (Coupled Optimal)</span>
-                    <span class="mod-metric-value" style="color:#3fb950;">${s.optStePP.toFixed(2)} &mu;m</span>
+                    <span class="mod-metric-value" style="color:#3fb950;">${fmtMu2(s.optStePP)}</span>
                     <span class="mod-metric-sub">${s.optStePPArcsec.toFixed(1)} arcsec (-${s.optReductionPct.toFixed(1)}% possible)</span>
                 </div>
                 ${acCard}
@@ -4729,17 +4833,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="mod-metric-card">
                     <span class="mod-metric-label">Face Load Factor K<sub>H&beta;</sub> (2.5D Slice)</span>
                     <span class="mod-metric-value" style="color:${res.faceLoad.modKHbeta <= 1.25 ? '#3fb950' : (res.faceLoad.modKHbeta <= 1.45 ? '#e3b341' : '#f85149')};">${res.faceLoad.modKHbeta.toFixed(2)} <span style="font-size:0.8rem;font-weight:400;color:#8b949e;">(${res.faceLoad.modContactPct.toFixed(0)}% contact)</span></span>
-                    <span class="mod-metric-sub">Unmod: ${res.faceLoad.baseKHbeta.toFixed(2)} &bull; Misalign: ${res.faceLoad.misalignUm.toFixed(1)} &mu;m &bull; Rec Slope/Crown: ${res.faceLoad.recHelixSlopeUm.toFixed(1)} / ${res.faceLoad.recHelixCrownUm.toFixed(1)} &mu;m</span>
+                    <span class="mod-metric-sub">Unmod: ${res.faceLoad.baseKHbeta.toFixed(2)} &bull; Misalign: ${fmtMu1(res.faceLoad.misalignUm)} &bull; Rec Slope/Crown: ${Units.formatNum(res.faceLoad.recHelixSlopeUm, 'micro', 1)} / ${fmtMu1(res.faceLoad.recHelixCrownUm)}</span>
                 </div>` : ''}
                 <div class="mod-metric-card">
                     <span class="mod-metric-label">Continuous Tooth Deflection</span>
-                    <span class="mod-metric-value">${s.maxToothDeflUm.toFixed(2)} &mu;m max</span>
-                    <span class="mod-metric-sub">Mean: ${s.meanToothDeflUm.toFixed(2)} &mu;m &bull; Unmod max: ${s.baseMaxToothDeflUm.toFixed(2)} &mu;m</span>
+                    <span class="mod-metric-value">${fmtMu2(s.maxToothDeflUm)} max</span>
+                    <span class="mod-metric-sub">Mean: ${fmtMu2(s.meanToothDeflUm)} &bull; Unmod max: ${fmtMu2(s.baseMaxToothDeflUm)}</span>
                 </div>
                 <div class="mod-metric-card">
                     <span class="mod-metric-label">Effective Mesh Stiffness</span>
-                    <span class="mod-metric-value">${s.kEffMean.toFixed(2)} N/(mm&middot;&mu;m)</span>
-                    <span class="mod-metric-sub">Range: ${s.kEffMin.toFixed(1)}&ndash;${s.kEffMax.toFixed(1)} &bull; ${isoRef}</span>
+                    <span class="mod-metric-value">${Units.formatNum(s.kEffMean, 'stiffness', 2)} ${Units.htmlLabel('stiffness')}</span>
+                    <span class="mod-metric-sub">Range: ${Units.formatNum(s.kEffMin, 'stiffness', 1)}&ndash;${Units.formatNum(s.kEffMax, 'stiffness', 1)} &bull; ${isoRef}</span>
                 </div>
             `;
         }
@@ -4783,6 +4887,8 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         const ss = sysRes.systemSummary;
+        const muLbl = Units.htmlLabel('micro');
+        const fmtMu2 = v => `${Units.formatNum(v, 'micro', 2)} ${muLbl}`;
         const rowsHTML = sysRes.meshList.map(r => {
             const isSel = String(r.meshId) === String(selectedMeshId);
             const ac = r.acoustics || { meshFreqHz: 0, nvhChangeDb: 0 };
@@ -4790,14 +4896,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const dbStr = `${dbVal > 0.05 ? '+' : ''}${dbVal.toFixed(1)} dB(A)`;
             const dbColor = dbVal <= -0.1 ? '#3fb950' : (dbVal >= 0.1 ? '#f85149' : '#c9d1d9');
             const sens = r.sensitivity;
-            const sensStr = sens ? `${sens.stePPMin.toFixed(2)}&ndash;${sens.stePPMax.toFixed(2)} &mu;m` : '--';
+            const sensStr = sens ? `${Units.formatNum(sens.stePPMin, 'micro', 2)}&ndash;${Units.formatNum(sens.stePPMax, 'micro', 2)} ${muLbl}` : '--';
             return `
                 <tr class="mod-sys-row ${isSel ? 'active' : ''}" data-mesh-id="${r.meshId}">
                     <td><strong style="color:${isSel ? '#58a6ff' : '#e6edf3'};">${r.meshTitle}</strong></td>
                     <td>${ac.meshFreqHz > 0 ? `${ac.meshFreqHz.toFixed(1)} Hz` : '--'}</td>
-                    <td>${r.summary.baseStePP.toFixed(2)} &mu;m</td>
-                    <td style="color:${r.summary.steReductionPct >= 0 ? '#3fb950' : '#f85149'};font-weight:600;">${r.summary.modStePP.toFixed(2)} &mu;m</td>
-                    <td style="color:#3fb950;">${r.summary.optStePP.toFixed(2)} &mu;m</td>
+                    <td>${fmtMu2(r.summary.baseStePP)}</td>
+                    <td style="color:${r.summary.steReductionPct >= 0 ? '#3fb950' : '#f85149'};font-weight:600;">${fmtMu2(r.summary.modStePP)}</td>
+                    <td style="color:#3fb950;">${fmtMu2(r.summary.optStePP)}</td>
                     <td style="color:${dbColor};font-weight:600;">${dbStr}</td>
                     <td>${sensStr}</td>
                 </tr>
@@ -4810,7 +4916,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="mod-sys-card">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                     <strong style="color:#e6edf3;font-size:0.95rem;">${sysRes.isMultiMesh ? 'Coupled Multi-Mesh System Summary' : 'System NVH &amp; STE Summary'}</strong>
-                    <span style="font-size:0.8rem;color:#8b949e;">Objective: <strong style="color:#58a6ff;">${sysRes.objectiveLabel}</strong> &bull; Input Speed: ${sysRes.inputSpeedRpm.toFixed(0)} RPM &bull; System RMS STE: ${ss.rmsModStePP.toFixed(2)} &mu;m (Opt: ${ss.rmsOptStePP.toFixed(2)} &mu;m)</span>
+                    <span style="font-size:0.8rem;color:#8b949e;">Objective: <strong style="color:#58a6ff;">${sysRes.objectiveLabel}</strong> &bull; Input Speed: ${sysRes.inputSpeedRpm.toFixed(0)} RPM &bull; System RMS STE: ${fmtMu2(ss.rmsModStePP)} (Opt: ${fmtMu2(ss.rmsOptStePP)})</span>
                 </div>
                 <table class="mod-sys-table">
                     <thead>
@@ -4879,23 +4985,26 @@ document.addEventListener('DOMContentLoaded', () => {
             const rootEnEl = document.getElementById('mod-root-en-' + i);
             const tipEnabled = tipEnEl ? Boolean(tipEnEl.checked) : true;
             const rootEnabled = rootEnEl ? Boolean(rootEnEl.checked) : true;
+            const dcaMm = Units.readInputMetric('mod-dca-' + i, 'length');
+            const dcfMm = Units.readInputMetric('mod-dcf-' + i, 'length');
+            const dcrownMm = Units.readInputMetric('mod-dcrown-' + i, 'length');
             gearMods[i] = {
                 type: document.getElementById('mod-type-' + i)?.value || 'tip-root-linear',
                 tipEnabled,
                 rootEnabled,
-                Ca: tipEnabled ? (parseFloat(document.getElementById('mod-ca-' + i)?.value) || 0) : 0,
-                Cf: rootEnabled ? (parseFloat(document.getElementById('mod-cf-' + i)?.value) || 0) : 0,
-                crown: parseFloat(document.getElementById('mod-crown-' + i)?.value) || 0,
-                dStartCa: document.getElementById('mod-dca-' + i)?.value || '',
-                dStartCf: document.getElementById('mod-dcf-' + i)?.value || '',
-                dCrown: document.getElementById('mod-dcrown-' + i)?.value || ''
+                Ca: tipEnabled ? (Units.readInputMetric('mod-ca-' + i, 'micro') || 0) : 0,
+                Cf: rootEnabled ? (Units.readInputMetric('mod-cf-' + i, 'micro') || 0) : 0,
+                crown: Units.readInputMetric('mod-crown-' + i, 'micro') || 0,
+                dStartCa: isFinite(dcaMm) ? String(dcaMm) : '',
+                dStartCf: isFinite(dcfMm) ? String(dcfMm) : '',
+                dCrown: isFinite(dcrownMm) ? String(dcrownMm) : ''
             };
             helixMods[i] = {
                 type: document.getElementById('mod-helix-type-' + i)?.value || 'none',
-                crown: parseFloat(document.getElementById('mod-cbeta-' + i)?.value) || 0,
-                slope: parseFloat(document.getElementById('mod-chbeta-' + i)?.value) || 0,
-                endRelief: parseFloat(document.getElementById('mod-cend-' + i)?.value) || 0,
-                endLength: parseFloat(document.getElementById('mod-lend-' + i)?.value) || 0
+                crown: Units.readInputMetric('mod-cbeta-' + i, 'micro') || 0,
+                slope: Units.readInputMetric('mod-chbeta-' + i, 'micro') || 0,
+                endRelief: Units.readInputMetric('mod-cend-' + i, 'micro') || 0,
+                endLength: Units.readInputMetric('mod-lend-' + i, 'length') || 0
             };
         }
 
@@ -4923,7 +5032,7 @@ document.addEventListener('DOMContentLoaded', () => {
             helixMods,
             misalignment: {
                 manualEnabled: Boolean(modMisalignManualCheckEl && modMisalignManualCheckEl.checked),
-                manualUm: parseFloat(modMisalignManualValEl?.value) || 0
+                manualUm: Units.readInputMetric(modMisalignManualValEl, 'micro') || 0
             },
             loadPercent: Math.max(1, Math.min(300, isNaN(rawLoadPct) ? 100 : rawLoadPct)),
             tipSplitRatio: 0.5,
@@ -4931,9 +5040,9 @@ document.addEventListener('DOMContentLoaded', () => {
             objective: modOptObjectiveEl?.value || 'rms',
             sensitivity: {
                 manualEnabled: Boolean(modSensManualCheckEl && modSensManualCheckEl.checked),
-                manualTolUm: parseFloat(modSensManualValEl?.value) || 0,
+                manualTolUm: Units.readInputMetric(modSensManualValEl, 'micro') || 0,
                 helixManualEnabled: Boolean(modHelixSensManualCheckEl && modHelixSensManualCheckEl.checked),
-                helixManualTolUm: parseFloat(modHelixSensManualValEl?.value) || 0
+                helixManualTolUm: Units.readInputMetric(modHelixSensManualValEl, 'micro') || 0
             }
         });
 
@@ -4967,7 +5076,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const setVal = (id, val) => {
                 const el = document.getElementById(id);
-                if (el) el.value = Number(val || 0).toFixed(1);
+                if (el) Units.setInputMetric(el, Number(val || 0), 'micro');
             };
             Object.entries(sysRes.optGearMods || {}).forEach(([gIdx, gm]) => {
                 setVal('mod-ca-' + gIdx, gm.Ca);
@@ -4981,7 +5090,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (hm.type === 'end-relief') {
                     setVal('mod-cend-' + gIdx, hm.endRelief);
                     const lendEl = document.getElementById('mod-lend-' + gIdx);
-                    if (lendEl && !lendEl.value && hm.endLength > 0) lendEl.value = hm.endLength.toFixed(1);
+                    if (lendEl && !lendEl.value && hm.endLength > 0) Units.setInputMetric(lendEl, hm.endLength, 'length');
                 }
             });
 
@@ -5037,19 +5146,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function buildMfgGearInput(gearIdx, gearLabel) {
-        const mn = parseFloat(document.getElementById('module')?.value) || 0;
+        const mn = Units.readInputMetric('module', 'pitch') || 0;
         const z = parseFloat(document.getElementById('z' + gearIdx)?.value);
-        const b = parseFloat(document.getElementById('b' + gearIdx)?.value) || 20;
+        const b = Units.readInputMetric('b' + gearIdx, 'length') || 20;
         const qGrade = parseInt(document.getElementById('quality-grade-' + gearIdx)?.value, 10) || 6;
         const xVal = (gearIdx === 1)
             ? (parseFloat(document.getElementById('x1')?.value) || 0)
             : (parseFloat(document.getElementById('x' + gearIdx + '-out')?.textContent) || 0);
         const gc = gearGeomCache[gearIdx] || {};
 
-        const d = gc.d || parseFloat(document.getElementById('d' + gearIdx + '-out')?.textContent) || 0;
-        const db = gc.db || parseFloat(document.getElementById('db' + gearIdx + '-out')?.textContent) || 0;
-        const da = gc.da || parseFloat(document.getElementById('da-max-' + gearIdx + '-out')?.textContent) || 0;
-        const dFf = gc.dFf || parseFloat(document.getElementById('dff-' + gearIdx + '-out')?.textContent) || 0;
+        const d = gc.d || Units.readOutputMetric('d' + gearIdx + '-out', 'length') || 0;
+        const db = gc.db || Units.readOutputMetric('db' + gearIdx + '-out', 'length') || 0;
+        const da = gc.da || Units.readOutputMetric('da-max-' + gearIdx + '-out', 'length') || 0;
+        const dFf = gc.dFf || Units.readOutputMetric('dff-' + gearIdx + '-out', 'length') || 0;
         if (!(mn > 0) || !(d > 0) || !(db > 0) || !(da > 0) || isNaN(z) || z === 0) return null;
 
         // Resolve active root (dNf), HPSTC, LPSTC from any mesh containing this gear
@@ -5099,12 +5208,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const ffbetaT = (typeof calculateHelixFormTolerance === 'function') ? (calculateHelixFormTolerance(d, b, qGrade)?.value || 6) : 6;
         const F_betaT = (typeof calculateTotalHelixTolerance === 'function') ? (calculateTotalHelixTolerance(fHbetaT, ffbetaT)?.value || 9) : 9;
 
-        // Additional macrogeometry & inspection values for CAD data table
-        const readNumText = (id) => {
-            const raw = document.getElementById(id)?.textContent || '';
-            const v = parseFloat(raw);
-            return isFinite(v) ? v : NaN;
-        };
+        // Additional macrogeometry & inspection values for CAD data table (all canonical Metric mm)
+        const readNumText = (id) => Units.readOutputMetric(id, 'length');
         const alpha_n = parseFloat(document.getElementById('pressure-angle')?.value) || 20;
         const beta1 = parseFloat(document.getElementById('helix-angle')?.value) || 0;
         const gearZsAll = [1, 2, 3, 4].map(k => parseFloat(document.getElementById('z' + k)?.value) || 0);
@@ -5134,28 +5239,28 @@ document.addEventListener('DOMContentLoaded', () => {
         const pType = document.getElementById('mod-type-' + gearIdx)?.value || 'tip-root-linear';
         const tipEn = Boolean(document.getElementById('mod-tip-en-' + gearIdx)?.checked ?? true);
         const rootEn = Boolean(document.getElementById('mod-root-en-' + gearIdx)?.checked ?? true);
-        const Ca = tipEn ? (parseFloat(document.getElementById('mod-ca-' + gearIdx)?.value) || 0) : 0;
-        const Cf = rootEn ? (parseFloat(document.getElementById('mod-cf-' + gearIdx)?.value) || 0) : 0;
-        const crown = parseFloat(document.getElementById('mod-crown-' + gearIdx)?.value) || 0;
-        const dStartCa = parseFloat(document.getElementById('mod-dca-' + gearIdx)?.value) || hpstc;
-        const dStartCf = parseFloat(document.getElementById('mod-dcf-' + gearIdx)?.value) || lpstc;
-        const dCrownIn = parseFloat(document.getElementById('mod-dcrown-' + gearIdx)?.value);
+        const Ca = tipEn ? (Units.readInputMetric('mod-ca-' + gearIdx, 'micro') || 0) : 0;
+        const Cf = rootEn ? (Units.readInputMetric('mod-cf-' + gearIdx, 'micro') || 0) : 0;
+        const crown = Units.readInputMetric('mod-crown-' + gearIdx, 'micro') || 0;
+        const dStartCa = Units.readInputMetric('mod-dca-' + gearIdx, 'length') || hpstc;
+        const dStartCf = Units.readInputMetric('mod-dcf-' + gearIdx, 'length') || lpstc;
+        const dCrownIn = Units.readInputMetric('mod-dcrown-' + gearIdx, 'length');
         const dCrownApex = (!isNaN(dCrownIn) && dCrownIn > 0) ? dCrownIn : ((pType === 'crown-diam') ? 0.5 * (dNf + da) : dMidRoll);
 
         const isProfActive = (pType === 'crown-roll' || pType === 'crown-diam') || ((pType === 'tip-root-linear' || pType === 'tip-root-parabolic') && (tipEn || rootEn));
         const profManual = Boolean(modSensManualCheckEl && modSensManualCheckEl.checked);
-        const profManualVal = Math.max(0, parseFloat(modSensManualValEl?.value) || 0);
+        const profManualVal = Math.max(0, Units.readInputMetric(modSensManualValEl, 'micro') || 0);
         const deltaC = !isProfActive ? 0 : (profManual ? profManualVal : Math.max(0.4 * ffalphaT, 2.5));
 
         // Helix modification settings from Modifications tab
         const hType = document.getElementById('mod-helix-type-' + gearIdx)?.value || 'none';
-        const cBeta = parseFloat(document.getElementById('mod-cbeta-' + gearIdx)?.value) || 0;
-        const cHBeta = parseFloat(document.getElementById('mod-chbeta-' + gearIdx)?.value) || 0;
-        const cEnd = parseFloat(document.getElementById('mod-cend-' + gearIdx)?.value) || 0;
-        const lEnd = parseFloat(document.getElementById('mod-lend-' + gearIdx)?.value) || 0;
+        const cBeta = Units.readInputMetric('mod-cbeta-' + gearIdx, 'micro') || 0;
+        const cHBeta = Units.readInputMetric('mod-chbeta-' + gearIdx, 'micro') || 0;
+        const cEnd = Units.readInputMetric('mod-cend-' + gearIdx, 'micro') || 0;
+        const lEnd = Units.readInputMetric('mod-lend-' + gearIdx, 'length') || 0;
 
         const helixManual = Boolean(modHelixSensManualCheckEl && modHelixSensManualCheckEl.checked);
-        const helixManualVal = Math.max(0, parseFloat(modHelixSensManualValEl?.value) || 0);
+        const helixManualVal = Math.max(0, Units.readInputMetric(modHelixSensManualValEl, 'micro') || 0);
         const deltaH = (hType === 'none') ? 0 : (helixManual ? helixManualVal : Math.max(0.4 * ffbetaT, 2.5));
 
         const pLabel = (window.MOD_TYPE_LABELS && window.MOD_TYPE_LABELS[pType]) || pType;
@@ -5560,5 +5665,23 @@ document.addEventListener('DOMContentLoaded', () => {
         generateReport(currentPower);
     });
 
+    // Refresh tabs when unit system changes
+    if (typeof Units !== 'undefined' && typeof Units.onChange === 'function') {
+        Units.onChange(() => {
+            window.mfgNeedsRefresh = true;
+            window.modNeedsRefresh = true;
+            for (let gi = 1; gi <= 4; gi++) updateMaterialStressLimits(gi);
+            if (document.getElementById('manufacturing')?.classList.contains('active')) {
+                requestAnimationFrame(() => renderManufacturingTab());
+            }
+            if (document.getElementById('modifications')?.classList.contains('active')) {
+                requestAnimationFrame(() => {
+                    if (window.meshAnalysisCache && Object.keys(window.meshAnalysisCache).length > 0) {
+                        runModificationsForSelectedMesh();
+                    }
+                });
+            }
+        });
+    }
 
 });

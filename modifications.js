@@ -2204,6 +2204,16 @@
             `${idx === 0 ? 'M' : 'L'}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`
         ).join(' ');
 
+        const U = (typeof Units !== 'undefined' && Units) ? Units : null;
+        const isUS = U ? U.isUS() : false;
+        const lenScale = isUS ? (1 / 25.4) : 1;
+        const microScale = isUS ? (1 / 25.4) : 1;
+        const loadScale = isUS ? U.LBFIN_PER_NMM : 1;
+        const lenUnit = isUS ? 'in' : 'mm';
+        const microUnit = isUS ? 'mil' : '\u00b5m';
+        const loadUnit = isUS ? 'lbf/in' : 'N/mm';
+        const microDec = isUS ? 3 : 2;
+
         // ----- PLOT 1: Static Transmission Error (STE) + Sensitivity Band -----
         const steBasePts = [], steModPts = [], steOptPts = [];
         const envTopPts = [], envBotPts = [];
@@ -2213,17 +2223,17 @@
         for (let rep = 0; rep < 2; rep++) {
             res.baseCycle.phases.forEach((p, idx) => {
                 const x = rep + p.phaseFrac;
-                const yB = p.steUm;
-                const yM = res.modCycle.phases[idx].steUm;
-                const yO = res.optCycle.phases[idx].steUm;
+                const yB = p.steUm * microScale;
+                const yM = res.modCycle.phases[idx].steUm * microScale;
+                const yO = res.optCycle.phases[idx].steUm * microScale;
                 steBasePts.push({ x, y: yB });
                 steModPts.push({ x, y: yM });
                 steOptPts.push({ x, y: yO });
                 steMaxY = Math.max(steMaxY, yB, yM, yO);
                 steMinY = Math.min(steMinY, yB, yM, yO);
                 if (sens && sens.active) {
-                    const yLo = sens.envelopeMin[idx];
-                    const yHi = sens.envelopeMax[idx];
+                    const yLo = sens.envelopeMin[idx] * microScale;
+                    const yHi = sens.envelopeMax[idx] * microScale;
                     envTopPts.push({ x, y: yHi });
                     envBotPts.push({ x, y: yLo });
                     steMaxY = Math.max(steMaxY, yHi);
@@ -2231,21 +2241,21 @@
                 }
             });
         }
-        const stePadY = Math.max(0.5, (steMaxY - steMinY) * 0.18);
+        const stePadY = Math.max(0.5 * microScale, (steMaxY - steMinY) * 0.18);
         const plot1Legend = [
-            { label: `Unmod (\u0394=${res.summary.baseStePP.toFixed(2)} \u00b5m)`, color: c.baseLine, dash: true },
-            { label: `Mod (\u0394=${res.summary.modStePP.toFixed(2)} \u00b5m)`, color: c.modLine },
-            { label: `Opt (\u0394=${res.summary.optStePP.toFixed(2)} \u00b5m)`, color: c.optLine, dash: true }
+            { label: `Unmod (\u0394=${(res.summary.baseStePP * microScale).toFixed(microDec)} ${microUnit})`, color: c.baseLine, dash: true },
+            { label: `Mod (\u0394=${(res.summary.modStePP * microScale).toFixed(microDec)} ${microUnit})`, color: c.modLine },
+            { label: `Opt (\u0394=${(res.summary.optStePP * microScale).toFixed(microDec)} ${microUnit})`, color: c.optLine, dash: true }
         ];
         if (sens && sens.active) {
-            plot1Legend.push({ label: `Tol. Band (\u0394=${sens.stePPMin.toFixed(2)}\u2013${sens.stePPMax.toFixed(2)} \u00b5m)`, color: c.bandFill, swatch: true });
+            plot1Legend.push({ label: `Tol. Band (\u0394=${(sens.stePPMin * microScale).toFixed(microDec)}\u2013${(sens.stePPMax * microScale).toFixed(microDec)} ${microUnit})`, color: c.bandFill, swatch: true });
         }
 
         const plot1 = makeSvgShell(
             '1. Static Transmission Error (STE) & Sensitivity Band',
             plot1Legend,
             'Mesh Cycle (Base Pitches)',
-            'STE (\u00b5m)',
+            `STE (${microUnit})`,
             0, 2,
             Math.max(0, steMinY - stePadY),
             steMaxY + stePadY,
@@ -2270,14 +2280,14 @@
         const g = res.geom;
         const sMarkers = [
             { x: 0, label: 'A' },
-            { x: g.sB - g.sA, label: 'B' },
-            { x: g.sC - g.sA, label: 'C', color: c.markerC },
-            { x: g.sD - g.sA, label: 'D' },
-            { x: g.g_alpha, label: 'E' }
+            { x: (g.sB - g.sA) * lenScale, label: 'B' },
+            { x: (g.sC - g.sA) * lenScale, label: 'C', color: c.markerC },
+            { x: (g.sD - g.sA) * lenScale, label: 'D' },
+            { x: g.g_alpha * lenScale, label: 'E' }
         ];
-        const deflModPts = res.modPath.map(p => ({ x: p.sRel, y: p.toothDeflUm }));
-        const deflBasePts = res.basePath.map(p => ({ x: p.sRel, y: p.toothDeflUm }));
-        const maxDeflY = Math.max(1, res.summary.maxToothDeflUm, res.summary.baseMaxToothDeflUm) * 1.15;
+        const deflModPts = res.modPath.map(p => ({ x: p.sRel * lenScale, y: p.toothDeflUm * microScale }));
+        const deflBasePts = res.basePath.map(p => ({ x: p.sRel * lenScale, y: p.toothDeflUm * microScale }));
+        const maxDeflY = Math.max(1, res.summary.maxToothDeflUm, res.summary.baseMaxToothDeflUm) * 1.15 * microScale;
 
         const plot2 = makeSvgShell(
             '2. Continuous Single-Tooth Deflection Along Line of Action',
@@ -2285,9 +2295,9 @@
                 { label: 'Unmodified', color: c.baseLine, dash: true },
                 { label: 'Modified', color: c.modLine }
             ],
-            'Position Along Path of Contact, s - sA (mm)',
-            'Tooth Deflection (\u00b5m)',
-            0, g.g_alpha, 0, maxDeflY,
+            `Position Along Path of Contact, s - sA (${lenUnit})`,
+            `Tooth Deflection (${microUnit})`,
+            0, g.g_alpha * lenScale, 0, maxDeflY,
             (sx, sy) => `
                 <path d="${polyPath(deflBasePts, sx, sy)}" fill="none" stroke="${c.baseLine}" stroke-width="1.6" stroke-dasharray="4,3"/>
                 <path d="${polyPath(deflModPts, sx, sy)}" fill="none" stroke="${c.modLine}" stroke-width="2.2"/>
@@ -2296,10 +2306,10 @@
         );
 
         // ----- PLOT 3: Load Sharing Ratio (LSR) -----
-        const lsrSelfMod = res.modPath.map(p => ({ x: p.sRel, y: p.lsrSelf }));
-        const lsrSelfBase = res.basePath.map(p => ({ x: p.sRel, y: p.lsrSelf }));
-        const lsrPrevMod = res.modPath.map(p => ({ x: p.sRel, y: p.lsrPrev }));
-        const lsrNextMod = res.modPath.map(p => ({ x: p.sRel, y: p.lsrNext }));
+        const lsrSelfMod = res.modPath.map(p => ({ x: p.sRel * lenScale, y: p.lsrSelf }));
+        const lsrSelfBase = res.basePath.map(p => ({ x: p.sRel * lenScale, y: p.lsrSelf }));
+        const lsrPrevMod = res.modPath.map(p => ({ x: p.sRel * lenScale, y: p.lsrPrev }));
+        const lsrNextMod = res.modPath.map(p => ({ x: p.sRel * lenScale, y: p.lsrNext }));
 
         const plot3 = makeSvgShell(
             '3. Tooth Load-Sharing Ratio (LSR)',
@@ -2308,9 +2318,9 @@
                 { label: 'Modified Pair', color: c.lsrSelf },
                 { label: 'Adjacent Pairs', color: c.lsrAdj, dash: true }
             ],
-            'Position Along Path of Contact, s - sA (mm)',
+            `Position Along Path of Contact, s - sA (${lenUnit})`,
             'Load Share (Fj / Fn)',
-            0, g.g_alpha, 0, 1.1,
+            0, g.g_alpha * lenScale, 0, 1.1,
             (sx, sy) => `
                 <path d="${polyPath(lsrPrevMod, sx, sy)}" fill="none" stroke="${c.lsrAdj}" stroke-width="1.2" stroke-dasharray="2,3"/>
                 <path d="${polyPath(lsrNextMod, sx, sy)}" fill="none" stroke="${c.lsrAdj}" stroke-width="1.2" stroke-dasharray="2,3"/>
@@ -2351,14 +2361,14 @@
             const rTot = r1 + r2;
             const rHi = evalTotalReliefAtS(s, mpHi, g);
             const rLo = evalTotalReliefAtS(s, mpLo, g);
-            g1Pts.push({ x: rollDeg1, y: r1 });
-            g2Pts.push({ x: rollDeg1, y: r2 });
-            totPts.push({ x: rollDeg1, y: rTot });
-            tolHiPts.push({ x: rollDeg1, y: rHi });
-            tolLoPts.push({ x: rollDeg1, y: rLo });
+            g1Pts.push({ x: rollDeg1, y: r1 * microScale });
+            g2Pts.push({ x: rollDeg1, y: r2 * microScale });
+            totPts.push({ x: rollDeg1, y: rTot * microScale });
+            tolHiPts.push({ x: rollDeg1, y: rHi * microScale });
+            tolLoPts.push({ x: rollDeg1, y: rLo * microScale });
             maxReliefY = Math.max(maxReliefY, rTot, rHi);
         }
-        maxReliefY = Math.max(maxReliefY, res.optimal.approachTotalUm, res.optimal.recessTotalUm) * 1.15;
+        maxReliefY = Math.max(maxReliefY, res.optimal.approachTotalUm, res.optimal.recessTotalUm) * 1.15 * microScale;
 
         const rDeg = (s) => (2 * s / g.db1) * (180 / Math.PI);
         const rollMarkers = [
@@ -2382,7 +2392,7 @@
             '4. Profile Modification Diagram (K-Chart vs. Gear 1 Roll Angle)',
             plot4Legend,
             `${res.gear1Label} Roll Angle (\u00b0)`,
-            'Profile Modification (\u00b5m)',
+            `Profile Modification (${microUnit})`,
             rDeg(g.sA), rDeg(g.sE), 0, maxReliefY,
             (sx, sy) => {
                 let tolSvg = '';
@@ -2405,9 +2415,9 @@
         let plot5 = '';
         if (res.faceLoad && res.faceLoad.modSlices && res.faceLoad.modSlices.length > 0) {
             const fl = res.faceLoad;
-            const halfB = res.geom.bEff / 2;
-            const flBasePts = fl.baseSlices.map(sl => ({ x: sl.yMm, y: sl.wNPerMm }));
-            const flModPts = fl.modSlices.map(sl => ({ x: sl.yMm, y: sl.wNPerMm }));
+            const halfB = (res.geom.bEff / 2) * lenScale;
+            const flBasePts = fl.baseSlices.map(sl => ({ x: sl.yMm * lenScale, y: sl.wNPerMm * loadScale }));
+            const flModPts = fl.modSlices.map(sl => ({ x: sl.yMm * lenScale, y: sl.wNPerMm * loadScale }));
             // For 1-slice spur with no misalignment, expand to horizontal bar across [-b/2, +b/2]
             const expandSingle = (pts) => pts.length === 1
                 ? [{ x: -halfB, y: pts[0].y }, { x: halfB, y: pts[0].y }]
@@ -2415,17 +2425,18 @@
             const bPts = expandSingle(flBasePts);
             const mPts = expandSingle(flModPts);
             const flHiPts = (sens && sens.helixActive && sens.faceLoadEnvMax && sens.faceLoadEnvMax.length === fl.modSlices.length)
-                ? expandSingle(fl.modSlices.map((sl, idx) => ({ x: sl.yMm, y: sens.faceLoadEnvMax[idx] })))
+                ? expandSingle(fl.modSlices.map((sl, idx) => ({ x: sl.yMm * lenScale, y: sens.faceLoadEnvMax[idx] * loadScale })))
                 : [];
             const flLoPts = (sens && sens.helixActive && sens.faceLoadEnvMin && sens.faceLoadEnvMin.length === fl.modSlices.length)
-                ? expandSingle(fl.modSlices.map((sl, idx) => ({ x: sl.yMm, y: sens.faceLoadEnvMin[idx] })))
+                ? expandSingle(fl.modSlices.map((sl, idx) => ({ x: sl.yMm * lenScale, y: sens.faceLoadEnvMin[idx] * loadScale })))
                 : [];
-            const maxW = Math.max(fl.wMean * 1.35, fl.wMax * 1.15, ...bPts.map(p => p.y * 1.15), ...flHiPts.map(p => p.y * 1.15), 1);
+            const wMeanDisp = fl.wMean * loadScale;
+            const maxW = Math.max(wMeanDisp * 1.35, fl.wMax * loadScale * 1.15, ...bPts.map(p => p.y * 1.15), ...flHiPts.map(p => p.y * 1.15), 1);
 
             const plot5Legend = [
                 { label: `Unmod (KH\u03b2=${fl.baseKHbeta.toFixed(2)})`, color: c.baseLine, dash: true },
                 { label: `Modified (KH\u03b2=${fl.modKHbeta.toFixed(2)})`, color: c.modLine },
-                { label: `Mean (${fl.wMean.toFixed(1)} N/mm)`, color: c.optLine, dash: true }
+                { label: `Mean (${wMeanDisp.toFixed(1)} ${loadUnit})`, color: c.optLine, dash: true }
             ];
             if (flHiPts.length > 0) {
                 plot5Legend.push({ label: `Helix Tol. (KH\u03b2=${sens.khBetaMin.toFixed(2)}\u2013${sens.khBetaMax.toFixed(2)})`, color: c.bandFill, swatch: true });
@@ -2434,8 +2445,8 @@
             plot5 = makeSvgShell(
                 '5. Face Load Distribution Across Facewidth',
                 plot5Legend,
-                'Facewidth Position, y (mm)',
-                'Line Load (N/mm)',
+                `Facewidth Position, y (${lenUnit})`,
+                `Line Load (${loadUnit})`,
                 -halfB, halfB, 0, maxW,
                 (sx, sy) => {
                     let flBand = '';
@@ -2446,7 +2457,7 @@
                     }
                     return `
                         ${flBand}
-                        <line x1="${sx(-halfB).toFixed(1)}" y1="${sy(fl.wMean).toFixed(1)}" x2="${sx(halfB).toFixed(1)}" y2="${sy(fl.wMean).toFixed(1)}" stroke="${c.optLine}" stroke-width="1.3" stroke-dasharray="5,3"/>
+                        <line x1="${sx(-halfB).toFixed(1)}" y1="${sy(wMeanDisp).toFixed(1)}" x2="${sx(halfB).toFixed(1)}" y2="${sy(wMeanDisp).toFixed(1)}" stroke="${c.optLine}" stroke-width="1.3" stroke-dasharray="5,3"/>
                         <path d="${polyPath(bPts, sx, sy)}" fill="none" stroke="${c.baseLine}" stroke-width="1.6" stroke-dasharray="4,3"/>
                         <path d="${polyPath(mPts, sx, sy)}" fill="none" stroke="${c.modLine}" stroke-width="2.2"/>
                     `;

@@ -182,6 +182,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             let csvContent = "Field,Value\n";
+            if (typeof Units !== 'undefined' && typeof Units.getSystem === 'function') {
+                csvContent += `unit-system,${Units.getSystem()}\n`;
+            }
             fields.forEach(f => {
                 const input = document.getElementById(f);
                 let val = '';
@@ -249,6 +252,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const reader = new FileReader();
         reader.onload = (e) => {
+            const text = e.target.result;
+            const lines = text.split(/\r?\n/);
+
+            // Detect unit-system first (defaults to 'metric' for legacy CSVs)
+            let csvUnitSystem = 'metric';
+            for (const rawLine of lines) {
+                const cols = rawLine.split(',');
+                if (cols.length >= 2 && cols[0].trim() === 'unit-system') {
+                    csvUnitSystem = cols[1].trim() || 'metric';
+                    break;
+                }
+            }
+            if (typeof Units !== 'undefined' && typeof Units.setSystem === 'function') {
+                Units.setSystem(csvUnitSystem, { convertInputs: false, recalculate: false, persist: true });
+            }
+
             // Clear previous fields before importing
             fields.forEach(f => {
                 const input = document.getElementById(f);
@@ -258,6 +277,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         input.checked = (f.startsWith('mod-tip-en-') || f.startsWith('mod-root-en-'));
                     } else {
                         input.value = '';
+                        if (typeof Units !== 'undefined' && typeof Units.clearInputCache === 'function') {
+                            Units.clearInputCache(input);
+                        }
                     }
                 }
             });
@@ -265,8 +287,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.setLoadSpectrumBins([{ frequency: 1.0, torqueFactor: 1.0, speedFactor: 1.0 }]);
             }
 
-            const text = e.target.result;
-            const lines = text.split(/\r?\n/);
             lines.forEach(line => {
                 const cols = line.split(',');
                 if (cols.length >= 2) {

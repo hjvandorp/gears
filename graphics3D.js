@@ -501,6 +501,9 @@ function _exportGearSTL(canvasId, filename) {
         return;
     }
 
+    const isUSStl = (typeof Units !== 'undefined' && Units && Units.isUS());
+    const stlScale = isUSStl ? (1 / 25.4) : 1;
+
     let stl = "solid gear\n";
 
     for (let i = 0; i < index.count; i += 3) {
@@ -508,9 +511,9 @@ function _exportGearSTL(canvasId, filename) {
         const i2 = index.getX(i + 1);
         const i3 = index.getX(i + 2);
 
-        const v1 = { x: position.getX(i1), y: position.getY(i1), z: position.getZ(i1) };
-        const v2 = { x: position.getX(i2), y: position.getY(i2), z: position.getZ(i2) };
-        const v3 = { x: position.getX(i3), y: position.getY(i3), z: position.getZ(i3) };
+        const v1 = { x: position.getX(i1) * stlScale, y: position.getY(i1) * stlScale, z: position.getZ(i1) * stlScale };
+        const v2 = { x: position.getX(i2) * stlScale, y: position.getY(i2) * stlScale, z: position.getZ(i2) * stlScale };
+        const v3 = { x: position.getX(i3) * stlScale, y: position.getY(i3) * stlScale, z: position.getZ(i3) * stlScale };
 
         // Calculate normal
         const cb = { x: v3.x - v2.x, y: v3.y - v2.y, z: v3.z - v2.z };
@@ -613,7 +616,7 @@ function _drawFullAssembly3D(canvas) {
             if (singleState && singleState.gearMesh && singleState.gearMesh.geometry) {
                 geom = singleState.gearMesh.geometry.clone();
             } else {
-                const b = d.b || parseFloat(document.getElementById('b' + idx)?.value) || 10;
+                const b = d.b || ((typeof Units !== 'undefined' && typeof Units.readInputMetric === 'function') ? Units.readInputMetric('b' + idx, 'length') : parseFloat(document.getElementById('b' + idx)?.value)) || 10;
                 const beta = d.beta ?? 0;
                 const di = d.di ?? (d.cache?.di || 0);
                 const holePattern = d.holePattern ?? d.cache?.holePattern;
@@ -714,6 +717,9 @@ function _exportAssemblySTL(canvasId, filename) {
         return;
     }
 
+    const isUSStl = (typeof Units !== 'undefined' && Units && Units.isUS());
+    const stlScale = isUSStl ? (1 / 25.4) : 1;
+
     const parts = ["solid gear_assembly\n"];
     const v1 = new THREE.Vector3();
     const v2 = new THREE.Vector3();
@@ -740,9 +746,9 @@ function _exportAssemblySTL(canvasId, filename) {
                 const i2 = index.getX(i + 1);
                 const i3 = index.getX(i + 2);
 
-                v1.set(position.getX(i1), position.getY(i1), position.getZ(i1)).applyMatrix4(matrix);
-                v2.set(position.getX(i2), position.getY(i2), position.getZ(i2)).applyMatrix4(matrix);
-                v3.set(position.getX(i3), position.getY(i3), position.getZ(i3)).applyMatrix4(matrix);
+                v1.set(position.getX(i1), position.getY(i1), position.getZ(i1)).applyMatrix4(matrix).multiplyScalar(stlScale);
+                v2.set(position.getX(i2), position.getY(i2), position.getZ(i2)).applyMatrix4(matrix).multiplyScalar(stlScale);
+                v3.set(position.getX(i3), position.getY(i3), position.getZ(i3)).applyMatrix4(matrix).multiplyScalar(stlScale);
 
                 cb.subVectors(v3, v2);
                 ab.subVectors(v1, v2);
@@ -762,9 +768,9 @@ function _exportAssemblySTL(canvasId, filename) {
             }
         } else {
             for (let i = 0; i < position.count; i += 3) {
-                v1.set(position.getX(i), position.getY(i), position.getZ(i)).applyMatrix4(matrix);
-                v2.set(position.getX(i + 1), position.getY(i + 1), position.getZ(i + 1)).applyMatrix4(matrix);
-                v3.set(position.getX(i + 2), position.getY(i + 2), position.getZ(i + 2)).applyMatrix4(matrix);
+                v1.set(position.getX(i), position.getY(i), position.getZ(i)).applyMatrix4(matrix).multiplyScalar(stlScale);
+                v2.set(position.getX(i + 1), position.getY(i + 1), position.getZ(i + 1)).applyMatrix4(matrix).multiplyScalar(stlScale);
+                v3.set(position.getX(i + 2), position.getY(i + 2), position.getZ(i + 2)).applyMatrix4(matrix).multiplyScalar(stlScale);
 
                 cb.subVectors(v3, v2);
                 ab.subVectors(v1, v2);

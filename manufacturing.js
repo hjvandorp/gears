@@ -340,7 +340,15 @@
         const xSpan = Math.max(1e-6, xMax - xMin);
         const sx = (x) => pad.left + ((x - xMin) / xSpan) * pw;
         const sy = (frac) => pad.top + ph - frac * ph;
-        const fmtUm = (v) => Math.abs(v) < 0.05 ? '0' : v.toFixed(1);
+        const isUS = (typeof Units !== 'undefined' && Units && Units.isUS());
+        const lenUnit = isUS ? 'in' : 'mm';
+        const microUnit = isUS ? 'mil' : '\u00b5m';
+        const fmtLen = (v, decM = 3) => isUS ? (v / 25.4).toFixed(decM + 1) : v.toFixed(decM);
+        const fmtUm = (v) => {
+            const val = isUS ? (v / 25.4) : v;
+            const eps = isUS ? 0.005 : 0.05;
+            return Math.abs(val) < eps ? '0' : val.toFixed(isUS ? 2 : 1);
+        };
         const dDec = Math.abs(chart.dTop - chart.dBot) < 4 ? 2 : 1;
 
         let gridSvg = '';
@@ -386,7 +394,7 @@
             if (Math.abs(labelY - yy) > 2) {
                 markerSvg += `<line x1="${pad.left + pw + 6}" y1="${yy.toFixed(1)}" x2="${pad.left + pw + 12}" y2="${labelY.toFixed(1)}" stroke="${mk.color}" stroke-width="0.7" opacity="0.7"/>`;
             }
-            markerSvg += `<text x="${pad.left + pw + 14}" y="${(labelY + 3.5).toFixed(1)}" font-size="10.2" font-weight="${mk.primary ? 600 : 500}" fill="${mk.color}">${mk.name}, ${mk.abbr} = ${mk.d.toFixed(3)} mm (${mk.rollDeg.toFixed(1)}\u00b0)</text>`;
+            markerSvg += `<text x="${pad.left + pw + 14}" y="${(labelY + 3.5).toFixed(1)}" font-size="10.2" font-weight="${mk.primary ? 600 : 500}" fill="${mk.color}">${mk.name}, ${mk.abbr} = ${fmtLen(mk.d, 3)} ${lenUnit} (${mk.rollDeg.toFixed(1)}\u00b0)</text>`;
         });
 
         // Intersection witness lines for Min Material Apex, Active Root Diameter (dNf), and Design Profile at each key diameter
@@ -473,8 +481,8 @@
                 ${intersectSvg}
                 ${drawCallouts(topCallouts, pad.top, true)}
                 ${drawCallouts(botCallouts, pad.top + ph, false)}
-                <text x="${pad.left + pw / 2}" y="${H - 10}" text-anchor="middle" font-size="10.3" font-weight="600" fill="#0f172a">Profile Deviation / Relief (\u00b5m) [Max Material = 0]</text>
-                <text x="15" y="${pad.top + ph / 2}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a" transform="rotate(-90 15 ${pad.top + ph / 2})">Diameter (mm)</text>
+                <text x="${pad.left + pw / 2}" y="${H - 10}" text-anchor="middle" font-size="10.3" font-weight="600" fill="#0f172a">Profile Deviation / Relief (${microUnit}) [Max Material = 0]</text>
+                <text x="15" y="${pad.top + ph / 2}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a" transform="rotate(-90 15 ${pad.top + ph / 2})">Diameter (${lenUnit})</text>
                 <line x1="${pad.left + pw + 14}" y1="${H - 29}" x2="${pad.left + pw + 32}" y2="${H - 29}" stroke="#2563eb" stroke-width="2.0"/>
                 <text x="${pad.left + pw + 37}" y="${H - 25.5}" font-size="9.4" font-weight="600" fill="#1d4ed8">Design Profile</text>
                 <line x1="${pad.left + pw + 14}" y1="${H - 14}" x2="${pad.left + pw + 32}" y2="${H - 14}" stroke="#b91c1c" stroke-width="2.0"/>
@@ -494,7 +502,15 @@
         const ySpan = Math.max(1e-6, yMax - yMin);
         const sx = (pct) => pad.left + (pct / 100) * pw;
         const sy = (val) => pad.top + ((yMax - val) / ySpan) * ph;
-        const fmtUm = (v) => Math.abs(v) < 0.05 ? '0' : v.toFixed(1);
+        const isUS = (typeof Units !== 'undefined' && Units && Units.isUS());
+        const lenUnit = isUS ? 'in' : 'mm';
+        const microUnit = isUS ? 'mil' : '\u00b5m';
+        const fmtLen = (v, decM = 3) => isUS ? (v / 25.4).toFixed(decM + 1) : v.toFixed(decM);
+        const fmtUm = (v) => {
+            const val = isUS ? (v / 25.4) : v;
+            const eps = isUS ? 0.005 : 0.05;
+            return Math.abs(val) < eps ? '0' : val.toFixed(isUS ? 2 : 1);
+        };
 
         let gridSvg = '';
         for (let i = 0; i <= 4; i++) {
@@ -528,17 +544,17 @@
             <line x1="${x5.toFixed(1)}" y1="${pad.top}" x2="${x5.toFixed(1)}" y2="${pad.top + ph}" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="5,3"/>
             <line x1="${x95.toFixed(1)}" y1="${pad.top}" x2="${x95.toFixed(1)}" y2="${pad.top + ph}" stroke="#0284c7" stroke-width="1.3" stroke-dasharray="5,3"/>
             <line x1="${x50.toFixed(1)}" y1="${pad.top}" x2="${x50.toFixed(1)}" y2="${pad.top + ph}" stroke="#94a3b8" stroke-width="1.0" stroke-dasharray="3,3"/>
-            <text x="${x0.toFixed(1)}" y="${pad.top + ph + 14}" text-anchor="start" font-size="8.8" font-weight="600" fill="#334155">0.00 mm (0%)</text>
+            <text x="${x0.toFixed(1)}" y="${pad.top + ph + 14}" text-anchor="start" font-size="8.8" font-weight="600" fill="#334155">${fmtLen(0, 2)} ${lenUnit} (0%)</text>
             <text x="${x0.toFixed(1)}" y="${pad.top + ph + 25}" text-anchor="start" font-size="8.2" fill="#64748b">Start Meas.</text>
-            <text x="${x25.toFixed(1)}" y="${pad.top + ph + 14}" text-anchor="middle" font-size="8.4" fill="#64748b">${(0.25 * b).toFixed(2)} mm (25%)</text>
-            <text x="${x50.toFixed(1)}" y="${pad.top + ph + 14}" text-anchor="middle" font-size="8.8" fill="#475569">${(0.5 * b).toFixed(2)} mm (50%)</text>
-            <text x="${x75.toFixed(1)}" y="${pad.top + ph + 14}" text-anchor="middle" font-size="8.4" fill="#64748b">${(0.75 * b).toFixed(2)} mm (75%)</text>
-            <text x="${x100.toFixed(1)}" y="${pad.top + ph + 14}" text-anchor="end" font-size="8.8" font-weight="600" fill="#334155">${b.toFixed(2)} mm (100%)</text>
+            <text x="${x25.toFixed(1)}" y="${pad.top + ph + 14}" text-anchor="middle" font-size="8.4" fill="#64748b">${fmtLen(0.25 * b, 2)} ${lenUnit} (25%)</text>
+            <text x="${x50.toFixed(1)}" y="${pad.top + ph + 14}" text-anchor="middle" font-size="8.8" fill="#475569">${fmtLen(0.5 * b, 2)} ${lenUnit} (50%)</text>
+            <text x="${x75.toFixed(1)}" y="${pad.top + ph + 14}" text-anchor="middle" font-size="8.4" fill="#64748b">${fmtLen(0.75 * b, 2)} ${lenUnit} (75%)</text>
+            <text x="${x100.toFixed(1)}" y="${pad.top + ph + 14}" text-anchor="end" font-size="8.8" font-weight="600" fill="#334155">${fmtLen(b, 2)} ${lenUnit} (100%)</text>
             <text x="${x100.toFixed(1)}" y="${pad.top + ph + 25}" text-anchor="end" font-size="8.2" fill="#64748b">End Meas.</text>
             <line x1="${x5.toFixed(1)}" y1="${pad.top}" x2="${x5.toFixed(1)}" y2="${(pad.top - 20).toFixed(1)}" stroke="#0284c7" stroke-width="1.0"/>
             <line x1="${x95.toFixed(1)}" y1="${pad.top}" x2="${x95.toFixed(1)}" y2="${(pad.top - 20).toFixed(1)}" stroke="#0284c7" stroke-width="1.0"/>
-            <text x="${x5.toFixed(1)}" y="${(pad.top - 24).toFixed(1)}" text-anchor="start" font-size="8.8" font-weight="600" fill="#0284c7">Start Eval: ${(0.05 * b).toFixed(2)} mm (5%)</text>
-            <text x="${x95.toFixed(1)}" y="${(pad.top - 24).toFixed(1)}" text-anchor="end" font-size="8.8" font-weight="600" fill="#0284c7">End Eval: ${(0.95 * b).toFixed(2)} mm (95%)</text>
+            <text x="${x5.toFixed(1)}" y="${(pad.top - 24).toFixed(1)}" text-anchor="start" font-size="8.8" font-weight="600" fill="#0284c7">Start Eval: ${fmtLen(0.05 * b, 2)} ${lenUnit} (5%)</text>
+            <text x="${x95.toFixed(1)}" y="${(pad.top - 24).toFixed(1)}" text-anchor="end" font-size="8.8" font-weight="600" fill="#0284c7">End Eval: ${fmtLen(0.95 * b, 2)} ${lenUnit} (95%)</text>
         `;
 
         // Optional vertical markers & lower-tier top position labels for End-Relief start positions
@@ -547,7 +563,7 @@
             const xe = sx(pt.pct);
             const anchor = idx === 0 ? 'start' : 'end';
             evalLines += `<line x1="${xe.toFixed(1)}" y1="${(pad.top - 4).toFixed(1)}" x2="${xe.toFixed(1)}" y2="${pad.top + ph}" stroke="#0f766e" stroke-width="1.1" stroke-dasharray="4,3" opacity="0.85"/>`;
-            evalLines += `<text x="${xe.toFixed(1)}" y="${(pad.top - 7).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="600" fill="#0f766e">Relief Start: ${pt.posMm.toFixed(2)} mm (${pt.pct.toFixed(1)}%)</text>`;
+            evalLines += `<text x="${xe.toFixed(1)}" y="${(pad.top - 7).toFixed(1)}" text-anchor="${anchor}" font-size="8.5" font-weight="600" fill="#0f766e">Relief Start: ${fmtLen(pt.posMm, 2)} ${lenUnit} (${pt.pct.toFixed(1)}%)</text>`;
         });
 
         // Symmetric horizontal intersection witness lines & explicit callouts
@@ -669,9 +685,9 @@
                 <path d="${pathOf('yMaxMat')}" fill="none" stroke="#b91c1c" stroke-width="2.0"/>
                 <path d="${pathOf('yMinMat')}" fill="none" stroke="#b91c1c" stroke-width="2.0"/>
                 ${intersectSvg}
-                <text x="${pad.left + pw / 2}" y="${H - 28}" text-anchor="middle" font-size="10.2" font-weight="600" fill="#334155">Facewidth Position (mm / % of b = ${b.toFixed(2)} mm)</text>
-                <text x="${pad.left + pw / 2}" y="${H - 9}" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">Evaluate at the V-Circle: \u00d8 ${chart.dV.toFixed(3)} mm</text>
-                <text x="15" y="${pad.top + ph / 2}" text-anchor="middle" font-size="10.2" font-weight="600" fill="#0f172a" transform="rotate(-90 15 ${pad.top + ph / 2})">Helix Deviation (\u00b5m)</text>
+                <text x="${pad.left + pw / 2}" y="${H - 28}" text-anchor="middle" font-size="10.2" font-weight="600" fill="#334155">Facewidth Position (${lenUnit} / % of b = ${fmtLen(b, 2)} ${lenUnit})</text>
+                <text x="${pad.left + pw / 2}" y="${H - 9}" text-anchor="middle" font-size="11.2" font-weight="700" fill="#0f172a">Evaluate at the V-Circle: \u00d8 ${fmtLen(chart.dV, 3)} ${lenUnit}</text>
+                <text x="15" y="${pad.top + ph / 2}" text-anchor="middle" font-size="10.2" font-weight="600" fill="#0f172a" transform="rotate(-90 15 ${pad.top + ph / 2})">Helix Deviation (${microUnit})</text>
                 <line x1="${(pad.left + pw / 2 - 106).toFixed(1)}" y1="12" x2="${(pad.left + pw / 2 - 88).toFixed(1)}" y2="12" stroke="#2563eb" stroke-width="2.0"/>
                 <text x="${(pad.left + pw / 2 - 83).toFixed(1)}" y="15.2" font-size="9.4" font-weight="600" fill="#1d4ed8">Design Helix</text>
                 <line x1="${(pad.left + pw / 2 + 8).toFixed(1)}" y1="12" x2="${(pad.left + pw / 2 + 26).toFixed(1)}" y2="12" stroke="#b91c1c" stroke-width="2.0"/>
@@ -684,12 +700,14 @@
     // 4. ASCII DXF (R12) EXPORTER (~100mm x 100mm, SOLIDWORKS-READY)
     // =========================================================================
     function createDxfWriter() {
+        const isUS = (typeof Units !== 'undefined' && Units && Units.isUS());
+        const dxfScale = isUS ? (1 / 25.4) : 1;
         const lines = [];
         const add = (code, val) => { lines.push(String(code), String(val)); };
 
         // Minimal, rock-solid R12 Header + Tables (Layers & Arial Text Style) + Entities
         add(0, 'SECTION'); add(2, 'HEADER');
-        add(9, '$INSUNITS'); add(70, 4); // 4 = millimeters
+        add(9, '$INSUNITS'); add(70, isUS ? 1 : 4); // 1 = inches, 4 = millimeters
         add(9, '$TEXTSTYLE'); add(7, 'ARIAL');
         add(0, 'ENDSEC');
 
@@ -728,8 +746,8 @@
 
         const line = (layer, x1, y1, x2, y2) => {
             add(0, 'LINE'); add(8, layer);
-            add(10, x1.toFixed(4)); add(20, y1.toFixed(4)); add(30, '0.0');
-            add(11, x2.toFixed(4)); add(21, y2.toFixed(4)); add(31, '0.0');
+            add(10, (x1 * dxfScale).toFixed(5)); add(20, (y1 * dxfScale).toFixed(5)); add(30, '0.0');
+            add(11, (x2 * dxfScale).toFixed(5)); add(21, (y2 * dxfScale).toFixed(5)); add(31, '0.0');
         };
 
         const polyline = (layer, pts) => {
@@ -737,7 +755,7 @@
             add(0, 'POLYLINE'); add(8, layer); add(66, 1); add(70, 0);
             pts.forEach(p => {
                 add(0, 'VERTEX'); add(8, layer);
-                add(10, p.x.toFixed(4)); add(20, p.y.toFixed(4)); add(30, '0.0');
+                add(10, (p.x * dxfScale).toFixed(5)); add(20, (p.y * dxfScale).toFixed(5)); add(30, '0.0');
             });
             add(0, 'SEQEND');
         };
@@ -753,15 +771,17 @@
                 .replace(/\u03b1/g, 'a')
                 .replace(/\u03b2/g, 'b')
                 .replace(/\u0394/g, 'd');
+            const sxVal = (x * dxfScale).toFixed(5);
+            const syVal = (y * dxfScale).toFixed(5);
             add(0, 'TEXT'); add(8, layer);
             add(7, 'ARIAL');
-            add(10, x.toFixed(4)); add(20, y.toFixed(4)); add(30, '0.0');
-            add(40, height.toFixed(3));
+            add(10, sxVal); add(20, syVal); add(30, '0.0');
+            add(40, (height * dxfScale).toFixed(4));
             add(1, safeStr);
             if (rotDeg !== 0) { add(50, rotDeg.toFixed(1)); }
             if (hAlign !== 0) {
                 add(72, hAlign); // 1 = center, 2 = right
-                add(11, x.toFixed(4)); add(21, y.toFixed(4)); add(31, '0.0');
+                add(11, sxVal); add(21, syVal); add(31, '0.0');
             }
         };
 
@@ -782,7 +802,15 @@
         const xSpan = Math.max(1e-6, xMax - xMin);
         const sx = (x) => boxX + ((x - xMin) / xSpan) * boxW;
         const sy = (frac) => boxY + frac * boxH;
-        const fmtUm = (v) => Math.abs(v) < 0.05 ? '0' : v.toFixed(1);
+        const isUS = (typeof Units !== 'undefined' && Units && Units.isUS());
+        const lenUnit = isUS ? 'in' : 'mm';
+        const microUnit = isUS ? 'mil' : '\u00b5m';
+        const fmtLen = (v, decM = 3) => isUS ? (v / 25.4).toFixed(decM + 1) : v.toFixed(decM);
+        const fmtUm = (v) => {
+            const val = isUS ? (v / 25.4) : v;
+            const eps = isUS ? 0.005 : 0.05;
+            return Math.abs(val) < eps ? '0' : val.toFixed(isUS ? 2 : 1);
+        };
         const dDec = Math.abs(chart.dTop - chart.dBot) < 4 ? 2 : 1;
 
         // Border & grid with scale numbers
@@ -854,7 +882,7 @@
             if (lastY - ly < 3.5) ly = lastY - 3.5;
             lastY = ly;
             dxf.line('MARKERS', boxX, yy, boxX + boxW + 2.0, yy);
-            dxf.text('TEXT', boxX + boxW + 3.0, ly - 0.8, 1.8, `${mk.name}, ${mk.abbr}=${mk.d.toFixed(3)} mm (${mk.rollDeg.toFixed(1)}\u00b0)`);
+            dxf.text('TEXT', boxX + boxW + 3.0, ly - 0.8, 1.8, `${mk.name}, ${mk.abbr}=${fmtLen(mk.d, 3)} ${lenUnit} (${mk.rollDeg.toFixed(1)}\u00b0)`);
         });
 
         // Top & bottom deviation callouts
@@ -887,8 +915,8 @@
         }
         addCallouts(botPts, boxY - 3.2);
 
-        dxf.text('TEXT', boxX + boxW / 2, 2.5, 2.0, 'Profile Deviation / Relief (um) [Max Mat = 0]', 0, 1);
-        dxf.text('TEXT', 4.0, boxY + boxH / 2, 2.0, 'Diameter (mm)', 90, 1);
+        dxf.text('TEXT', boxX + boxW / 2, 2.5, 2.0, `Profile Deviation / Relief (${isUS ? 'mil' : 'um'}) [Max Mat = 0]`, 0, 1);
+        dxf.text('TEXT', 4.0, boxY + boxH / 2, 2.0, `Diameter (${lenUnit})`, 90, 1);
 
         // Compact legend (bottom-right open area below diameter labels)
         dxf.line('NOMINAL', boxX + boxW + 3.0, 7.2, boxX + boxW + 7.5, 7.2);
@@ -907,7 +935,15 @@
         const ySpan = Math.max(1e-6, yMax - yMin);
         const sx = (pct) => boxX + (pct / 100) * boxW;
         const sy = (val) => boxY + ((val - yMin) / ySpan) * boxH;
-        const fmtUm = (v) => Math.abs(v) < 0.05 ? '0' : v.toFixed(1);
+        const isUS = (typeof Units !== 'undefined' && Units && Units.isUS());
+        const lenUnit = isUS ? 'in' : 'mm';
+        const microUnit = isUS ? 'mil' : '\u00b5m';
+        const fmtLen = (v, decM = 3) => isUS ? (v / 25.4).toFixed(decM + 1) : v.toFixed(decM);
+        const fmtUm = (v) => {
+            const val = isUS ? (v / 25.4) : v;
+            const eps = isUS ? 0.005 : 0.05;
+            return Math.abs(val) < eps ? '0' : val.toFixed(isUS ? 2 : 1);
+        };
 
         const b = chart.b;
 
@@ -1031,22 +1067,22 @@
 
         dxf.line('MARKERS', sx(5), boxY + boxH, sx(5), boxY + boxH + 4.4);
         dxf.line('MARKERS', sx(95), boxY + boxH, sx(95), boxY + boxH + 4.4);
-        dxf.text('TEXT', sx(5), boxY + boxH + 4.8, 1.5, `Start Eval: ${(0.05 * b).toFixed(2)} mm (5%)`);
-        dxf.text('TEXT', sx(95), boxY + boxH + 4.8, 1.5, `End Eval: ${(0.95 * b).toFixed(2)} mm (95%)`, 0, 2);
+        dxf.text('TEXT', sx(5), boxY + boxH + 4.8, 1.5, `Start Eval: ${fmtLen(0.05 * b, 2)} ${lenUnit} (5%)`);
+        dxf.text('TEXT', sx(95), boxY + boxH + 4.8, 1.5, `End Eval: ${fmtLen(0.95 * b, 2)} ${lenUnit} (95%)`, 0, 2);
         [chart.endReliefStartLeftPt, chart.endReliefStartRightPt].forEach((pt, idx) => {
             if (!pt) return;
-            dxf.text('TEXT', sx(pt.pct), boxY + boxH + 1.5, 1.4, `Relief Start: ${pt.posMm.toFixed(2)} mm (${pt.pct.toFixed(1)}%)`, 0, idx === 0 ? 0 : 2);
+            dxf.text('TEXT', sx(pt.pct), boxY + boxH + 1.5, 1.4, `Relief Start: ${fmtLen(pt.posMm, 2)} ${lenUnit} (${pt.pct.toFixed(1)}%)`, 0, idx === 0 ? 0 : 2);
         });
-        dxf.text('TEXT', sx(0), boxY - 3.0, 1.5, `0.00 mm (0%)`);
+        dxf.text('TEXT', sx(0), boxY - 3.0, 1.5, `${fmtLen(0, 2)} ${lenUnit} (0%)`);
         dxf.text('TEXT', sx(0), boxY - 5.4, 1.4, `Start Meas.`);
-        dxf.text('TEXT', sx(25), boxY - 3.0, 1.4, `${(0.25 * b).toFixed(2)} mm (25%)`, 0, 1);
-        dxf.text('TEXT', sx(50), boxY - 3.0, 1.5, `${(0.5 * b).toFixed(2)} mm (50%)`, 0, 1);
-        dxf.text('TEXT', sx(75), boxY - 3.0, 1.4, `${(0.75 * b).toFixed(2)} mm (75%)`, 0, 1);
-        dxf.text('TEXT', sx(100), boxY - 3.0, 1.5, `${b.toFixed(2)} mm (100%)`, 0, 2);
+        dxf.text('TEXT', sx(25), boxY - 3.0, 1.4, `${fmtLen(0.25 * b, 2)} ${lenUnit} (25%)`, 0, 1);
+        dxf.text('TEXT', sx(50), boxY - 3.0, 1.5, `${fmtLen(0.5 * b, 2)} ${lenUnit} (50%)`, 0, 1);
+        dxf.text('TEXT', sx(75), boxY - 3.0, 1.4, `${fmtLen(0.75 * b, 2)} ${lenUnit} (75%)`, 0, 1);
+        dxf.text('TEXT', sx(100), boxY - 3.0, 1.5, `${fmtLen(b, 2)} ${lenUnit} (100%)`, 0, 2);
         dxf.text('TEXT', sx(100), boxY - 5.4, 1.4, `End Meas.`, 0, 2);
-        dxf.text('TEXT', boxX + boxW / 2, boxY - 9.8, 1.9, `Facewidth Position (mm / % of b = ${b.toFixed(2)} mm)`, 0, 1);
-        dxf.text('TEXT', boxX + boxW / 2, 4.5, 2.3, `Evaluate at the V-Circle: \u00d8 ${chart.dV.toFixed(3)} mm`, 0, 1);
-        dxf.text('TEXT', 4.0, boxY + boxH / 2, 2.0, 'Helix Deviation (um)', 90, 1);
+        dxf.text('TEXT', boxX + boxW / 2, boxY - 9.8, 1.9, `Facewidth Position (${lenUnit} / % of b = ${fmtLen(b, 2)} ${lenUnit})`, 0, 1);
+        dxf.text('TEXT', boxX + boxW / 2, 4.5, 2.3, `Evaluate at the V-Circle: \u00d8 ${fmtLen(chart.dV, 3)} ${lenUnit}`, 0, 1);
+        dxf.text('TEXT', 4.0, boxY + boxH / 2, 2.0, `Helix Deviation (${isUS ? 'mil' : 'um'})`, 90, 1);
 
         return dxf.finish();
     }
@@ -1055,10 +1091,13 @@
     // 5. GEAR MACROGEOMETRY & QUALITY DATA TABLE (SVG + 100mm DXF R12)
     // =========================================================================
     function buildGearDataTableRows(g) {
+        const isUS = (typeof Units !== 'undefined' && Units && Units.isUS());
         const isInternal = (g.z < 0);
         const absZ = Math.abs(g.z || 0);
         const isHelical = Math.abs(g.beta || 0) > 1e-6;
         const fmt = (v, dec = 4) => (typeof v === 'number' && isFinite(v)) ? v.toFixed(dec) : '--';
+        const fmtLen = (v, decM = 3) => (typeof v === 'number' && isFinite(v)) ? (isUS ? (v / 25.4).toFixed(decM + 1) : v.toFixed(decM)) : '--';
+        const fmtMicro = (v, decM = 1) => (typeof v === 'number' && isFinite(v)) ? (isUS ? (v / 25.4).toFixed(decM + 1) : v.toFixed(decM)) : '--';
         const hasRange = (lo, hi) => (typeof lo === 'number' && typeof hi === 'number' && isFinite(lo) && isFinite(hi) && lo > 0 && hi > 0);
 
         const items = [];
@@ -1066,10 +1105,15 @@
             kind: 'header',
             text: `${isInternal ? 'INTERNAL' : 'EXTERNAL'} ${isHelical ? 'HELICAL' : 'SPUR'} GEAR TOOTH DATA`
         });
-        items.push({ kind: 'subnote', text: 'DIMENSIONS ARE IN mm' });
+        items.push({ kind: 'subnote', text: isUS ? 'DIMENSIONS ARE IN INCHES' : 'DIMENSIONS ARE IN mm' });
 
         items.push({ kind: 'row', label: 'NUMBER OF TEETH (z)', values: [String(absZ)] });
-        items.push({ kind: 'row', label: 'NORMAL MODULE (mn)', values: [fmt(g.mn, 4)] });
+        if (isUS) {
+            const pnd = (typeof g.mn === 'number' && g.mn > 0) ? (25.4 / g.mn) : NaN;
+            items.push({ kind: 'row', label: 'NORMAL DIAMETRAL PITCH (Pnd)', values: [fmt(pnd, 4)] });
+        } else {
+            items.push({ kind: 'row', label: 'NORMAL MODULE (mn)', values: [fmt(g.mn, 4)] });
+        }
         items.push({ kind: 'row', label: 'NORMAL PRESSURE ANGLE (\u03b1n)', values: [`${fmt(g.alpha_n, 3)}\u00b0`] });
         if (isHelical) {
             items.push({ kind: 'row', label: 'HELIX ANGLE (\u03b2)', values: [`${fmt(Math.abs(g.beta), 3)}\u00b0`] });
@@ -1077,61 +1121,61 @@
                 items.push({ kind: 'row', label: 'HAND OF HELIX', values: [String(g.helixHand).toUpperCase()] });
             }
         }
-        items.push({ kind: 'row', label: 'BASE CIRCLE DIAMETER (db)', values: [fmt(g.db, 3)] });
-        items.push({ kind: 'row', label: 'REFERENCE DIAMETER (d)', values: [fmt(g.d, 3)] });
+        items.push({ kind: 'row', label: 'BASE CIRCLE DIAMETER (db)', values: [fmtLen(g.db, 3)] });
+        items.push({ kind: 'row', label: 'REFERENCE DIAMETER (d)', values: [fmtLen(g.d, 3)] });
         if (hasRange(g.daMin, g.daMax)) {
-            items.push({ kind: 'row', label: 'TIP DIAMETER (da)', values: [fmt(g.daMax, 3), fmt(g.daMin, 3)] });
+            items.push({ kind: 'row', label: 'TIP DIAMETER (da)', values: [fmtLen(g.daMax, 3), fmtLen(g.daMin, 3)] });
         } else {
-            items.push({ kind: 'row', label: 'TIP DIAMETER (da)', values: [fmt(g.da, 3)] });
+            items.push({ kind: 'row', label: 'TIP DIAMETER (da)', values: [fmtLen(g.da, 3)] });
         }
-        items.push({ kind: 'row', label: 'ACTIVE ROOT DIAMETER (dNf)', values: [fmt(g.dNf, 3)] });
-        items.push({ kind: 'row', label: 'ROOT FORM DIAMETER (dFf)', values: [fmt(g.dFf, 3)] });
+        items.push({ kind: 'row', label: 'ACTIVE ROOT DIAMETER (dNf)', values: [fmtLen(g.dNf, 3)] });
+        items.push({ kind: 'row', label: 'ROOT FORM DIAMETER (dFf)', values: [fmtLen(g.dFf, 3)] });
         if (hasRange(g.dfMin, g.dfMax)) {
-            items.push({ kind: 'row', label: 'ROOT DIAMETER (df)', values: [fmt(g.dfMax, 3), fmt(g.dfMin, 3)] });
+            items.push({ kind: 'row', label: 'ROOT DIAMETER (df)', values: [fmtLen(g.dfMax, 3), fmtLen(g.dfMin, 3)] });
         } else if (typeof g.df === 'number' && isFinite(g.df) && g.df > 0) {
-            items.push({ kind: 'row', label: 'ROOT DIAMETER (df)', values: [fmt(g.df, 3)] });
+            items.push({ kind: 'row', label: 'ROOT DIAMETER (df)', values: [fmtLen(g.df, 3)] });
         }
         items.push({ kind: 'row', label: 'PROFILE SHIFT COEFF. (x) (REF)', values: [fmt(g.x, 4)] });
         if (hasRange(g.snMin, g.snMax)) {
-            items.push({ kind: 'row', label: 'NORM. CIRC. TOOTH THICK. (sn)', values: [fmt(g.snMax, 3), fmt(g.snMin, 3)] });
+            items.push({ kind: 'row', label: 'NORM. CIRC. TOOTH THICK. (sn)', values: [fmtLen(g.snMax, 3), fmtLen(g.snMin, 3)] });
         }
         if (hasRange(g.mdMin, g.mdMax)) {
             items.push({
                 kind: 'row',
                 label: isInternal ? 'MEAS. BETWEEN BALLS (MdR)' : 'MEAS. OVER BALLS (MdK)',
-                values: [fmt(g.mdMax, 3), fmt(g.mdMin, 3)]
+                values: [fmtLen(g.mdMax, 3), fmtLen(g.mdMin, 3)]
             });
             if (typeof g.dM === 'number' && isFinite(g.dM) && g.dM > 0) {
-                items.push({ kind: 'row', label: 'MEASURING BALL DIA. (dM)', values: [fmt(g.dM, 3)] });
+                items.push({ kind: 'row', label: 'MEASURING BALL DIA. (dM)', values: [fmtLen(g.dM, 3)] });
             }
         }
         if (!isInternal && hasRange(g.wkMin, g.wkMax)) {
             const kTxt = (g.kSpanned && isFinite(g.kSpanned)) ? `, k=${g.kSpanned}` : '';
-            items.push({ kind: 'row', label: `SPAN MEASUREMENT (Wk${kTxt})`, values: [fmt(g.wkMax, 3), fmt(g.wkMin, 3)] });
+            items.push({ kind: 'row', label: `SPAN MEASUREMENT (Wk${kTxt})`, values: [fmtLen(g.wkMax, 3), fmtLen(g.wkMin, 3)] });
         }
 
         // Section 2: Gear Quality Data (ISO 1328-1:2013)
         items.push({ kind: 'header', text: 'GEAR QUALITY DATA' });
-        items.push({ kind: 'subnote', text: 'TOLERANCES ARE IN \u00b5m' });
+        items.push({ kind: 'subnote', text: isUS ? 'TOLERANCES ARE IN mil' : 'TOLERANCES ARE IN \u00b5m' });
         items.push({ kind: 'row', label: 'ISO 1328-1:2013 TOLERANCE CLASS', values: [String(g.qGrade || 6)] });
         if (typeof g.FrT === 'number' && isFinite(g.FrT)) {
-            items.push({ kind: 'row', label: 'RUNOUT (FrT)', values: [fmt(g.FrT, 1)] });
+            items.push({ kind: 'row', label: 'RUNOUT (FrT)', values: [fmtMicro(g.FrT, 1)] });
         }
         if (typeof g.FpT === 'number' && isFinite(g.FpT)) {
-            items.push({ kind: 'row', label: 'CUMULATIVE PITCH, TOTAL (FpT)', values: [fmt(g.FpT, 1)] });
+            items.push({ kind: 'row', label: 'CUMULATIVE PITCH, TOTAL (FpT)', values: [fmtMicro(g.FpT, 1)] });
         }
         if (typeof g.fptT === 'number' && isFinite(g.fptT)) {
-            items.push({ kind: 'row', label: 'SINGLE PITCH DEVIATION (fptT)', values: [fmt(g.fptT, 1)] });
+            items.push({ kind: 'row', label: 'SINGLE PITCH DEVIATION (fptT)', values: [fmtMicro(g.fptT, 1)] });
         }
-        items.push({ kind: 'row', label: 'PROFILE TOTAL (F\u03b1T)', values: [fmt(g.F_alphaT, 1)] });
-        items.push({ kind: 'row', label: 'PROFILE FORM (ff\u03b1T)', values: [fmt(g.ffalphaT, 1)] });
+        items.push({ kind: 'row', label: 'PROFILE TOTAL (F\u03b1T)', values: [fmtMicro(g.F_alphaT, 1)] });
+        items.push({ kind: 'row', label: 'PROFILE FORM (ff\u03b1T)', values: [fmtMicro(g.ffalphaT, 1)] });
         if (typeof g.fHalphaT === 'number' && isFinite(g.fHalphaT)) {
-            items.push({ kind: 'row', label: 'PROFILE SLOPE (fH\u03b1T)', values: [`\u00b1 ${fmt(g.fHalphaT, 1)}`] });
+            items.push({ kind: 'row', label: 'PROFILE SLOPE (fH\u03b1T)', values: [`\u00b1 ${fmtMicro(g.fHalphaT, 1)}`] });
         }
-        items.push({ kind: 'row', label: 'HELIX TOTAL (F\u03b2T)', values: [fmt(g.F_betaT, 1)] });
-        items.push({ kind: 'row', label: 'HELIX FORM (ff\u03b2T)', values: [fmt(g.ffbetaT, 1)] });
+        items.push({ kind: 'row', label: 'HELIX TOTAL (F\u03b2T)', values: [fmtMicro(g.F_betaT, 1)] });
+        items.push({ kind: 'row', label: 'HELIX FORM (ff\u03b2T)', values: [fmtMicro(g.ffbetaT, 1)] });
         if (typeof g.fHbetaT === 'number' && isFinite(g.fHbetaT)) {
-            items.push({ kind: 'row', label: 'HELIX SLOPE (fH\u03b2T)', values: [`\u00b1 ${fmt(g.fHbetaT, 1)}`] });
+            items.push({ kind: 'row', label: 'HELIX SLOPE (fH\u03b2T)', values: [`\u00b1 ${fmtMicro(g.fHbetaT, 1)}`] });
         }
 
         return items;

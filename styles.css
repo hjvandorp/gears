@@ -101,13 +101,52 @@ header p {
 .controls-actions {
     display: flex;
     gap: 0.8rem;
+    align-items: stretch;
+    flex-wrap: wrap;
 }
 
-.controls-actions button {
+.controls-actions > button {
     flex: 1;
     margin-top: 0;
     padding: 0.8rem;
     font-size: 1rem;
+}
+
+.unit-toggle-group {
+    display: inline-flex;
+    align-items: center;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 3px;
+    flex: 0 0 auto;
+}
+
+.unit-toggle-btn {
+    background: transparent;
+    color: var(--text-muted);
+    border: none;
+    border-radius: 6px;
+    padding: 0.55rem 0.9rem;
+    font-family: var(--font-family);
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+    margin-top: 0;
+}
+
+.unit-toggle-btn:hover {
+    color: #ffffff;
+    background: rgba(88, 166, 255, 0.12);
+}
+
+.unit-toggle-btn.active {
+    background: var(--primary-color);
+    color: #0d1117;
+    font-weight: 600;
 }
 
 .action-btn {

@@ -679,13 +679,14 @@ function _drawGear2D(canvas, points, geom, di, holePattern) {
             return null;
         }
 
+        const isUSGrid = (typeof Units !== 'undefined' && Units && Units.isUS());
         for (let r = step; r <= maxR_view; r += step) {
             const R = r * currentScale;
             const pos = getValidLabelPosition(R);
             if (pos) {
-                let val = (r * 2).toFixed(2); // Display diameter with 2 decimal places
+                let val = isUSGrid ? ((r * 2) / 25.4).toFixed(3) : (r * 2).toFixed(2);
 
-                const text = 'Ã˜' + val;
+                const text = '\u00d8' + val + (isUSGrid ? ' in' : '');
 
                 ctx.fillStyle = '#9aa0a6';
                 ctx.fillText(text, pos.x, pos.y);
@@ -803,7 +804,10 @@ function _drawGear2D(canvas, points, geom, di, holePattern) {
         };
 
         drawCircle(state.geom.da, '#e74c3c');  // Tip: Red
-        drawCircle(state.geom.dFf, '#f1c40f'); // Form (Min Active Root): Yellow
+        if (state.geom.dNf && state.geom.dNf > 0) {
+            drawCircle(state.geom.dNf, '#ff8c00'); // Active Root (min across meshes): Orange
+        }
+        drawCircle(state.geom.dFf, '#f1c40f'); // Form: Yellow
         drawCircle(state.geom.db, '#9b59b6');  // Base: Purple
         drawCircle(state.geom.df, '#3498db');  // Root: Blue
         if (state.geom.dM_span && state.geom.dM_span > 0) {
@@ -1416,9 +1420,16 @@ function _computeAssemblyLayout(rollPhase, alignMode) {
     const config = document.getElementById('gear-config')?.value || 'pair';
     const gearCount = (config === 'pair') ? 2 : ((config === 'planetary' || config === '3-train') ? 3 : 4);
 
-    const aw1 = parseFloat(document.getElementById('aw1')?.value) || 50;
-    const aw2 = parseFloat(document.getElementById('aw2')?.value) || 50;
-    const aw3 = parseFloat(document.getElementById('aw3')?.value) || 50;
+    const readLenMm = (id, fallback) => {
+        if (typeof Units !== 'undefined' && typeof Units.readInputMetric === 'function') {
+            const v = Units.readInputMetric(id, 'length');
+            return isFinite(v) && v > 0 ? v : fallback;
+        }
+        return parseFloat(document.getElementById(id)?.value) || fallback;
+    };
+    const aw1 = readLenMm('aw1', 50);
+    const aw2 = readLenMm('aw2', 50);
+    const aw3 = readLenMm('aw3', 50);
     // In planetary mode, the planet-ring mesh center distance is aw1
     const awMesh2 = (config === 'planetary') ? aw1 : aw2;
 
@@ -2298,13 +2309,16 @@ function exportGearDXF(canvasId, filename = 'gear_profile.dxf') {
         g(6, 'CONTINUOUS');
     };
 
+    const isUSDxf = (typeof Units !== 'undefined' && Units && Units.isUS());
+    const dxfScale = isUSDxf ? (1 / 25.4) : 1;
+
     // ---- HEADER ------------------------------------------------------------
     g(0, 'SECTION');
     g(2, 'HEADER');
     g(9, '$ACADVER');
     g(1, 'AC1009');    // R12
     g(9, '$INSUNITS');
-    g(70, 4);          // millimetres
+    g(70, isUSDxf ? 1 : 4); // 1 = inches, 4 = millimetres
     g(0, 'ENDSEC');
 
     // ---- TABLES ------------------------------------------------------------
@@ -2317,6 +2331,7 @@ function exportGearDXF(canvasId, filename = 'gear_profile.dxf') {
 
     layerDef('GEAR_PROFILE', COLOR.white);
     layerDef('CIRCLE_TIP', COLOR.red);
+    layerDef('CIRCLE_ACTIVE_ROOT', 30);
     layerDef('CIRCLE_FORM', COLOR.yellow);
     layerDef('CIRCLE_BASE', COLOR.magenta);
     layerDef('CIRCLE_ROOT', COLOR.blue);
@@ -2345,8 +2360,8 @@ function exportGearDXF(canvasId, filename = 'gear_profile.dxf') {
     for (const p of pts) {
         g(0, 'VERTEX');
         g(8, 'GEAR_PROFILE');
-        g(10, p.x.toFixed(6));
-        g(20, p.y.toFixed(6));
+        g(10, (p.x * dxfScale).toFixed(6));
+        g(20, (p.y * dxfScale).toFixed(6));
         g(30, 0.0);
     }
     g(0, 'SEQEND');
@@ -2359,11 +2374,14 @@ function exportGearDXF(canvasId, filename = 'gear_profile.dxf') {
         g(10, 0.0);
         g(20, 0.0);
         g(30, 0.0);
-        g(40, (diameter / 2).toFixed(6));   // radius
+        g(40, ((diameter / 2) * dxfScale).toFixed(6));   // radius
     };
 
     if (geom) {
         addCircle('CIRCLE_TIP', geom.da);
+        if (geom.dNf && geom.dNf > 0) {
+            addCircle('CIRCLE_ACTIVE_ROOT', geom.dNf);
+        }
         addCircle('CIRCLE_FORM', geom.dFf);
         addCircle('CIRCLE_BASE', geom.db);
         addCircle('CIRCLE_ROOT', geom.df);
@@ -2373,11 +2391,11 @@ function exportGearDXF(canvasId, filename = 'gear_profile.dxf') {
         if (geom.spanPoints) {
             g(0, 'LINE');
             g(8, 'SPAN_MEASUREMENT_LINE');
-            g(10, geom.spanPoints.x1.toFixed(6));
-            g(20, geom.spanPoints.y1.toFixed(6));
+            g(10, (geom.spanPoints.x1 * dxfScale).toFixed(6));
+            g(20, (geom.spanPoints.y1 * dxfScale).toFixed(6));
             g(30, 0.0);
-            g(11, geom.spanPoints.x2.toFixed(6));
-            g(21, geom.spanPoints.y2.toFixed(6));
+            g(11, (geom.spanPoints.x2 * dxfScale).toFixed(6));
+            g(21, (geom.spanPoints.y2 * dxfScale).toFixed(6));
             g(31, 0.0);
         }
     }
@@ -2386,7 +2404,7 @@ function exportGearDXF(canvasId, filename = 'gear_profile.dxf') {
     if (holePattern) {
         const { holeCircle, holeDiameter, numHoles } = holePattern;
         if (holeCircle > 0 && holeDiameter > 0 && numHoles > 0) {
-            const r_hc = holeCircle / 2;
+            const r_hc = (holeCircle / 2) * dxfScale;
             const angleStep = 2 * Math.PI / numHoles;
             for (let i = 0; i < numHoles; i++) {
                 const angle = i * angleStep;
@@ -2397,7 +2415,7 @@ function exportGearDXF(canvasId, filename = 'gear_profile.dxf') {
                 g(10, hx.toFixed(6));
                 g(20, hy.toFixed(6));
                 g(30, 0.0);
-                g(40, (holeDiameter / 2).toFixed(6));
+                g(40, ((holeDiameter / 2) * dxfScale).toFixed(6));
             }
         }
     }
@@ -2431,10 +2449,11 @@ function exportGearDXF(canvasId, filename = 'gear_profile.dxf') {
             const theta1 = Math.PI / 2 + Math.PI / absZ;
             const theta2 = (absZ % 2 === 0) ? (theta1 + Math.PI) : (theta1 + Math.PI - Math.PI / absZ);
 
-            const x1 = rK * Math.cos(theta1);
-            const y1 = rK * Math.sin(theta1);
-            const x2 = rK * Math.cos(theta2);
-            const y2 = rK * Math.sin(theta2);
+            const x1 = rK * Math.cos(theta1) * dxfScale;
+            const y1 = rK * Math.sin(theta1) * dxfScale;
+            const x2 = rK * Math.cos(theta2) * dxfScale;
+            const y2 = rK * Math.sin(theta2) * dxfScale;
+            const rBallScaled = rBall * dxfScale;
 
             // Ball 1 circle
             g(0, 'CIRCLE');
@@ -2442,7 +2461,7 @@ function exportGearDXF(canvasId, filename = 'gear_profile.dxf') {
             g(10, x1.toFixed(6));
             g(20, y1.toFixed(6));
             g(30, 0.0);
-            g(40, rBall.toFixed(6));
+            g(40, rBallScaled.toFixed(6));
 
             // Ball 2 circle
             g(0, 'CIRCLE');
@@ -2450,7 +2469,7 @@ function exportGearDXF(canvasId, filename = 'gear_profile.dxf') {
             g(10, x2.toFixed(6));
             g(20, y2.toFixed(6));
             g(30, 0.0);
-            g(40, rBall.toFixed(6));
+            g(40, rBallScaled.toFixed(6));
 
             // Connecting line
             g(0, 'LINE');

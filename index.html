@@ -29,6 +29,12 @@
                     title="placeholder mouseover text for Csv file input">
             </div>
             <div class="controls-actions">
+                <div class="unit-toggle-group" role="group" aria-label="Unit System">
+                    <button type="button" id="unit-metric-btn" class="unit-toggle-btn active" aria-pressed="true"
+                        title="Metric units (mm, module, µm, Nm, kW, MPa)">Metric</button>
+                    <button type="button" id="unit-us-btn" class="unit-toggle-btn" aria-pressed="false"
+                        title="US Customary units (in, diametral pitch, mil, lbf-ft, hp, ksi)">US Customary</button>
+                </div>
                 <button id="export-csv-btn" class="action-btn">Export</button>
                 <button id="calc-all-btn" class="action-btn primary-btn">Calculate All</button>
                 <button id="report-btn" class="action-btn">Report</button>
@@ -65,8 +71,11 @@
                         </select>
                     </div>
                     <div class="input-group">
-                        <label for="module">Normal Module (m<sub>n</sub>, mm)</label>
+                        <label for="module" data-label-metric="Normal Module (m&lt;sub&gt;n&lt;/sub&gt;, mm)"
+                            data-label-us="Normal Diametral Pitch (P&lt;sub&gt;nd&lt;/sub&gt;, 1/in)">Normal Module (m<sub>n</sub>, mm)</label>
                         <input type="number" id="module" min="0.50" step="0.50" placeholder="e.g., 2.5"
+                            data-title-metric="Normal module is a measure of the size of the teeth. The module is related to the size of the gear by the number of teeth."
+                            data-title-us="Normal diametral pitch (teeth per inch) is the reciprocal of normal module (Pnd = 25.4 / mn)."
                             title="Normal module is a measure of the size of the teeth. The module is related to the size of the gear by the number of teeth.">
                     </div>
                     <div class="input-group">
@@ -116,7 +125,7 @@
                                     title="Number of teeth is typically between 12 and 300. Tooth counts below 12 are possible but result in pointy teeth and low profile contact ratios. For extremely low tooth counts, helical gears may be used to increase the total contact ratio.">
                             </div>
                             <div class="input-group">
-                                <label for="b1">Facewidth (b<sub>1</sub>, mm)</label>
+                                <label for="b1">Facewidth (b<sub>1</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="b1" min="0" step="any"
                                     title="Facewidth is typically within the range of 7*m to 16*m">
                             </div>
@@ -135,7 +144,7 @@
                                     title="Number of teeth is typically between 12 and 300. Tooth counts below 12 are possible but result in pointy teeth and low profile contact ratios. For extremely low tooth counts, helical gears may be used to increase the total contact ratio.">
                             </div>
                             <div class="input-group">
-                                <label for="b2">Facewidth (b<sub>2</sub>, mm)</label>
+                                <label for="b2">Facewidth (b<sub>2</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="b2" min="0" step="any"
                                     title="Facewidth is typically within the range of 7*m to 16*m">
                             </div>
@@ -156,7 +165,7 @@
                                     title="Number of teeth is typically between 12 and 300. Tooth counts below 12 are possible but result in pointy teeth and low profile contact ratios. For extremely low tooth counts, helical gears may be used to increase the total contact ratio.">
                             </div>
                             <div class="input-group">
-                                <label for="b3">Facewidth (b<sub>3</sub>, mm)</label>
+                                <label for="b3">Facewidth (b<sub>3</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="b3" min="0" step="any"
                                     title="Facewidth is typically within the range of 7*m to 16*m">
                             </div>
@@ -177,7 +186,7 @@
                                     title="Number of teeth is typically between 12 and 300. Tooth counts below 12 are possible but result in pointy teeth and low profile contact ratios. For extremely low tooth counts, helical gears may be used to increase the total contact ratio.">
                             </div>
                             <div class="input-group">
-                                <label for="b4">Facewidth (b<sub>4</sub>, mm)</label>
+                                <label for="b4">Facewidth (b<sub>4</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="b4" min="0" step="any"
                                     title="Facewidth is typically within the range of 7*m to 16*m">
                             </div>
@@ -196,7 +205,7 @@
                     <h3 class="section-title">Center Distance</h3>
                     <div class="cd-groups-container">
                         <div class="input-group" id="cd-group-1">
-                            <label for="aw1" id="cd-label-1">Working Center Distance (a<sub>w,12</sub>, mm)</label>
+                            <label for="aw1" id="cd-label-1">Working Center Distance (a<sub>w,12</sub>, <span data-unit="length">mm</span>)</label>
                             <input type="number" id="aw1" min="0" step="any" placeholder="e.g., 100.0"
                                 title="The working center distance does not need to equal the standard center distance. Positive or negative profile shifts can make up the difference to achieve the desired working center distance.">
                             <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -208,7 +217,7 @@
                             </div>
                         </div>
                         <div class="input-group hidden" id="cd-group-2">
-                            <label for="aw2">Working Center Distance, Gear 2-3 (a<sub>w,23</sub>, mm)</label>
+                            <label for="aw2">Working Center Distance, Gear 2-3 (a<sub>w,23</sub>, <span data-unit="length">mm</span>)</label>
                             <input type="number" id="aw2" min="0" step="any" placeholder="e.g., 100.0"
                                 title="The working center distance does not need to equal the standard center distance. Positive or negative profile shifts can make up the difference to achieve the desired working center distance.">
                             <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -218,7 +227,7 @@
                             </div>
                         </div>
                         <div class="input-group hidden" id="cd-group-3">
-                            <label for="aw3">Working Center Distance, Gear 3-4 (a<sub>w,34</sub>, mm)</label>
+                            <label for="aw3">Working Center Distance, Gear 3-4 (a<sub>w,34</sub>, <span data-unit="length">mm</span>)</label>
                             <input type="number" id="aw3" min="0" step="any" placeholder="e.g., 100.0"
                                 title="The working center distance does not need to equal the standard center distance. Positive or negative profile shifts can make up the difference to achieve the desired working center distance.">
                             <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -236,7 +245,7 @@
                         <div class="gear-column" id="mounting-col-1">
                             <h4 class="gear-title" id="mounting-title-1">Gear 1</h4>
                             <div class="input-group">
-                                <label for="di1">Inside/Outside Diameter (d<sub>i1</sub>, mm)</label>
+                                <label for="di1">Inside/Outside Diameter (d<sub>i1</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="di1" min="0" step="any"
                                     title="This is used for the rim thickness calculation. It is also visualized in the graphics tab.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -245,12 +254,12 @@
                                 </div>
                             </div>
                             <div class="input-group">
-                                <label for="hole-circle-1">Hole Circle Diameter (mm)</label>
+                                <label for="hole-circle-1">Hole Circle Diameter (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="hole-circle-1" min="0" step="any"
                                     title="Optional input: Defines the diameter of the mounting hole pattern.">
                             </div>
                             <div class="input-group">
-                                <label for="hole-diameter-1">Hole Diameter (mm)</label>
+                                <label for="hole-diameter-1">Hole Diameter (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="hole-diameter-1" min="0" step="any"
                                     title="Optional input: Defines the diameter of the mounting holes.">
                             </div>
@@ -260,19 +269,19 @@
                                     title="Optional input: Number of mounting holes (equally spaced).">
                             </div>
                             <div class="input-group">
-                                <label for="dsh-1">Shaft Diameter (d<sub>sh1</sub>, mm)</label>
+                                <label for="dsh-1">Shaft Diameter (d<sub>sh1</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="dsh-1" min="0" step="any"
                                     placeholder="Default: 0.85 &times; d1"
                                     title="Shaft diameter at pinion/gear location (dsh, mm). Blank uses default 0.85 * d.">
                             </div>
                             <div class="input-group">
-                                <label for="l-span-1">Bearing Span (l<sub>1</sub>, mm)</label>
+                                <label for="l-span-1">Bearing Span (l<sub>1</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="l-span-1" min="0" step="any"
                                     placeholder="Default: 2 &times; b + 40"
                                     title="Bearing span length (l, mm). Blank uses default 2 * b + 40 mm.">
                             </div>
                             <div class="input-group">
-                                <label for="s-offset-1">Offset from Span Center (s<sub>1</sub>, mm)</label>
+                                <label for="s-offset-1">Offset from Span Center (s<sub>1</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="s-offset-1" step="any" placeholder="Default: 0.1 &times; l"
                                     title="Distance s from gear mid-plane to bearing span centre (mm). Blank uses 0.1 * l.">
                             </div>
@@ -287,7 +296,7 @@
                         <div class="gear-column" id="mounting-col-2">
                             <h4 class="gear-title" id="mounting-title-2">Gear 2</h4>
                             <div class="input-group">
-                                <label for="di2">Inside/Outside Diameter (d<sub>i2</sub>, mm)</label>
+                                <label for="di2">Inside/Outside Diameter (d<sub>i2</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="di2" min="0" step="any"
                                     title="This is used for the rim thickness calculation. It is also visualized in the graphics tab.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -296,12 +305,12 @@
                                 </div>
                             </div>
                             <div class="input-group">
-                                <label for="hole-circle-2">Hole Circle Diameter (mm)</label>
+                                <label for="hole-circle-2">Hole Circle Diameter (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="hole-circle-2" min="0" step="any"
                                     title="Optional input: Defines the diameter of the mounting hole pattern.">
                             </div>
                             <div class="input-group">
-                                <label for="hole-diameter-2">Hole Diameter (mm)</label>
+                                <label for="hole-diameter-2">Hole Diameter (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="hole-diameter-2" min="0" step="any"
                                     title="Optional input: Defines the diameter of the mounting holes.">
                             </div>
@@ -311,19 +320,19 @@
                                     title="Optional input: Number of mounting holes (equally spaced).">
                             </div>
                             <div class="input-group">
-                                <label for="dsh-2">Shaft Diameter (d<sub>sh2</sub>, mm)</label>
+                                <label for="dsh-2">Shaft Diameter (d<sub>sh2</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="dsh-2" min="0" step="any"
                                     placeholder="Default: 0.85 &times; d2"
                                     title="Shaft diameter at gear location (dsh, mm). Blank uses default 0.85 * d.">
                             </div>
                             <div class="input-group">
-                                <label for="l-span-2">Bearing Span (l<sub>2</sub>, mm)</label>
+                                <label for="l-span-2">Bearing Span (l<sub>2</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="l-span-2" min="0" step="any"
                                     placeholder="Default: 2 &times; b + 40"
                                     title="Bearing span length (l, mm). Blank uses default 2 * b + 40 mm.">
                             </div>
                             <div class="input-group">
-                                <label for="s-offset-2">Offset from Span Center (s<sub>2</sub>, mm)</label>
+                                <label for="s-offset-2">Offset from Span Center (s<sub>2</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="s-offset-2" step="any" placeholder="Default: 0.1 &times; l"
                                     title="Distance s from gear mid-plane to bearing span centre (mm). Blank uses 0.1 * l.">
                             </div>
@@ -338,7 +347,7 @@
                         <div class="gear-column hidden" id="mounting-col-3">
                             <h4 class="gear-title" id="mounting-title-3">Gear 3</h4>
                             <div class="input-group">
-                                <label for="di3">Inside/Outside Diameter (d<sub>i3</sub>, mm)</label>
+                                <label for="di3">Inside/Outside Diameter (d<sub>i3</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="di3" min="0" step="any"
                                     title="This is used for the rim thickness calculation. It is also visualized in the graphics tab.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -347,12 +356,12 @@
                                 </div>
                             </div>
                             <div class="input-group">
-                                <label for="hole-circle-3">Hole Circle Diameter (mm)</label>
+                                <label for="hole-circle-3">Hole Circle Diameter (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="hole-circle-3" min="0" step="any"
                                     title="Optional input: Defines the diameter of the mounting hole pattern.">
                             </div>
                             <div class="input-group">
-                                <label for="hole-diameter-3">Hole Diameter (mm)</label>
+                                <label for="hole-diameter-3">Hole Diameter (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="hole-diameter-3" min="0" step="any"
                                     title="Optional input: Defines the diameter of the mounting holes.">
                             </div>
@@ -362,19 +371,19 @@
                                     title="Optional input: Number of mounting holes (equally spaced).">
                             </div>
                             <div class="input-group">
-                                <label for="dsh-3">Shaft Diameter (d<sub>sh3</sub>, mm)</label>
+                                <label for="dsh-3">Shaft Diameter (d<sub>sh3</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="dsh-3" min="0" step="any"
                                     placeholder="Default: 0.85 &times; d3"
                                     title="Shaft diameter at gear location (dsh, mm). Blank uses default 0.85 * d.">
                             </div>
                             <div class="input-group">
-                                <label for="l-span-3">Bearing Span (l<sub>3</sub>, mm)</label>
+                                <label for="l-span-3">Bearing Span (l<sub>3</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="l-span-3" min="0" step="any"
                                     placeholder="Default: 2 &times; b + 40"
                                     title="Bearing span length (l, mm). Blank uses default 2 * b + 40 mm.">
                             </div>
                             <div class="input-group">
-                                <label for="s-offset-3">Offset from Span Center (s<sub>3</sub>, mm)</label>
+                                <label for="s-offset-3">Offset from Span Center (s<sub>3</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="s-offset-3" step="any" placeholder="Default: 0.1 &times; l"
                                     title="Distance s from gear mid-plane to bearing span centre (mm). Blank uses 0.1 * l.">
                             </div>
@@ -389,7 +398,7 @@
                         <div class="gear-column hidden" id="mounting-col-4">
                             <h4 class="gear-title" id="mounting-title-4">Gear 4</h4>
                             <div class="input-group">
-                                <label for="di4">Inside/Outside Diameter (d<sub>i4</sub>, mm)</label>
+                                <label for="di4">Inside/Outside Diameter (d<sub>i4</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="di4" min="0" step="any"
                                     title="This is used for the rim thickness calculation. It is also visualized in the graphics tab.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -398,12 +407,12 @@
                                 </div>
                             </div>
                             <div class="input-group">
-                                <label for="hole-circle-4">Hole Circle Diameter (mm)</label>
+                                <label for="hole-circle-4">Hole Circle Diameter (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="hole-circle-4" min="0" step="any"
                                     title="Optional input: Defines the diameter of the mounting hole pattern.">
                             </div>
                             <div class="input-group">
-                                <label for="hole-diameter-4">Hole Diameter (mm)</label>
+                                <label for="hole-diameter-4">Hole Diameter (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="hole-diameter-4" min="0" step="any"
                                     title="Optional input: Defines the diameter of the mounting holes.">
                             </div>
@@ -413,19 +422,19 @@
                                     title="Optional input: Number of mounting holes (equally spaced).">
                             </div>
                             <div class="input-group">
-                                <label for="dsh-4">Shaft Diameter (d<sub>sh4</sub>, mm)</label>
+                                <label for="dsh-4">Shaft Diameter (d<sub>sh4</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="dsh-4" min="0" step="any"
                                     placeholder="Default: 0.85 &times; d4"
                                     title="Shaft diameter at gear location (dsh, mm). Blank uses default 0.85 * d.">
                             </div>
                             <div class="input-group">
-                                <label for="l-span-4">Bearing Span (l<sub>4</sub>, mm)</label>
+                                <label for="l-span-4">Bearing Span (l<sub>4</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="l-span-4" min="0" step="any"
                                     placeholder="Default: 2 &times; b + 40"
                                     title="Bearing span length (l, mm). Blank uses default 2 * b + 40 mm.">
                             </div>
                             <div class="input-group">
-                                <label for="s-offset-4">Offset from Span Center (s<sub>4</sub>, mm)</label>
+                                <label for="s-offset-4">Offset from Span Center (s<sub>4</sub>, <span data-unit="length">mm</span>)</label>
                                 <input type="number" id="s-offset-4" step="any" placeholder="Default: 0.1 &times; l"
                                     title="Distance s from gear mid-plane to bearing span centre (mm). Blank uses 0.1 * l.">
                             </div>
@@ -453,6 +462,13 @@
                                 </div>
                             </div>
                             <div class="input-group">
+                                <label>Operating Pitch Diameter (d<sub>w1</sub>)</label>
+                                <div class="result-display">
+                                    <span id="dw1-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
                                 <label>Base Diameter (d<sub>b1</sub>)</label>
                                 <div class="result-display">
                                     <span id="db1-out"
@@ -466,6 +482,13 @@
                                 <label>Reference Diameter (d<sub>2</sub>)</label>
                                 <div class="result-display">
                                     <span id="d2-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label>Operating Pitch Diameter (d<sub>w2</sub>)</label>
+                                <div class="result-display">
+                                    <span id="dw2-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
                                 </div>
                             </div>
@@ -487,6 +510,13 @@
                                 </div>
                             </div>
                             <div class="input-group">
+                                <label>Operating Pitch Diameter (d<sub>w3</sub>)</label>
+                                <div class="result-display">
+                                    <span id="dw3-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
                                 <label>Base Diameter (d<sub>b3</sub>)</label>
                                 <div class="result-display">
                                     <span id="db3-out"
@@ -500,6 +530,13 @@
                                 <label>Reference Diameter (d<sub>4</sub>)</label>
                                 <div class="result-display">
                                     <span id="d4-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label>Operating Pitch Diameter (d<sub>w4</sub>)</label>
+                                <div class="result-display">
+                                    <span id="dw4-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
                                 </div>
                             </div>
@@ -760,7 +797,7 @@
                         <div class="gear-column" id="aw-tol-group-1">
                             <h4 class="gear-title" id="aw-tol-title-1">Mesh 1-2</h4>
                             <div class="input-group">
-                                <label for="aw-tol-1">Tol. (&plusmn;) (mm)</label>
+                                <label for="aw-tol-1">Tol. (&plusmn;) (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="aw-tol-1" min="0" step="0.01" placeholder="0.000"
                                     title="Center distance tolerance commonly ranges from ISO 286 JS8 to JS11">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -772,7 +809,7 @@
                         <div class="gear-column hidden" id="aw-tol-group-2">
                             <h4 class="gear-title" id="aw-tol-title-2">Mesh 2-3</h4>
                             <div class="input-group">
-                                <label for="aw-tol-2">Tol. (&plusmn;) (mm)</label>
+                                <label for="aw-tol-2">Tol. (&plusmn;) (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="aw-tol-2" min="0" step="0.01" placeholder="0.000"
                                     title="Center distance tolerance commonly ranges from ISO 286 JS8 to JS11">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -784,7 +821,7 @@
                         <div class="gear-column hidden" id="aw-tol-group-3">
                             <h4 class="gear-title" id="aw-tol-title-3">Mesh 3-4</h4>
                             <div class="input-group">
-                                <label for="aw-tol-3">Tol. (&plusmn;) (mm)</label>
+                                <label for="aw-tol-3">Tol. (&plusmn;) (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="aw-tol-3" min="0" step="0.01" placeholder="0.000"
                                     title="Center distance tolerance commonly ranges from ISO 286 JS8 to JS11">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -808,7 +845,7 @@
                                     title="Class 1-4: Ultra-high precision gearing that requires extra care during manufacturing and finishing after hardening. Class 5-7: High Precision gearing that typically requires finishing after hardening. Class 8: General precision gearing that may require finishing after hardening. Class 9-11: Lower precision gearing that usually does not require finishing after hardening.">
                             </div>
                             <div class="input-group">
-                                <label for="tip-alteration-1">Tip Alteration (k&middot;m<sub>n</sub>, mm)</label>
+                                <label for="tip-alteration-1" data-label-metric="Tip Alteration (k&amp;middot;m&lt;sub&gt;n&lt;/sub&gt;, mm)" data-label-us="Tip Alteration (k/P&lt;sub&gt;nd&lt;/sub&gt;, in)">Tip Alteration (k&middot;m<sub>n</sub>, mm)</label>
                                 <input type="number" id="tip-alteration-1" step="0.01" placeholder="0.00"
                                     title="Negative values of the tip alteration reduce the tip diameter (on radius) in mm.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -817,7 +854,7 @@
                                 </div>
                             </div>
                             <div class="input-group">
-                                <label for="da-tol-1">Tip Diameter Tolerance (mm)</label>
+                                <label for="da-tol-1">Tip Diameter Tolerance (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="da-tol-1" min="0" step="0.05" placeholder="0.000"
                                     title="The tip diameter tolerance is treated as +0, -tol, where tol is the value you input.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -825,7 +862,7 @@
                                 </div>
                             </div>
                             <div class="input-group" style="margin-bottom: 1.5rem;">
-                                <label for="b-tol-1">Facewidth Tolerance, &plusmn; (mm)</label>
+                                <label for="b-tol-1">Facewidth Tolerance, &plusmn; (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="b-tol-1" min="0" step="0.05" placeholder="0.000"
                                     title="The facewidth tolerance is treated as ±tol around the nominal facewidth.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -835,12 +872,12 @@
                             </div>
                             <div class="side-by-side-group">
                                 <div class="input-group">
-                                    <label for="sn-tol-upper-1">Circ. Tooth Thickness reduction, min (mm)</label>
+                                    <label for="sn-tol-upper-1">Circ. Tooth Thickness reduction, min (<span data-unit="length">mm</span>)</label>
                                     <input type="number" id="sn-tol-upper-1" min="0" step="0.01" placeholder="0.000"
                                         title="Input positive numbers to give a tooth thickness reduction and create backlash. Typical values depend on gear accuracy, housing accuracy, and operating temperature ranges (especially when dissimilar materials are used for the gears and for the housing).">
                                 </div>
                                 <div class="input-group">
-                                    <label for="sn-tol-lower-1">Circ. Tooth Thickness reduction, max (mm)</label>
+                                    <label for="sn-tol-lower-1">Circ. Tooth Thickness reduction, max (<span data-unit="length">mm</span>)</label>
                                     <input type="number" id="sn-tol-lower-1" min="0" step="0.01" placeholder="0.000"
                                         title="Typical values depend on gear accuracy, housing accuracy, and operating temperature ranges (especially when dissimilar materials are used for the gears and for the housing).">
                                 </div>
@@ -858,12 +895,12 @@
                             </div>
                             <div class="input-group"
                                 title="The root diameter varies due to the difference in cutting tool infeed when producing the maximum and minimum tooth thickness. Additional root diameter allowance should be given to account for cutting tool tolerances and other factors such as heat treatment distortion.">
-                                <label for="df-allowance-1">Additional Root Diameter Allowance (mm)</label>
+                                <label for="df-allowance-1">Additional Root Diameter Allowance (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="df-allowance-1" min="0" step="0.05" placeholder="0.000">
                             </div>
                             <div class="side-by-side-group">
                                 <div class="input-group">
-                                    <label for="dm-1">Measuring Ball Diameter (d<sub>M</sub>) (mm)</label>
+                                    <label for="dm-1">Measuring Ball Diameter (d<sub>M</sub>) (<span data-unit="length">mm</span>)</label>
                                     <input type="number" id="dm-1" min="0" step="0.001" placeholder="0.000"
                                         title="The ideal ball diameter contacts the flanks close to the mid-height of the teeth. For external gears, a good starting guess is 1.728*mn. For internal gears, a good starting guess is 1.92*mn. The measuring ball should be large enough to avoid contact with the root before it contacts the flanks, but it should be small enough that the point of tangency is below the tip diameter. The ball should extend beyond the tip diameter to make it easier to measure the size with a micrometer.">
                                 </div>
@@ -889,7 +926,7 @@
                                     title="Class 1-4: Ultra-high precision gearing that requires extra care during manufacturing and finishing after hardening. Class 5-7: High Precision gearing that typically requires finishing after hardening. Class 8: General precision gearing that may require finishing after hardening. Class 9-11: Lower precision gearing that usually does not require finishing after hardening.">
                             </div>
                             <div class="input-group">
-                                <label for="tip-alteration-2">Tip Alteration (k&middot;m<sub>n</sub>, mm)</label>
+                                <label for="tip-alteration-2" data-label-metric="Tip Alteration (k&amp;middot;m&lt;sub&gt;n&lt;/sub&gt;, mm)" data-label-us="Tip Alteration (k/P&lt;sub&gt;nd&lt;/sub&gt;, in)">Tip Alteration (k&middot;m<sub>n</sub>, mm)</label>
                                 <input type="number" id="tip-alteration-2" step="0.01" placeholder="0.00"
                                     title="Negative values of the tip alteration reduce the tip diameter (on radius) in mm.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -898,7 +935,7 @@
                                 </div>
                             </div>
                             <div class="input-group">
-                                <label for="da-tol-2">Tip Diameter Tolerance (mm)</label>
+                                <label for="da-tol-2">Tip Diameter Tolerance (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="da-tol-2" min="0" step="0.05" placeholder="0.000"
                                     title="The tip diameter tolerance is treated as +0, -tol, where tol is the value you input.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -906,7 +943,7 @@
                                 </div>
                             </div>
                             <div class="input-group" style="margin-bottom: 1.5rem;">
-                                <label for="b-tol-2">Facewidth Tolerance, &plusmn; (mm)</label>
+                                <label for="b-tol-2">Facewidth Tolerance, &plusmn; (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="b-tol-2" min="0" step="0.05" placeholder="0.000"
                                     title="The facewidth tolerance is treated as ±tol around the nominal facewidth.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -916,12 +953,12 @@
                             </div>
                             <div class="side-by-side-group">
                                 <div class="input-group">
-                                    <label for="sn-tol-upper-2">Circ. Tooth Thickness reduction, min (mm)</label>
+                                    <label for="sn-tol-upper-2">Circ. Tooth Thickness reduction, min (<span data-unit="length">mm</span>)</label>
                                     <input type="number" id="sn-tol-upper-2" min="0" step="0.01" placeholder="0.000"
                                         title="Typical values depend on gear accuracy, housing accuracy, and operating temperature ranges (especially when dissimilar materials are used for the gears and for the housing).">
                                 </div>
                                 <div class="input-group">
-                                    <label for="sn-tol-lower-2">Circ. Tooth Thickness reduction, max (mm)</label>
+                                    <label for="sn-tol-lower-2">Circ. Tooth Thickness reduction, max (<span data-unit="length">mm</span>)</label>
                                     <input type="number" id="sn-tol-lower-2" min="0" step="0.01" placeholder="0.000"
                                         title="Typical values depend on gear accuracy, housing accuracy, and operating temperature ranges (especially when dissimilar materials are used for the gears and for the housing).">
                                 </div>
@@ -939,12 +976,12 @@
                             </div>
                             <div class="input-group"
                                 title="The root diameter varies due to the difference in cutting tool infeed when producing the maximum and minimum tooth thickness. Additional root diameter allowance should be given to account for cutting tool tolerances and other factors such as heat treatment distortion.">
-                                <label for="df-allowance-2">Additional Root Diameter Allowance (mm)</label>
+                                <label for="df-allowance-2">Additional Root Diameter Allowance (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="df-allowance-2" min="0" step="0.05" placeholder="0.000">
                             </div>
                             <div class="side-by-side-group">
                                 <div class="input-group">
-                                    <label for="dm-2">Measuring Ball Diameter (d<sub>M</sub>) (mm)</label>
+                                    <label for="dm-2">Measuring Ball Diameter (d<sub>M</sub>) (<span data-unit="length">mm</span>)</label>
                                     <input type="number" id="dm-2" min="0" step="0.001" placeholder="0.000"
                                         title="The ideal ball diameter contacts the flanks close to the mid-height of the teeth. For external gears, a good starting guess is 1.728*mn. For internal gears, a good starting guess is 1.92*mn. The measuring ball should be large enough to avoid contact with the root before it contacts the flanks, but it should be small enough that the point of tangency is below the tip diameter. The ball should extend beyond the tip diameter to make it easier to measure the size with a micrometer.">
                                 </div>
@@ -970,7 +1007,7 @@
                                     title="Class 1-4: Ultra-high precision gearing that requires extra care during manufacturing and finishing after hardening. Class 5-7: High Precision gearing that typically requires finishing after hardening. Class 8: General precision gearing that may require finishing after hardening. Class 9-11: Lower precision gearing that usually does not require finishing after hardening.">
                             </div>
                             <div class="input-group">
-                                <label for="tip-alteration-3">Tip Alteration (k&middot;m<sub>n</sub>, mm)</label>
+                                <label for="tip-alteration-3" data-label-metric="Tip Alteration (k&amp;middot;m&lt;sub&gt;n&lt;/sub&gt;, mm)" data-label-us="Tip Alteration (k/P&lt;sub&gt;nd&lt;/sub&gt;, in)">Tip Alteration (k&middot;m<sub>n</sub>, mm)</label>
                                 <input type="number" id="tip-alteration-3" step="0.01" placeholder="0.00"
                                     title="Negative values of the tip alteration reduce the tip diameter (on radius) in mm.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -979,7 +1016,7 @@
                                 </div>
                             </div>
                             <div class="input-group">
-                                <label for="da-tol-3">Tip Diameter Tolerance (mm)</label>
+                                <label for="da-tol-3">Tip Diameter Tolerance (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="da-tol-3" min="0" step="0.05" placeholder="0.000"
                                     title="The tip diameter tolerance is treated as +0, -tol, where tol is the value you input.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -987,7 +1024,7 @@
                                 </div>
                             </div>
                             <div class="input-group" style="margin-bottom: 1.5rem;">
-                                <label for="b-tol-3">Facewidth Tolerance, &plusmn; (mm)</label>
+                                <label for="b-tol-3">Facewidth Tolerance, &plusmn; (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="b-tol-3" min="0" step="0.05" placeholder="0.000"
                                     title="The facewidth tolerance is treated as ±tol around the nominal facewidth.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -997,12 +1034,12 @@
                             </div>
                             <div class="side-by-side-group">
                                 <div class="input-group">
-                                    <label for="sn-tol-upper-3">Circ. Tooth Thickness reduction, min (mm)</label>
+                                    <label for="sn-tol-upper-3">Circ. Tooth Thickness reduction, min (<span data-unit="length">mm</span>)</label>
                                     <input type="number" id="sn-tol-upper-3" min="0" step="0.01" placeholder="0.000"
                                         title="Typical values depend on gear accuracy, housing accuracy, and operating temperature ranges (especially when dissimilar materials are used for the gears and for the housing).">
                                 </div>
                                 <div class="input-group">
-                                    <label for="sn-tol-lower-3">Circ. Tooth Thickness reduction, max (mm)</label>
+                                    <label for="sn-tol-lower-3">Circ. Tooth Thickness reduction, max (<span data-unit="length">mm</span>)</label>
                                     <input type="number" id="sn-tol-lower-3" min="0" step="0.01" placeholder="0.000"
                                         title="Typical values depend on gear accuracy, housing accuracy, and operating temperature ranges (especially when dissimilar materials are used for the gears and for the housing).">
                                 </div>
@@ -1020,12 +1057,12 @@
                             </div>
                             <div class="input-group"
                                 title="The root diameter varies due to the difference in cutting tool infeed when producing the maximum and minimum tooth thickness. Additional root diameter allowance should be given to account for cutting tool tolerances and other factors such as heat treatment distortion.">
-                                <label for="df-allowance-3">Additional Root Diameter Allowance (mm)</label>
+                                <label for="df-allowance-3">Additional Root Diameter Allowance (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="df-allowance-3" min="0" step="0.05" placeholder="0.000">
                             </div>
                             <div class="side-by-side-group">
                                 <div class="input-group">
-                                    <label for="dm-3">Measuring Ball Diameter (d<sub>M</sub>) (mm)</label>
+                                    <label for="dm-3">Measuring Ball Diameter (d<sub>M</sub>) (<span data-unit="length">mm</span>)</label>
                                     <input type="number" id="dm-3" min="0" step="0.001" placeholder="0.000"
                                         title="The ideal ball diameter contacts the flanks close to the mid-height of the teeth. For external gears, a good starting guess is 1.728*mn. For internal gears, a good starting guess is 1.92*mn. The measuring ball should be large enough to avoid contact with the root before it contacts the flanks, but it should be small enough that the point of tangency is below the tip diameter. The ball should extend beyond the tip diameter to make it easier to measure the size with a micrometer.">
                                 </div>
@@ -1051,7 +1088,7 @@
                                     title="Class 1-4: Ultra-high precision gearing that requires extra care during manufacturing and finishing after hardening. Class 5-7: High Precision gearing that typically requires finishing after hardening. Class 8: General precision gearing that may require finishing after hardening. Class 9-11: Lower precision gearing that usually does not require finishing after hardening.">
                             </div>
                             <div class="input-group">
-                                <label for="tip-alteration-4">Tip Alteration (k&middot;m<sub>n</sub>, mm)</label>
+                                <label for="tip-alteration-4" data-label-metric="Tip Alteration (k&amp;middot;m&lt;sub&gt;n&lt;/sub&gt;, mm)" data-label-us="Tip Alteration (k/P&lt;sub&gt;nd&lt;/sub&gt;, in)">Tip Alteration (k&middot;m<sub>n</sub>, mm)</label>
                                 <input type="number" id="tip-alteration-4" step="0.01" placeholder="0.00"
                                     title="Negative values of the tip alteration reduce the tip diameter (on radius) in mm.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -1060,7 +1097,7 @@
                                 </div>
                             </div>
                             <div class="input-group">
-                                <label for="da-tol-4">Tip Diameter Tolerance (mm)</label>
+                                <label for="da-tol-4">Tip Diameter Tolerance (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="da-tol-4" min="0" step="0.05" placeholder="0.000"
                                     title="The tip diameter tolerance is treated as +0, -tol, where tol is the value you input.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -1068,7 +1105,7 @@
                                 </div>
                             </div>
                             <div class="input-group" style="margin-bottom: 1.5rem;">
-                                <label for="b-tol-4">Facewidth Tolerance, &plusmn; (mm)</label>
+                                <label for="b-tol-4">Facewidth Tolerance, &plusmn; (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="b-tol-4" min="0" step="0.05" placeholder="0.000"
                                     title="The facewidth tolerance is treated as ±tol around the nominal facewidth.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
@@ -1079,13 +1116,13 @@
                             <div class="side-by-side-group">
                                 <div class="input-group">
                                     <label for="sn-tol-upper-4">Circ. Tooth Thickness reduction, min
-                                        (mm)</label>
+                                        (<span data-unit="length">mm</span>)</label>
                                     <input type="number" id="sn-tol-upper-4" min="0" step="0.01" placeholder="0.000"
                                         title="Typical values depend on gear accuracy, housing accuracy, and operating temperature ranges (especially when dissimilar materials are used for the gears and for the housing).">
                                 </div>
                                 <div class="input-group">
                                     <label for="sn-tol-lower-4">Circ. Tooth Thickness reduction, max
-                                        (mm)</label>
+                                        (<span data-unit="length">mm</span>)</label>
                                     <input type="number" id="sn-tol-lower-4" min="0" step="0.01" placeholder="0.000"
                                         title="Typical values depend on gear accuracy, housing accuracy, and operating temperature ranges (especially when dissimilar materials are used for the gears and for the housing).">
                                 </div>
@@ -1103,12 +1140,12 @@
                             </div>
                             <div class="input-group"
                                 title="The root diameter varies due to the difference in cutting tool infeed when producing the maximum and minimum tooth thickness. Additional root diameter allowance should be given to account for cutting tool tolerances and other factors such as heat treatment distortion.">
-                                <label for="df-allowance-4">Additional Root Diameter Allowance (mm)</label>
+                                <label for="df-allowance-4">Additional Root Diameter Allowance (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="df-allowance-4" min="0" step="0.05" placeholder="0.000">
                             </div>
                             <div class="side-by-side-group">
                                 <div class="input-group">
-                                    <label for="dm-4">Measuring Ball Diameter (d<sub>M</sub>) (mm)</label>
+                                    <label for="dm-4">Measuring Ball Diameter (d<sub>M</sub>) (<span data-unit="length">mm</span>)</label>
                                     <input type="number" id="dm-4" min="0" step="0.001" placeholder="0.000"
                                         title="The ideal ball diameter contacts the flanks close to the mid-height of the teeth. For external gears, a good starting guess is 1.728*mn. For internal gears, a good starting guess is 1.92*mn. The measuring ball should be large enough to avoid contact with the root before it contacts the flanks, but it should be small enough that the point of tangency is below the tip diameter. The ball should extend beyond the tip diameter to make it easier to measure the size with a micrometer.">
                                 </div>
@@ -1138,7 +1175,7 @@
                                 <label>Runout Tolerance (F<sub>rT</sub>)</label>
                                 <div class="result-display">
                                     <span id="Frt-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1146,7 +1183,7 @@
                                 <label>Single Pitch Tolerance (f<sub>pT</sub>)</label>
                                 <div class="result-display">
                                     <span id="fpt-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1154,7 +1191,7 @@
                                 <label>Cum. Pitch Tolerance (F<sub>pT</sub>)</label>
                                 <div class="result-display">
                                     <span id="Fpt-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1164,7 +1201,7 @@
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">&plusmn;</span><span
                                         id="fHalpha-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1172,7 +1209,7 @@
                                 <label>Profile Form Tol. (f<sub>f&alpha;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="ffalpha-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1180,7 +1217,7 @@
                                 <label>Total Profile Tol. (F<sub>&alpha;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="Falpha-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1190,7 +1227,7 @@
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">&plusmn;</span><span
                                         id="fHbeta-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1198,7 +1235,7 @@
                                 <label>Helix Form Tol. (f<sub>f&beta;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="ffbeta-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1206,7 +1243,7 @@
                                 <label>Total Helix Tol. (F<sub>&beta;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="Fbeta-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1219,7 +1256,7 @@
                                 <label>Runout Tolerance (F<sub>rT</sub>)</label>
                                 <div class="result-display">
                                     <span id="Frt-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1227,7 +1264,7 @@
                                 <label>Single Pitch Tolerance (f<sub>pT</sub>)</label>
                                 <div class="result-display">
                                     <span id="fpt-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1235,7 +1272,7 @@
                                 <label>Cum. Pitch Tolerance (F<sub>pT</sub>)</label>
                                 <div class="result-display">
                                     <span id="Fpt-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1245,7 +1282,7 @@
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">&plusmn;</span><span
                                         id="fHalpha-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1253,7 +1290,7 @@
                                 <label>Profile Form Tol. (f<sub>f&alpha;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="ffalpha-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1261,7 +1298,7 @@
                                 <label>Total Profile Tol. (F<sub>&alpha;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="Falpha-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1271,7 +1308,7 @@
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">&plusmn;</span><span
                                         id="fHbeta-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1279,7 +1316,7 @@
                                 <label>Helix Form Tol. (f<sub>f&beta;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="ffbeta-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1287,7 +1324,7 @@
                                 <label>Total Helix Tol. (F<sub>&beta;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="Fbeta-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1300,7 +1337,7 @@
                                 <label>Runout Tolerance (F<sub>rT</sub>)</label>
                                 <div class="result-display">
                                     <span id="Frt-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1308,7 +1345,7 @@
                                 <label>Single Pitch Tolerance (f<sub>pT</sub>)</label>
                                 <div class="result-display">
                                     <span id="fpt-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1316,7 +1353,7 @@
                                 <label>Cum. Pitch Tolerance (F<sub>pT</sub>)</label>
                                 <div class="result-display">
                                     <span id="Fpt-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1326,7 +1363,7 @@
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">&plusmn;</span><span
                                         id="fHalpha-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1334,7 +1371,7 @@
                                 <label>Profile Form Tol. (f<sub>f&alpha;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="ffalpha-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1342,7 +1379,7 @@
                                 <label>Total Profile Tol. (F<sub>&alpha;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="Falpha-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1352,7 +1389,7 @@
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">&plusmn;</span><span
                                         id="fHbeta-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1360,7 +1397,7 @@
                                 <label>Helix Form Tol. (f<sub>f&beta;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="ffbeta-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1368,7 +1405,7 @@
                                 <label>Total Helix Tol. (F<sub>&beta;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="Fbeta-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1381,7 +1418,7 @@
                                 <label>Runout Tolerance (F<sub>rT</sub>)</label>
                                 <div class="result-display">
                                     <span id="Frt-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1389,7 +1426,7 @@
                                 <label>Single Pitch Tolerance (f<sub>pT</sub>)</label>
                                 <div class="result-display">
                                     <span id="fpt-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1397,7 +1434,7 @@
                                 <label>Cum. Pitch Tolerance (F<sub>pT</sub>)</label>
                                 <div class="result-display">
                                     <span id="Fpt-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1407,7 +1444,7 @@
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">&plusmn;</span><span
                                         id="fHalpha-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1415,7 +1452,7 @@
                                 <label>Profile Form Tol. (f<sub>f&alpha;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="ffalpha-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1423,7 +1460,7 @@
                                 <label>Total Profile Tol. (F<sub>&alpha;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="Falpha-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1433,7 +1470,7 @@
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">&plusmn;</span><span
                                         id="fHbeta-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1441,7 +1478,7 @@
                                 <label>Helix Form Tol. (f<sub>f&beta;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="ffbeta-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1449,7 +1486,7 @@
                                 <label>Total Helix Tol. (F<sub>&beta;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="Fbeta-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1483,7 +1520,7 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="df-max-1-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1517,7 +1554,7 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="da-max-1-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1529,7 +1566,7 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="st-max-1-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1541,14 +1578,14 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="sn-max-1-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Measuring Ball Diameter (d<sub>M</sub>)</label>
                                 <div class="result-display">
                                     <span id="dm-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="length"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -1561,7 +1598,7 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="md-max-1-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1580,14 +1617,14 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="wk-max-1-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>V-Circle at Maximum Tooth Thickness</label>
                                 <div class="result-display">
                                     <span id="dv-max-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="length"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -1698,7 +1735,7 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="df-max-2-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1732,7 +1769,7 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="da-max-2-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1744,7 +1781,7 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="st-max-2-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1756,14 +1793,14 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="sn-max-2-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Measuring Ball Diameter (d<sub>M</sub>)</label>
                                 <div class="result-display">
                                     <span id="dm-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="length"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -1776,7 +1813,7 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="md-max-2-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1795,14 +1832,14 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="wk-max-2-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>V-Circle at Maximum Tooth Thickness</label>
                                 <div class="result-display">
                                     <span id="dv-max-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="length"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -1913,7 +1950,7 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="df-max-3-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1947,7 +1984,7 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="da-max-3-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1959,7 +1996,7 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="st-max-3-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1971,14 +2008,14 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="sn-max-3-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Measuring Ball Diameter (d<sub>M</sub>)</label>
                                 <div class="result-display">
                                     <span id="dm-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="length"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -1991,7 +2028,7 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="md-max-3-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2010,14 +2047,14 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="wk-max-3-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>V-Circle at Maximum Tooth Thickness</label>
                                 <div class="result-display">
                                     <span id="dv-max-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="length"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -2128,7 +2165,7 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="df-max-4-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2162,7 +2199,7 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="da-max-4-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2174,7 +2211,7 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="st-max-4-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2186,14 +2223,14 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="sn-max-4-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Measuring Ball Diameter (d<sub>M</sub>)</label>
                                 <div class="result-display">
                                     <span id="dm-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="length"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -2206,7 +2243,7 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="md-max-4-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2225,14 +2262,14 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="wk-max-4-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
-                                    <span style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
+                                    <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>V-Circle at Maximum Tooth Thickness</label>
                                 <div class="result-display">
                                     <span id="dv-max-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span
+                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="length"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -2371,7 +2408,7 @@
                                     title="Core Hardness in HV (Defaults to 350 HV if blank, or surface hardness if through-hardened)">
                             </div>
                             <div class="input-group">
-                                <label for="chd-1" id="chd-label-1">Case Depth, CHD<sub>550HV</sub> (mm)</label>
+                                <label for="chd-1" id="chd-label-1">Case Depth, CHD<sub>550HV</sub> (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="chd-1" min="0" step="0.05" placeholder="Default: 0.2 × mn"
                                     title="Case Hardening Depth at 550 HV according to ISO/TS 6336-4 (Defaults to 0.2 × mn if blank)">
                             </div>
@@ -2409,7 +2446,7 @@
                                     title="Core Hardness in HV (Defaults to 350 HV if blank, or surface hardness if through-hardened)">
                             </div>
                             <div class="input-group">
-                                <label for="chd-2" id="chd-label-2">Case Depth, CHD<sub>550HV</sub> (mm)</label>
+                                <label for="chd-2" id="chd-label-2">Case Depth, CHD<sub>550HV</sub> (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="chd-2" min="0" step="0.05" placeholder="Default: 0.2 × mn"
                                     title="Case Hardening Depth at 550 HV according to ISO/TS 6336-4 (Defaults to 0.2 × mn if blank)">
                             </div>
@@ -2447,7 +2484,7 @@
                                     title="Core Hardness in HV (Defaults to 350 HV if blank, or surface hardness if through-hardened)">
                             </div>
                             <div class="input-group">
-                                <label for="chd-3" id="chd-label-3">Case Depth, CHD<sub>550HV</sub> (mm)</label>
+                                <label for="chd-3" id="chd-label-3">Case Depth, CHD<sub>550HV</sub> (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="chd-3" min="0" step="0.05" placeholder="Default: 0.2 × mn"
                                     title="Case Hardening Depth at 550 HV according to ISO/TS 6336-4 (Defaults to 0.2 × mn if blank)">
                             </div>
@@ -2485,7 +2522,7 @@
                                     title="Core Hardness in HV (Defaults to 350 HV if blank, or surface hardness if through-hardened)">
                             </div>
                             <div class="input-group">
-                                <label for="chd-4" id="chd-label-4">Case Depth, CHD<sub>550HV</sub> (mm)</label>
+                                <label for="chd-4" id="chd-label-4">Case Depth, CHD<sub>550HV</sub> (<span data-unit="length">mm</span>)</label>
                                 <input type="number" id="chd-4" min="0" step="0.05" placeholder="Default: 0.2 × mn"
                                     title="Case Hardening Depth at 550 HV according to ISO/TS 6336-4 (Defaults to 0.2 × mn if blank)">
                             </div>
@@ -2527,7 +2564,7 @@
                                     style="display: flex; align-items: center; gap: 6px; margin-bottom: 0;">
                                     <input class="calc-mode-label" type="radio" name="calc-mode-1" value="torque"
                                         style="margin: 0; flex-shrink: 0;">
-                                    <span id="torque-label-1">Torque, T<sub>1</sub> (Nm)</span>
+                                    <span id="torque-label-1">Torque, T<sub>1</sub> (<span data-unit="torque">Nm</span>)</span>
                                 </label>
                                 <input type="number" id="torque-1" step="any" placeholder="e.g., 150"
                                     title="Torque of Gear 1 in Nm">
@@ -2537,7 +2574,7 @@
                                     style="display: flex; align-items: center; gap: 6px; margin-bottom: 0;">
                                     <input class="calc-mode-label" type="radio" name="calc-mode-1" value="power" checked
                                         style="margin: 0; flex-shrink: 0;">
-                                    <span id="power-label-1">Power, P<sub>1</sub> (kW)</span>
+                                    <span id="power-label-1">Power, P<sub>1</sub> (<span data-unit="power">kW</span>)</span>
                                 </label>
                                 <input type="number" id="power-1" step="any" placeholder="Power in kW"
                                     title="Power of Gear 1 in kW">
@@ -2562,7 +2599,7 @@
                                     style="display: flex; align-items: center; gap: 6px; margin-bottom: 0;">
                                     <input class="calc-mode-label" type="radio" name="calc-mode-2" value="torque"
                                         style="margin: 0; flex-shrink: 0;">
-                                    <span id="torque-label-2">Torque, T<sub>2</sub> (Nm)</span>
+                                    <span id="torque-label-2">Torque, T<sub>2</sub> (<span data-unit="torque">Nm</span>)</span>
                                 </label>
                                 <input type="number" id="torque-2" step="any" placeholder="e.g., 150"
                                     title="Torque of Gear 2 in Nm">
@@ -2572,7 +2609,7 @@
                                     style="display: flex; align-items: center; gap: 6px; margin-bottom: 0;">
                                     <input class="calc-mode-label" type="radio" name="calc-mode-2" value="power" checked
                                         style="margin: 0; flex-shrink: 0;">
-                                    <span id="power-label-2">Power, P<sub>2</sub> (kW)</span>
+                                    <span id="power-label-2">Power, P<sub>2</sub> (<span data-unit="power">kW</span>)</span>
                                 </label>
                                 <input type="number" id="power-2" step="any" placeholder="Power in kW"
                                     title="Power of Gear 2 in kW">
@@ -2597,7 +2634,7 @@
                                     style="display: flex; align-items: center; gap: 6px; margin-bottom: 0;">
                                     <input class="calc-mode-label" type="radio" name="calc-mode-3" value="torque"
                                         style="margin: 0; flex-shrink: 0;">
-                                    <span id="torque-label-3">Torque, T<sub>3</sub> (Nm)</span>
+                                    <span id="torque-label-3">Torque, T<sub>3</sub> (<span data-unit="torque">Nm</span>)</span>
                                 </label>
                                 <input type="number" id="torque-3" step="any" placeholder="e.g., 150"
                                     title="Torque of Gear 3 in Nm">
@@ -2607,7 +2644,7 @@
                                     style="display: flex; align-items: center; gap: 6px; margin-bottom: 0;">
                                     <input class="calc-mode-label" type="radio" name="calc-mode-3" value="power" checked
                                         style="margin: 0; flex-shrink: 0;">
-                                    <span id="power-label-3">Power, P<sub>3</sub> (kW)</span>
+                                    <span id="power-label-3">Power, P<sub>3</sub> (<span data-unit="power">kW</span>)</span>
                                 </label>
                                 <input type="number" id="power-3" step="any" placeholder="Power in kW"
                                     title="Power of Gear 3 in kW">
@@ -2631,7 +2668,7 @@
                                     style="display: flex; align-items: center; gap: 6px; margin-bottom: 0;">
                                     <input class="calc-mode-label" type="radio" name="calc-mode-4" value="torque"
                                         style="margin: 0; flex-shrink: 0;">
-                                    Torque, T<sub>4</sub> (Nm)
+                                    Torque, T<sub>4</sub> (<span data-unit="torque">Nm</span>)
                                 </label>
                                 <input type="number" id="torque-4" step="any" placeholder="e.g., 150"
                                     title="Torque of Gear 4 in Nm">
@@ -2641,7 +2678,7 @@
                                     style="display: flex; align-items: center; gap: 6px; margin-bottom: 0;">
                                     <input class="calc-mode-label" type="radio" name="calc-mode-4" value="power" checked
                                         style="margin: 0; flex-shrink: 0;">
-                                    Power, P<sub>4</sub> (kW)
+                                    Power, P<sub>4</sub> (<span data-unit="power">kW</span>)
                                 </label>
                                 <input type="number" id="power-4" step="any" placeholder="Power in kW"
                                     title="Power of Gear 4 in kW">
@@ -3125,7 +3162,7 @@
                             </select>
                         </div>
                         <div class="input-group">
-                            <label for="oil-temp">Operating Oil Temperature (&deg;C)</label>
+                            <label for="oil-temp">Operating Oil Temperature (<span data-unit="temp">&deg;C</span>)</label>
                             <input type="number" id="oil-temp" step="any" value="70" placeholder="e.g., 70"
                                 title="Steady-state operating sump/injection oil temperature in °C">
                         </div>
@@ -3233,6 +3270,8 @@
                                     style="font-size: 0.75rem; color: #adb5bd; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
                                     <span><span style="color: #e74c3c; font-weight: bold;">&mdash;&mdash;</span> Tip
                                         (d<sub>a</sub>)</span>
+                                    <span><span style="color: #ff8c00; font-weight: bold;">&mdash;&mdash;</span> Active Root
+                                        (d<sub>Nf</sub>)</span>
                                     <span><span style="color: #f1c40f; font-weight: bold;">&mdash;&mdash;</span> Form
                                         (d<sub>Ff</sub>)</span>
                                     <span><span style="color: #9b59b6; font-weight: bold;">&mdash;&mdash;</span> Base
@@ -3267,6 +3306,8 @@
                                     style="font-size: 0.75rem; color: #adb5bd; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
                                     <span><span style="color: #e74c3c; font-weight: bold;">&mdash;&mdash;</span> Tip
                                         (d<sub>a</sub>)</span>
+                                    <span><span style="color: #ff8c00; font-weight: bold;">&mdash;&mdash;</span> Active Root
+                                        (d<sub>Nf</sub>)</span>
                                     <span><span style="color: #f1c40f; font-weight: bold;">&mdash;&mdash;</span> Form
                                         (d<sub>Ff</sub>)</span>
                                     <span><span style="color: #9b59b6; font-weight: bold;">&mdash;&mdash;</span> Base
@@ -3301,6 +3342,8 @@
                                     style="font-size: 0.75rem; color: #adb5bd; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
                                     <span><span style="color: #e74c3c; font-weight: bold;">&mdash;&mdash;</span> Tip
                                         (d<sub>a</sub>)</span>
+                                    <span><span style="color: #ff8c00; font-weight: bold;">&mdash;&mdash;</span> Active Root
+                                        (d<sub>Nf</sub>)</span>
                                     <span><span style="color: #f1c40f; font-weight: bold;">&mdash;&mdash;</span> Form
                                         (d<sub>Ff</sub>)</span>
                                     <span><span style="color: #9b59b6; font-weight: bold;">&mdash;&mdash;</span> Base
@@ -3335,6 +3378,8 @@
                                     style="font-size: 0.75rem; color: #adb5bd; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
                                     <span><span style="color: #e74c3c; font-weight: bold;">&mdash;&mdash;</span> Tip
                                         (d<sub>a</sub>)</span>
+                                    <span><span style="color: #ff8c00; font-weight: bold;">&mdash;&mdash;</span> Active Root
+                                        (d<sub>Nf</sub>)</span>
                                     <span><span style="color: #f1c40f; font-weight: bold;">&mdash;&mdash;</span> Form
                                         (d<sub>Ff</sub>)</span>
                                     <span><span style="color: #9b59b6; font-weight: bold;">&mdash;&mdash;</span> Base
@@ -3693,7 +3738,7 @@
                         <div class="input-group">
                             <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                                 <input type="checkbox" id="mod-sens-manual-check" style="width: auto; cursor: pointer;">
-                                <span>Manual Profile Sens. Tol. (&plusmn;&mu;m)</span>
+                                <span>Manual Profile Sens. Tol. (&plusmn;<span data-unit="micro">&mu;m</span>)</span>
                             </label>
                             <input type="number" id="mod-sens-manual-val" min="0" step="0.5"
                                 placeholder="Auto: max(40% ffαT, 2.5 µm)" disabled
@@ -3702,7 +3747,7 @@
                         <div class="input-group">
                             <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                                 <input type="checkbox" id="mod-helix-sens-manual-check" style="width: auto; cursor: pointer;">
-                                <span>Manual Helix Sens. Tol. (&plusmn;&mu;m)</span>
+                                <span>Manual Helix Sens. Tol. (&plusmn;<span data-unit="micro">&mu;m</span>)</span>
                             </label>
                             <input type="number" id="mod-helix-sens-manual-val" min="0" step="0.5"
                                 placeholder="Auto: max(40% ffβT, 2.5 µm)" disabled
@@ -3712,7 +3757,7 @@
                             <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                                 <input type="checkbox" id="mod-misalign-manual-check"
                                     style="width: auto; cursor: pointer;">
-                                <span>Manual Misalignment (&mu;m)</span>
+                                <span>Manual Misalignment (<span data-unit="micro">&mu;m</span>)</span>
                             </label>
                             <input type="number" id="mod-misalign-manual-val" min="0" step="0.5"
                                 placeholder="Auto: ISO 6336-1 (fsh + fma)" disabled
@@ -3743,19 +3788,19 @@
                                 </select>
                             </div>
                             <div id="mod-none-note-1" class="mod-none-note hidden">
-                                Unmodified profile (&Delta;C = 0 &mu;m). Mating gear must provide required relief.
+                                Unmodified profile (&Delta;C = 0 <span data-unit="micro">&mu;m</span>). Mating gear must provide required relief.
                             </div>
                             <div id="mod-tip-group-1" class="mod-param-group">
                                 <div class="input-group">
                                     <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                                         <input type="checkbox" id="mod-tip-en-1" checked
                                             style="width: auto; cursor: pointer;">
-                                        <span>Tip Relief, C<sub>a1</sub> (&mu;m)</span>
+                                        <span>Tip Relief, C<sub>a1</sub> (<span data-unit="micro">&mu;m</span>)</span>
                                     </label>
                                     <input type="number" id="mod-ca-1" min="0" step="0.5" value="0">
                                 </div>
                                 <div class="input-group">
-                                    <label for="mod-dca-1">Tip Start Dia., d<sub>Ca1</sub> (mm) <span class="mod-hint"
+                                    <label for="mod-dca-1">Tip Start Dia., d<sub>Ca1</sub> (<span data-unit="length">mm</span>) <span class="mod-hint"
                                             id="mod-hpstc-hint-1">(Default: HPSTC)</span></label>
                                     <input type="number" id="mod-dca-1" min="0" step="any" placeholder="Auto (HPSTC)">
                                 </div>
@@ -3765,23 +3810,23 @@
                                     <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                                         <input type="checkbox" id="mod-root-en-1" checked
                                             style="width: auto; cursor: pointer;">
-                                        <span>Root Relief, C<sub>f1</sub> (&mu;m)</span>
+                                        <span>Root Relief, C<sub>f1</sub> (<span data-unit="micro">&mu;m</span>)</span>
                                     </label>
                                     <input type="number" id="mod-cf-1" min="0" step="0.5" value="0">
                                 </div>
                                 <div class="input-group">
-                                    <label for="mod-dcf-1">Root Start Dia., d<sub>Cf1</sub> (mm) <span class="mod-hint"
+                                    <label for="mod-dcf-1">Root Start Dia., d<sub>Cf1</sub> (<span data-unit="length">mm</span>) <span class="mod-hint"
                                             id="mod-lpstc-hint-1">(Default: LPSTC)</span></label>
                                     <input type="number" id="mod-dcf-1" min="0" step="any" placeholder="Auto (LPSTC)">
                                 </div>
                             </div>
                             <div id="mod-crown-group-1" class="mod-param-group hidden">
                                 <div class="input-group">
-                                    <label for="mod-crown-1">Profile Crown, C<sub>&alpha;1</sub> (&mu;m)</label>
+                                    <label for="mod-crown-1">Profile Crown, C<sub>&alpha;1</sub> (<span data-unit="micro">&mu;m</span>)</label>
                                     <input type="number" id="mod-crown-1" min="0" step="0.5" value="0">
                                 </div>
                                 <div class="input-group">
-                                    <label for="mod-dcrown-1">Crown Apex Dia., d<sub>C&alpha;1</sub> (mm) <span
+                                    <label for="mod-dcrown-1">Crown Apex Dia., d<sub>C&alpha;1</sub> (<span data-unit="length">mm</span>) <span
                                             class="mod-hint" id="mod-crown-hint-1">(Default: Mid-Roll)</span></label>
                                     <input type="number" id="mod-dcrown-1" min="0" step="any"
                                         placeholder="Auto (Centered)">
@@ -3802,19 +3847,19 @@
                                 </select>
                             </div>
                             <div id="mod-none-note-2" class="mod-none-note hidden">
-                                Unmodified profile (&Delta;C = 0 &mu;m). Mating gear must provide required relief.
+                                Unmodified profile (&Delta;C = 0 <span data-unit="micro">&mu;m</span>). Mating gear must provide required relief.
                             </div>
                             <div id="mod-tip-group-2" class="mod-param-group">
                                 <div class="input-group">
                                     <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                                         <input type="checkbox" id="mod-tip-en-2" checked
                                             style="width: auto; cursor: pointer;">
-                                        <span>Tip Relief, C<sub>a2</sub> (&mu;m)</span>
+                                        <span>Tip Relief, C<sub>a2</sub> (<span data-unit="micro">&mu;m</span>)</span>
                                     </label>
                                     <input type="number" id="mod-ca-2" min="0" step="0.5" value="0">
                                 </div>
                                 <div class="input-group">
-                                    <label for="mod-dca-2">Tip Start Dia., d<sub>Ca2</sub> (mm) <span class="mod-hint"
+                                    <label for="mod-dca-2">Tip Start Dia., d<sub>Ca2</sub> (<span data-unit="length">mm</span>) <span class="mod-hint"
                                             id="mod-hpstc-hint-2">(Default: HPSTC)</span></label>
                                     <input type="number" id="mod-dca-2" min="0" step="any" placeholder="Auto (HPSTC)">
                                 </div>
@@ -3824,23 +3869,23 @@
                                     <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                                         <input type="checkbox" id="mod-root-en-2" checked
                                             style="width: auto; cursor: pointer;">
-                                        <span>Root Relief, C<sub>f2</sub> (&mu;m)</span>
+                                        <span>Root Relief, C<sub>f2</sub> (<span data-unit="micro">&mu;m</span>)</span>
                                     </label>
                                     <input type="number" id="mod-cf-2" min="0" step="0.5" value="0">
                                 </div>
                                 <div class="input-group">
-                                    <label for="mod-dcf-2">Root Start Dia., d<sub>Cf2</sub> (mm) <span class="mod-hint"
+                                    <label for="mod-dcf-2">Root Start Dia., d<sub>Cf2</sub> (<span data-unit="length">mm</span>) <span class="mod-hint"
                                             id="mod-lpstc-hint-2">(Default: LPSTC)</span></label>
                                     <input type="number" id="mod-dcf-2" min="0" step="any" placeholder="Auto (LPSTC)">
                                 </div>
                             </div>
                             <div id="mod-crown-group-2" class="mod-param-group hidden">
                                 <div class="input-group">
-                                    <label for="mod-crown-2">Profile Crown, C<sub>&alpha;2</sub> (&mu;m)</label>
+                                    <label for="mod-crown-2">Profile Crown, C<sub>&alpha;2</sub> (<span data-unit="micro">&mu;m</span>)</label>
                                     <input type="number" id="mod-crown-2" min="0" step="0.5" value="0">
                                 </div>
                                 <div class="input-group">
-                                    <label for="mod-dcrown-2">Crown Apex Dia., d<sub>C&alpha;2</sub> (mm) <span
+                                    <label for="mod-dcrown-2">Crown Apex Dia., d<sub>C&alpha;2</sub> (<span data-unit="length">mm</span>) <span
                                             class="mod-hint" id="mod-crown-hint-2">(Default: Mid-Roll)</span></label>
                                     <input type="number" id="mod-dcrown-2" min="0" step="any"
                                         placeholder="Auto (Centered)">
@@ -3861,19 +3906,19 @@
                                 </select>
                             </div>
                             <div id="mod-none-note-3" class="mod-none-note hidden">
-                                Unmodified profile (&Delta;C = 0 &mu;m). Mating gear must provide required relief.
+                                Unmodified profile (&Delta;C = 0 <span data-unit="micro">&mu;m</span>). Mating gear must provide required relief.
                             </div>
                             <div id="mod-tip-group-3" class="mod-param-group">
                                 <div class="input-group">
                                     <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                                         <input type="checkbox" id="mod-tip-en-3" checked
                                             style="width: auto; cursor: pointer;">
-                                        <span>Tip Relief, C<sub>a3</sub> (&mu;m)</span>
+                                        <span>Tip Relief, C<sub>a3</sub> (<span data-unit="micro">&mu;m</span>)</span>
                                     </label>
                                     <input type="number" id="mod-ca-3" min="0" step="0.5" value="0">
                                 </div>
                                 <div class="input-group">
-                                    <label for="mod-dca-3">Tip Start Dia., d<sub>Ca3</sub> (mm) <span class="mod-hint"
+                                    <label for="mod-dca-3">Tip Start Dia., d<sub>Ca3</sub> (<span data-unit="length">mm</span>) <span class="mod-hint"
                                             id="mod-hpstc-hint-3">(Default: HPSTC)</span></label>
                                     <input type="number" id="mod-dca-3" min="0" step="any" placeholder="Auto (HPSTC)">
                                 </div>
@@ -3883,23 +3928,23 @@
                                     <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                                         <input type="checkbox" id="mod-root-en-3" checked
                                             style="width: auto; cursor: pointer;">
-                                        <span>Root Relief, C<sub>f3</sub> (&mu;m)</span>
+                                        <span>Root Relief, C<sub>f3</sub> (<span data-unit="micro">&mu;m</span>)</span>
                                     </label>
                                     <input type="number" id="mod-cf-3" min="0" step="0.5" value="0">
                                 </div>
                                 <div class="input-group">
-                                    <label for="mod-dcf-3">Root Start Dia., d<sub>Cf3</sub> (mm) <span class="mod-hint"
+                                    <label for="mod-dcf-3">Root Start Dia., d<sub>Cf3</sub> (<span data-unit="length">mm</span>) <span class="mod-hint"
                                             id="mod-lpstc-hint-3">(Default: LPSTC)</span></label>
                                     <input type="number" id="mod-dcf-3" min="0" step="any" placeholder="Auto (LPSTC)">
                                 </div>
                             </div>
                             <div id="mod-crown-group-3" class="mod-param-group hidden">
                                 <div class="input-group">
-                                    <label for="mod-crown-3">Profile Crown, C<sub>&alpha;3</sub> (&mu;m)</label>
+                                    <label for="mod-crown-3">Profile Crown, C<sub>&alpha;3</sub> (<span data-unit="micro">&mu;m</span>)</label>
                                     <input type="number" id="mod-crown-3" min="0" step="0.5" value="0">
                                 </div>
                                 <div class="input-group">
-                                    <label for="mod-dcrown-3">Crown Apex Dia., d<sub>C&alpha;3</sub> (mm) <span
+                                    <label for="mod-dcrown-3">Crown Apex Dia., d<sub>C&alpha;3</sub> (<span data-unit="length">mm</span>) <span
                                             class="mod-hint" id="mod-crown-hint-3">(Default: Mid-Roll)</span></label>
                                     <input type="number" id="mod-dcrown-3" min="0" step="any"
                                         placeholder="Auto (Centered)">
@@ -3920,19 +3965,19 @@
                                 </select>
                             </div>
                             <div id="mod-none-note-4" class="mod-none-note hidden">
-                                Unmodified profile (&Delta;C = 0 &mu;m). Mating gear must provide required relief.
+                                Unmodified profile (&Delta;C = 0 <span data-unit="micro">&mu;m</span>). Mating gear must provide required relief.
                             </div>
                             <div id="mod-tip-group-4" class="mod-param-group">
                                 <div class="input-group">
                                     <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                                         <input type="checkbox" id="mod-tip-en-4" checked
                                             style="width: auto; cursor: pointer;">
-                                        <span>Tip Relief, C<sub>a4</sub> (&mu;m)</span>
+                                        <span>Tip Relief, C<sub>a4</sub> (<span data-unit="micro">&mu;m</span>)</span>
                                     </label>
                                     <input type="number" id="mod-ca-4" min="0" step="0.5" value="0">
                                 </div>
                                 <div class="input-group">
-                                    <label for="mod-dca-4">Tip Start Dia., d<sub>Ca4</sub> (mm) <span class="mod-hint"
+                                    <label for="mod-dca-4">Tip Start Dia., d<sub>Ca4</sub> (<span data-unit="length">mm</span>) <span class="mod-hint"
                                             id="mod-hpstc-hint-4">(Default: HPSTC)</span></label>
                                     <input type="number" id="mod-dca-4" min="0" step="any" placeholder="Auto (HPSTC)">
                                 </div>
@@ -3942,23 +3987,23 @@
                                     <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                                         <input type="checkbox" id="mod-root-en-4" checked
                                             style="width: auto; cursor: pointer;">
-                                        <span>Root Relief, C<sub>f4</sub> (&mu;m)</span>
+                                        <span>Root Relief, C<sub>f4</sub> (<span data-unit="micro">&mu;m</span>)</span>
                                     </label>
                                     <input type="number" id="mod-cf-4" min="0" step="0.5" value="0">
                                 </div>
                                 <div class="input-group">
-                                    <label for="mod-dcf-4">Root Start Dia., d<sub>Cf4</sub> (mm) <span class="mod-hint"
+                                    <label for="mod-dcf-4">Root Start Dia., d<sub>Cf4</sub> (<span data-unit="length">mm</span>) <span class="mod-hint"
                                             id="mod-lpstc-hint-4">(Default: LPSTC)</span></label>
                                     <input type="number" id="mod-dcf-4" min="0" step="any" placeholder="Auto (LPSTC)">
                                 </div>
                             </div>
                             <div id="mod-crown-group-4" class="mod-param-group hidden">
                                 <div class="input-group">
-                                    <label for="mod-crown-4">Profile Crown, C<sub>&alpha;4</sub> (&mu;m)</label>
+                                    <label for="mod-crown-4">Profile Crown, C<sub>&alpha;4</sub> (<span data-unit="micro">&mu;m</span>)</label>
                                     <input type="number" id="mod-crown-4" min="0" step="0.5" value="0">
                                 </div>
                                 <div class="input-group">
-                                    <label for="mod-dcrown-4">Crown Apex Dia., d<sub>C&alpha;4</sub> (mm) <span
+                                    <label for="mod-dcrown-4">Crown Apex Dia., d<sub>C&alpha;4</sub> (<span data-unit="length">mm</span>) <span
                                             class="mod-hint" id="mod-crown-hint-4">(Default: Mid-Roll)</span></label>
                                     <input type="number" id="mod-dcrown-4" min="0" step="any"
                                         placeholder="Auto (Centered)">
@@ -3986,25 +4031,25 @@
                             <div id="mod-helix-none-note-1" class="mod-none-note">No lead modification applied.</div>
                             <div id="mod-helix-crown-group-1" class="mod-param-group hidden">
                                 <div class="input-group">
-                                    <label for="mod-cbeta-1">Helix Crown, C<sub>&beta;1</sub> (&mu;m)</label>
+                                    <label for="mod-cbeta-1">Helix Crown, C<sub>&beta;1</sub> (<span data-unit="micro">&mu;m</span>)</label>
                                     <input type="number" id="mod-cbeta-1" min="0" step="0.5" value="0"
                                         title="Parabolic lead crowning at both facewidth ends (microns).">
                                 </div>
                             </div>
                             <div id="mod-helix-slope-group-1" class="mod-param-group hidden">
                                 <div class="input-group">
-                                    <label for="mod-chbeta-1">Helix Slope / Taper, C<sub>H&beta;1</sub> (&mu;m)</label>
+                                    <label for="mod-chbeta-1">Helix Slope / Taper, C<sub>H&beta;1</sub> (<span data-unit="micro">&mu;m</span>)</label>
                                     <input type="number" id="mod-chbeta-1" step="0.5" value="0"
                                         title="Linear lead correction across facewidth (positive opposes elastic shaft misalignment).">
                                 </div>
                             </div>
                             <div id="mod-helix-end-group-1" class="mod-param-group hidden">
                                 <div class="input-group">
-                                    <label for="mod-cend-1">End Relief, C<sub>end1</sub> (&mu;m)</label>
+                                    <label for="mod-cend-1">End Relief, C<sub>end1</sub> (<span data-unit="micro">&mu;m</span>)</label>
                                     <input type="number" id="mod-cend-1" min="0" step="0.5" value="0">
                                 </div>
                                 <div class="input-group">
-                                    <label for="mod-lend-1">End Relief Length, l<sub>end1</sub> (mm)</label>
+                                    <label for="mod-lend-1">End Relief Length, l<sub>end1</sub> (<span data-unit="length">mm</span>)</label>
                                     <input type="number" id="mod-lend-1" min="0" step="any"
                                         placeholder="Auto (15% of b)">
                                 </div>
@@ -4026,23 +4071,23 @@
                             <div id="mod-helix-none-note-2" class="mod-none-note">No lead modification applied.</div>
                             <div id="mod-helix-crown-group-2" class="mod-param-group hidden">
                                 <div class="input-group">
-                                    <label for="mod-cbeta-2">Helix Crown, C<sub>&beta;2</sub> (&mu;m)</label>
+                                    <label for="mod-cbeta-2">Helix Crown, C<sub>&beta;2</sub> (<span data-unit="micro">&mu;m</span>)</label>
                                     <input type="number" id="mod-cbeta-2" min="0" step="0.5" value="0">
                                 </div>
                             </div>
                             <div id="mod-helix-slope-group-2" class="mod-param-group hidden">
                                 <div class="input-group">
-                                    <label for="mod-chbeta-2">Helix Slope / Taper, C<sub>H&beta;2</sub> (&mu;m)</label>
+                                    <label for="mod-chbeta-2">Helix Slope / Taper, C<sub>H&beta;2</sub> (<span data-unit="micro">&mu;m</span>)</label>
                                     <input type="number" id="mod-chbeta-2" step="0.5" value="0">
                                 </div>
                             </div>
                             <div id="mod-helix-end-group-2" class="mod-param-group hidden">
                                 <div class="input-group">
-                                    <label for="mod-cend-2">End Relief, C<sub>end2</sub> (&mu;m)</label>
+                                    <label for="mod-cend-2">End Relief, C<sub>end2</sub> (<span data-unit="micro">&mu;m</span>)</label>
                                     <input type="number" id="mod-cend-2" min="0" step="0.5" value="0">
                                 </div>
                                 <div class="input-group">
-                                    <label for="mod-lend-2">End Relief Length, l<sub>end2</sub> (mm)</label>
+                                    <label for="mod-lend-2">End Relief Length, l<sub>end2</sub> (<span data-unit="length">mm</span>)</label>
                                     <input type="number" id="mod-lend-2" min="0" step="any"
                                         placeholder="Auto (15% of b)">
                                 </div>
@@ -4064,23 +4109,23 @@
                             <div id="mod-helix-none-note-3" class="mod-none-note">No lead modification applied.</div>
                             <div id="mod-helix-crown-group-3" class="mod-param-group hidden">
                                 <div class="input-group">
-                                    <label for="mod-cbeta-3">Helix Crown, C<sub>&beta;3</sub> (&mu;m)</label>
+                                    <label for="mod-cbeta-3">Helix Crown, C<sub>&beta;3</sub> (<span data-unit="micro">&mu;m</span>)</label>
                                     <input type="number" id="mod-cbeta-3" min="0" step="0.5" value="0">
                                 </div>
                             </div>
                             <div id="mod-helix-slope-group-3" class="mod-param-group hidden">
                                 <div class="input-group">
-                                    <label for="mod-chbeta-3">Helix Slope / Taper, C<sub>H&beta;3</sub> (&mu;m)</label>
+                                    <label for="mod-chbeta-3">Helix Slope / Taper, C<sub>H&beta;3</sub> (<span data-unit="micro">&mu;m</span>)</label>
                                     <input type="number" id="mod-chbeta-3" step="0.5" value="0">
                                 </div>
                             </div>
                             <div id="mod-helix-end-group-3" class="mod-param-group hidden">
                                 <div class="input-group">
-                                    <label for="mod-cend-3">End Relief, C<sub>end3</sub> (&mu;m)</label>
+                                    <label for="mod-cend-3">End Relief, C<sub>end3</sub> (<span data-unit="micro">&mu;m</span>)</label>
                                     <input type="number" id="mod-cend-3" min="0" step="0.5" value="0">
                                 </div>
                                 <div class="input-group">
-                                    <label for="mod-lend-3">End Relief Length, l<sub>end3</sub> (mm)</label>
+                                    <label for="mod-lend-3">End Relief Length, l<sub>end3</sub> (<span data-unit="length">mm</span>)</label>
                                     <input type="number" id="mod-lend-3" min="0" step="any"
                                         placeholder="Auto (15% of b)">
                                 </div>
@@ -4102,23 +4147,23 @@
                             <div id="mod-helix-none-note-4" class="mod-none-note">No lead modification applied.</div>
                             <div id="mod-helix-crown-group-4" class="mod-param-group hidden">
                                 <div class="input-group">
-                                    <label for="mod-cbeta-4">Helix Crown, C<sub>&beta;4</sub> (&mu;m)</label>
+                                    <label for="mod-cbeta-4">Helix Crown, C<sub>&beta;4</sub> (<span data-unit="micro">&mu;m</span>)</label>
                                     <input type="number" id="mod-cbeta-4" min="0" step="0.5" value="0">
                                 </div>
                             </div>
                             <div id="mod-helix-slope-group-4" class="mod-param-group hidden">
                                 <div class="input-group">
-                                    <label for="mod-chbeta-4">Helix Slope / Taper, C<sub>H&beta;4</sub> (&mu;m)</label>
+                                    <label for="mod-chbeta-4">Helix Slope / Taper, C<sub>H&beta;4</sub> (<span data-unit="micro">&mu;m</span>)</label>
                                     <input type="number" id="mod-chbeta-4" step="0.5" value="0">
                                 </div>
                             </div>
                             <div id="mod-helix-end-group-4" class="mod-param-group hidden">
                                 <div class="input-group">
-                                    <label for="mod-cend-4">End Relief, C<sub>end4</sub> (&mu;m)</label>
+                                    <label for="mod-cend-4">End Relief, C<sub>end4</sub> (<span data-unit="micro">&mu;m</span>)</label>
                                     <input type="number" id="mod-cend-4" min="0" step="0.5" value="0">
                                 </div>
                                 <div class="input-group">
-                                    <label for="mod-lend-4">End Relief Length, l<sub>end4</sub> (mm)</label>
+                                    <label for="mod-lend-4">End Relief Length, l<sub>end4</sub> (<span data-unit="length">mm</span>)</label>
                                     <input type="number" id="mod-lend-4" min="0" step="any"
                                         placeholder="Auto (15% of b)">
                                 </div>
@@ -4302,6 +4347,7 @@
         <div id="sliding-popover-body"></div>
     </div>
 
+    <script src="units.js"></script>
     <script src="ISO-21771.js"></script>
     <script src="ISO-1328.js"></script>
     <script src="ISO-6336-1.js"></script>

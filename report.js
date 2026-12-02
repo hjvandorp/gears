@@ -5,6 +5,16 @@
 function generateReport(currentPower) {
     const projNameInput = document.getElementById('project-name').value.trim();
     const reportTitle = projNameInput ? `Report - ${projNameInput}` : 'Gear Design Calculation Report';
+    const isUS = (typeof Units !== 'undefined' && Units && Units.isUS());
+    const lenUnit = isUS ? 'in' : 'mm';
+    const microUnit = isUS ? 'mil' : '&mu;m';
+    const torqueUnit = isUS ? 'lbf-ft' : 'Nm';
+    const powerUnit = isUS ? 'hp' : 'kW';
+    const tempUnit = isUS ? '&deg;F' : '&deg;C';
+    const fmtMu1 = v => `${Units ? Units.formatNum(v, 'micro', 1) : v.toFixed(1)} ${microUnit}`;
+    const fmtMu2 = v => `${Units ? Units.formatNum(v, 'micro', 2) : v.toFixed(2)} ${microUnit}`;
+    const fmtForce = v => Units ? Units.format(v, 'force', 1) : `${v.toFixed(1)} N`;
+    const fmtStiff = v => Units ? `${Units.formatNum(v, 'stiffness', 2)} ${Units.htmlLabel('stiffness')}` : `${v.toFixed(2)} N/(mm&middot;&mu;m)`;
 
     const reportContent = `
         <!DOCTYPE html>
@@ -49,21 +59,29 @@ function generateReport(currentPower) {
                 
                 <h2>1. Basic Data Results</h2>
                 <div class="data-row">
+                    <span class="data-label">Unit System:</span>
+                    <span class="data-val">${isUS ? 'US Customary (in, P<sub>nd</sub>, mil, lbf-ft, hp, ksi)' : 'Metric (mm, m<sub>n</sub>, &mu;m, Nm, kW, MPa)'}</span>
+                </div>
+                <div class="data-row">
                     <span class="data-label">Configuration:</span>
                     <span class="data-val">${document.getElementById('gear-config')?.options[document.getElementById('gear-config').selectedIndex]?.text || '-'}</span>
+                </div>
+                <div class="data-row">
+                    <span class="data-label">${isUS ? 'Normal Diametral Pitch (P<sub>nd</sub>):' : 'Normal Module (m<sub>n</sub>):'}</span>
+                    <span class="data-val">${document.getElementById('module')?.value ? `${document.getElementById('module').value} ${isUS ? '1/in' : 'mm'}` : '-'}</span>
                 </div>
                 ${(() => {
             const config = document.getElementById('gear-config').value;
             let cdHTML = '';
             if (config === 'pair' || config === 'planetary') {
-                cdHTML += `<div class="data-row"><span class="data-label">Working Center Distance (a<sub>w</sub>):</span><span class="data-val">${document.getElementById('aw1').value || '-'} mm</span></div>`;
+                cdHTML += `<div class="data-row"><span class="data-label">Working Center Distance (a<sub>w</sub>):</span><span class="data-val">${document.getElementById('aw1').value || '-'} ${lenUnit}</span></div>`;
             } else if (config === '3-train') {
-                cdHTML += `<div class="data-row"><span class="data-label">Working Center Distance, Gear 1-2 (a<sub>w,12</sub>):</span><span class="data-val">${document.getElementById('aw1').value || '-'} mm</span></div>`;
-                cdHTML += `<div class="data-row"><span class="data-label">Working Center Distance, Gear 2-3 (a<sub>w,23</sub>):</span><span class="data-val">${document.getElementById('aw2').value || '-'} mm</span></div>`;
+                cdHTML += `<div class="data-row"><span class="data-label">Working Center Distance, Gear 1-2 (a<sub>w,12</sub>):</span><span class="data-val">${document.getElementById('aw1').value || '-'} ${lenUnit}</span></div>`;
+                cdHTML += `<div class="data-row"><span class="data-label">Working Center Distance, Gear 2-3 (a<sub>w,23</sub>):</span><span class="data-val">${document.getElementById('aw2').value || '-'} ${lenUnit}</span></div>`;
             } else if (config === '4-train') {
-                cdHTML += `<div class="data-row"><span class="data-label">Working Center Distance, Gear 1-2 (a<sub>w,12</sub>):</span><span class="data-val">${document.getElementById('aw1').value || '-'} mm</span></div>`;
-                cdHTML += `<div class="data-row"><span class="data-label">Working Center Distance, Gear 2-3 (a<sub>w,23</sub>):</span><span class="data-val">${document.getElementById('aw2').value || '-'} mm</span></div>`;
-                cdHTML += `<div class="data-row"><span class="data-label">Working Center Distance, Gear 3-4 (a<sub>w,34</sub>):</span><span class="data-val">${document.getElementById('aw3').value || '-'} mm</span></div>`;
+                cdHTML += `<div class="data-row"><span class="data-label">Working Center Distance, Gear 1-2 (a<sub>w,12</sub>):</span><span class="data-val">${document.getElementById('aw1').value || '-'} ${lenUnit}</span></div>`;
+                cdHTML += `<div class="data-row"><span class="data-label">Working Center Distance, Gear 2-3 (a<sub>w,23</sub>):</span><span class="data-val">${document.getElementById('aw2').value || '-'} ${lenUnit}</span></div>`;
+                cdHTML += `<div class="data-row"><span class="data-label">Working Center Distance, Gear 3-4 (a<sub>w,34</sub>):</span><span class="data-val">${document.getElementById('aw3').value || '-'} ${lenUnit}</span></div>`;
             }
             return cdHTML;
         })()}
@@ -102,11 +120,15 @@ function generateReport(currentPower) {
                                 <h4 style="margin: 0 0 5px 0; color: #0056b3;">${title}</h4>
                                 <div class="data-row" style="border:none; padding: 2px 0;"><span class="data-label">Teeth (z<sub>${i}</sub>):</span> <span class="data-val">${z}</span></div>
                                 <div class="data-row" style="border:none; padding: 2px 0;"><span class="data-label">Reference Diameter (d<sub>${i}</sub>):</span> <span class="data-val">${d}</span></div>
+                                <div class="data-row" style="border:none; padding: 2px 0; align-items: flex-start;"><span class="data-label">Operating Pitch Diameter (d<sub>w${i}</sub>):</span> <span class="data-val" style="text-align: right;">${(() => {
+                        const dwOut = document.getElementById('dw' + i + '-out');
+                        return (dwOut && dwOut.textContent !== '--') ? dwOut.innerHTML : '-';
+                    })()}</span></div>
                                 <div class="data-row" style="border:none; padding: 2px 0;"><span class="data-label">Base Diameter (d<sub>b${i}</sub>):</span> <span class="data-val">${(() => {
                         const dbOut = document.getElementById('db' + i + '-out');
                         return (dbOut && dbOut.textContent !== '--') ? dbOut.textContent : '-';
                     })()}</span></div>
-                                <div class="data-row" style="border:none; padding: 2px 0;"><span class="data-label">Facewidth (b<sub>${i}</sub>):</span> <span class="data-val">${b} mm</span></div>
+                                <div class="data-row" style="border:none; padding: 2px 0;"><span class="data-label">Facewidth (b<sub>${i}</sub>):</span> <span class="data-val">${b} ${lenUnit}</span></div>
                                 <div class="data-row" style="border:none; padding: 2px 0;"><span class="data-label">Profile Shift (x<sub>${i}</sub>):</span> <span class="data-val">${x}</span></div>
                             </div>
                         `;
@@ -117,7 +139,7 @@ function generateReport(currentPower) {
                 <h2>3. Profile Parameters</h2>
                 ${(() => {
             const config = document.getElementById('gear-config').value;
-            const mn = parseFloat(document.getElementById('module')?.value) || 0;
+            const mn = (typeof Units !== 'undefined' && Units) ? (Units.readInputMetric('module', 'pitch') || 0) : (parseFloat(document.getElementById('module')?.value) || 0);
             let gearsCount = 2;
             if (config === 'planetary' || config === '3-train') gearsCount = 3;
             if (config === '4-train') gearsCount = 4;
@@ -136,8 +158,9 @@ function generateReport(currentPower) {
                 const dedC = document.getElementById('dedendum-coeff-' + i)?.value || '-';
                 const rtC = document.getElementById('root-radius-coeff-' + i)?.value || '-';
                 const tipAVal = parseFloat(document.getElementById('tip-alteration-' + i)?.value);
-                const tipAMm = !isNaN(tipAVal) ? tipAVal.toFixed(3) + ' mm' : '-';
-                const tipK = document.getElementById('tip-alteration-coeff-' + i)?.textContent || (!isNaN(tipAVal) && mn > 0 ? (tipAVal / mn).toFixed(4) : '-');
+                const tipADisp = !isNaN(tipAVal) ? `${tipAVal.toFixed(isUS ? 4 : 3)} ${lenUnit}` : '-';
+                const tipAMm = (typeof Units !== 'undefined' && Units) ? Units.readInputMetric('tip-alteration-' + i, 'length') : tipAVal;
+                const tipK = document.getElementById('tip-alteration-coeff-' + i)?.textContent || (!isNaN(tipAMm) && mn > 0 ? (tipAMm / mn).toFixed(4) : '-');
                 const cutterTeeth = document.getElementById('cutter-teeth-' + i)?.value || '-';
 
                 profHTML += `
@@ -149,7 +172,7 @@ function generateReport(currentPower) {
                                 <div class="data-row" style="border:none; padding: 2px 0;"><span class="data-label">Addendum Coeff:</span> <span class="data-val">${addC}</span></div>
                                 <div class="data-row" style="border:none; padding: 2px 0;"><span class="data-label">Dedendum Coeff:</span> <span class="data-val">${dedC}</span></div>
                                 <div class="data-row" style="border:none; padding: 2px 0;"><span class="data-label">Root Radius Coeff.:</span> <span class="data-val">${rtC}</span></div>
-                                <div class="data-row" style="border:none; padding: 2px 0;"><span class="data-label">Tip Alteration (k&middot;m<sub>n</sub>):</span> <span class="data-val">${tipAMm}</span></div>
+                                <div class="data-row" style="border:none; padding: 2px 0;"><span class="data-label">${isUS ? 'Tip Alteration (k/P<sub>nd</sub>):' : 'Tip Alteration (k&middot;m<sub>n</sub>):'}</span> <span class="data-val">${tipADisp}</span></div>
                                 <div class="data-row" style="border:none; padding: 2px 0;"><span class="data-label">Tip Alteration Coefficient (k):</span> <span class="data-val">${tipK}</span></div>
                             </div>
                         `;
@@ -182,7 +205,7 @@ function generateReport(currentPower) {
                 const sigF = sigFOut ? sigFOut.textContent : '--';
 
                 const chdInput = document.getElementById('chd-' + i);
-                const chdVal = (chdInput && chdInput.value !== '') ? `${chdInput.value} mm` : 'Auto (0.2 × mn)';
+                const chdVal = (chdInput && chdInput.value !== '') ? `${chdInput.value} ${lenUnit}` : (isUS ? 'Auto (0.2 / Pnd)' : 'Auto (0.2 × mn)');
 
                 const coreHardInput = document.getElementById('core-hard-' + i);
                 const coreHardVal = (coreHardInput && coreHardInput.value !== '') ? `${coreHardInput.value} HV` : '350 HV (Default)';
@@ -209,7 +232,7 @@ function generateReport(currentPower) {
             if (config === '4-train') gearsCount = 4;
             const refGearVal = (document.querySelector('input[name="reference-gear"]:checked') || {}).value || '1';
             let opHTML = '<table style="width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 0.95rem;">';
-            opHTML += '<thead><tr style="border-bottom: 1px solid #ccc; text-align: left;"><th style="padding: 4px;">Gear</th><th style="padding: 4px;">Speed (RPM)</th><th style="padding: 4px;">Torque (Nm)</th><th style="padding: 4px;">Power (kW)</th><th style="padding: 4px;">Role</th></tr></thead><tbody>';
+            opHTML += `<thead><tr style="border-bottom: 1px solid #ccc; text-align: left;"><th style="padding: 4px;">Gear</th><th style="padding: 4px;">Speed (RPM)</th><th style="padding: 4px;">Torque (${torqueUnit})</th><th style="padding: 4px;">Power (${powerUnit})</th><th style="padding: 4px;">Role</th></tr></thead><tbody>`;
             for (let i = 1; i <= gearsCount; i++) {
                 const isRef = String(i) === String(refGearVal);
                 let title = `Gear ${i}`;
@@ -242,7 +265,7 @@ function generateReport(currentPower) {
                 <div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Application Factor (K<sub>A</sub>):</span><span class="data-val">${document.getElementById('ka-factor')?.value || '1.25'}</span></div>
                 <div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Mesh Load Factor (K<sub>&gamma;</sub>):</span><span class="data-val" style="${parseFloat(document.getElementById('k-gamma-factor')?.value||1)>1?'color:#e3b341;font-weight:600;':''}">${document.getElementById('k-gamma-factor')?.value || '1.0'}</span></div>
                 <div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Reversed Bending Checkbox:</span><span class="data-val">${document.getElementById('reversed-bending-check')?.checked ? 'Yes (Y<sub>M</sub> = 0.7 applied)' : 'No (Idlers/Planets auto-derated)'}</span></div>
-                <div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Lubricant:</span><span class="data-val">${document.getElementById('lube-type')?.options[document.getElementById('lube-type').selectedIndex]?.text || '-'}, ISO VG ${document.getElementById('viscosity-grade')?.value || '220'} @ ${document.getElementById('oil-temp')?.value || '70'}&deg;C (${document.getElementById('lube-method')?.options[document.getElementById('lube-method').selectedIndex]?.text || '-'})</span></div>
+                <div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Lubricant:</span><span class="data-val">${document.getElementById('lube-type')?.options[document.getElementById('lube-type').selectedIndex]?.text || '-'}, ISO VG ${document.getElementById('viscosity-grade')?.value || '220'} @ ${document.getElementById('oil-temp')?.value || (isUS ? '158' : '70')}${tempUnit} (${document.getElementById('lube-method')?.options[document.getElementById('lube-method').selectedIndex]?.text || '-'})</span></div>
 
                 <h2>4. ISO 6336 Rating Results &amp; Safety Factors</h2>
                 ${(() => {
@@ -284,7 +307,7 @@ function generateReport(currentPower) {
                 const group = document.getElementById('aw-tol-group-' + m.id);
                 if (group && !group.classList.contains('hidden')) {
                     const tol = document.getElementById('aw-tol-' + m.id).value || '-';
-                    meshTolsHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">${m.title}:</span><span class="data-val">&plusmn; ${tol} mm</span></div>`;
+                    meshTolsHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">${m.title}:</span><span class="data-val">&plusmn; ${tol} ${lenUnit}</span></div>`;
                     hasMeshTol = true;
                 }
             });
@@ -301,31 +324,31 @@ function generateReport(currentPower) {
                 const val = tolInput ? tolInput.value || '-' : '-';
 
                 const fpTOut = document.getElementById('fpt-' + i + '-out');
-                const fpTVal = (fpTOut && fpTOut.textContent !== '--') ? fpTOut.textContent + ' &mu;m' : '-';
+                const fpTVal = (fpTOut && fpTOut.textContent !== '--') ? `${fpTOut.textContent} ${microUnit}` : '-';
 
                 const FpTOut = document.getElementById('Fpt-' + i + '-out');
-                const FpTVal = (FpTOut && FpTOut.textContent !== '--') ? FpTOut.textContent + ' &mu;m' : '-';
+                const FpTVal = (FpTOut && FpTOut.textContent !== '--') ? `${FpTOut.textContent} ${microUnit}` : '-';
 
                 const FrTOut = document.getElementById('Frt-' + i + '-out');
-                const FrTVal = (FrTOut && FrTOut.textContent !== '--') ? FrTOut.textContent + ' &mu;m' : '-';
+                const FrTVal = (FrTOut && FrTOut.textContent !== '--') ? `${FrTOut.textContent} ${microUnit}` : '-';
 
                 const ffalphaOut = document.getElementById('ffalpha-' + i + '-out');
-                const ffalphaVal = (ffalphaOut && ffalphaOut.textContent !== '--') ? ffalphaOut.textContent + ' &mu;m' : '-';
+                const ffalphaVal = (ffalphaOut && ffalphaOut.textContent !== '--') ? `${ffalphaOut.textContent} ${microUnit}` : '-';
 
                 const FalphaOut = document.getElementById('Falpha-' + i + '-out');
-                const FalphaVal = (FalphaOut && FalphaOut.textContent !== '--') ? FalphaOut.textContent + ' &mu;m' : '-';
+                const FalphaVal = (FalphaOut && FalphaOut.textContent !== '--') ? `${FalphaOut.textContent} ${microUnit}` : '-';
 
                 const fHbetaOut = document.getElementById('fHbeta-' + i + '-out');
-                const fHbetaVal = (fHbetaOut && fHbetaOut.textContent !== '--') ? '&plusmn; ' + fHbetaOut.textContent + ' &mu;m' : '-';
+                const fHbetaVal = (fHbetaOut && fHbetaOut.textContent !== '--') ? `&plusmn; ${fHbetaOut.textContent} ${microUnit}` : '-';
 
                 const ffbetaOut = document.getElementById('ffbeta-' + i + '-out');
-                const ffbetaVal = (ffbetaOut && ffbetaOut.textContent !== '--') ? ffbetaOut.textContent + ' &mu;m' : '-';
+                const ffbetaVal = (ffbetaOut && ffbetaOut.textContent !== '--') ? `${ffbetaOut.textContent} ${microUnit}` : '-';
 
                 const FbetaOut = document.getElementById('Fbeta-' + i + '-out');
-                const FbetaVal = (FbetaOut && FbetaOut.textContent !== '--') ? FbetaOut.textContent + ' &mu;m' : '-';
+                const FbetaVal = (FbetaOut && FbetaOut.textContent !== '--') ? `${FbetaOut.textContent} ${microUnit}` : '-';
 
                 const fHalphaOut = document.getElementById('fHalpha-' + i + '-out');
-                const fHalphaVal = (fHalphaOut && fHalphaOut.textContent !== '--') ? '&plusmn; ' + fHalphaOut.textContent + ' &mu;m' : '-';
+                const fHalphaVal = (fHalphaOut && fHalphaOut.textContent !== '--') ? `&plusmn; ${fHalphaOut.textContent} ${microUnit}` : '-';
 
                 const daTolInput = document.getElementById('da-tol-' + i);
                 const daTolVal = daTolInput ? daTolInput.value || '-' : '-';
@@ -352,25 +375,25 @@ function generateReport(currentPower) {
 
                 tolHTML += `<div style="margin-bottom: 20px; padding-bottom: 5px; border-bottom: 2px solid #eee;">`;
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">${title} Tolerance Class (ISO 1328-1:2013):</span><span class="data-val">${val}</span></div>`;
-                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Tip Diameter Tol. (&plusmn;):</span><span class="data-val">${daTolVal} mm</span></div>`;
-                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Facewidth Tol. (&plusmn;):</span><span class="data-val">${bTolVal} mm (${bMinVal} / ${bMaxVal})</span></div>`;
-                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Tooth Thickness Reduction (min/max):</span><span class="data-val">${snTolLowerVal} / ${snTolUpperVal} mm</span></div>`;
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Tip Diameter Tol. (&plusmn;):</span><span class="data-val">${daTolVal} ${lenUnit}</span></div>`;
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Facewidth Tol. (&plusmn;):</span><span class="data-val">${bTolVal} ${lenUnit} (${bMinVal} / ${bMaxVal})</span></div>`;
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Tooth Thickness Reduction (min/max):</span><span class="data-val">${snTolLowerVal} / ${snTolUpperVal} ${lenUnit}</span></div>`;
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Generating Profile Shift (x<sub>E</sub>, min/max):</span><span class="data-val">${xeMinVal} / ${xeMaxVal}</span></div>`;
 
                 const stMaxOut = document.getElementById('st-max-' + i + '-out');
                 const stMaxVal = (stMaxOut && stMaxOut.textContent !== '--') ? stMaxOut.textContent : '-';
                 const stMinOut = document.getElementById('st-min-' + i + '-out');
                 const stMinVal = (stMinOut && stMinOut.textContent !== '--') ? stMinOut.textContent : '-';
-                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Trans. Tooth Thickness (s<sub>t</sub>, min/max):</span><span class="data-val">${stMinVal} / ${stMaxVal} mm</span></div>`;
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Trans. Tooth Thickness (s<sub>t</sub>, min/max):</span><span class="data-val">${stMinVal} / ${stMaxVal} ${lenUnit}</span></div>`;
 
                 const snCalcMaxOut = document.getElementById('sn-max-' + i + '-out');
                 const snCalcMaxVal = (snCalcMaxOut && snCalcMaxOut.textContent !== '--') ? snCalcMaxOut.textContent : '-';
                 const snCalcMinOut = document.getElementById('sn-min-' + i + '-out');
                 const snCalcMinVal = (snCalcMinOut && snCalcMinOut.textContent !== '--') ? snCalcMinOut.textContent : '-';
-                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Normal Tooth Thickness (s<sub>n</sub>, min/max):</span><span class="data-val">${snCalcMinVal} / ${snCalcMaxVal} mm</span></div>`;
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Normal Tooth Thickness (s<sub>n</sub>, min/max):</span><span class="data-val">${snCalcMinVal} / ${snCalcMaxVal} ${lenUnit}</span></div>`;
 
                 const dmOut = document.getElementById('dm-' + i + '-out');
-                const dmDisplayVal = (dmOut && dmOut.textContent !== '--') ? dmOut.textContent + ' mm' : '-';
+                const dmDisplayVal = (dmOut && dmOut.textContent !== '--') ? `${dmOut.textContent} ${lenUnit}` : '-';
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Measuring Ball Diameter (d<sub>M</sub>):</span><span class="data-val">${dmDisplayVal}</span></div>`;
 
                 const mdMaxOut = document.getElementById('md-max-' + i + '-out');
@@ -380,7 +403,7 @@ function generateReport(currentPower) {
                 const mdLabel = document.getElementById('md-' + i + '-label');
                 const mdLabelText = mdLabel ? mdLabel.innerHTML : 'Dimension Over Balls (M<sub>dK</sub>)';
 
-                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">${mdLabelText}, min/max:</span><span class="data-val">${mdMinVal} / ${mdMaxVal} mm</span></div>`;
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">${mdLabelText}, min/max:</span><span class="data-val">${mdMinVal} / ${mdMaxVal} ${lenUnit}</span></div>`;
 
                 const kMinOut = document.getElementById('k-min-' + i + '-out');
                 const kMaxOut = document.getElementById('k-max-' + i + '-out');
@@ -391,13 +414,13 @@ function generateReport(currentPower) {
                 const wkMaxVal = (wkMaxOut && wkMaxOut.textContent !== '--') ? wkMaxOut.textContent : '-';
 
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Recommended Span Range (k<sub>min</sub> / k<sub>max</sub>):</span><span class="data-val">${kRecVal}</span></div>`;
-                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Span Measurement (W<sub>k</sub>, min/max):</span><span class="data-val">${wkMinVal} / ${wkMaxVal} mm</span></div>`;
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Span Measurement (W<sub>k</sub>, min/max):</span><span class="data-val">${wkMinVal} / ${wkMaxVal} ${lenUnit}</span></div>`;
                 const dmSpanLegend = document.getElementById('dm-span-' + i + '-val');
                 const dmSpanVal = (dmSpanLegend && dmSpanLegend.textContent !== '--') ? dmSpanLegend.textContent : '-';
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Span Measurement Diameter (d<sub>M</sub>):</span><span class="data-val">${dmSpanVal}</span></div>`;
 
                 const dvMaxOut = document.getElementById('dv-max-' + i + '-out');
-                const dvMaxVal = (dvMaxOut && dvMaxOut.textContent !== '--') ? dvMaxOut.textContent + ' mm' : '-';
+                const dvMaxVal = (dvMaxOut && dvMaxOut.textContent !== '--') ? `${dvMaxOut.textContent} ${lenUnit}` : '-';
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">V-Circle at Max. Tooth Thickness:</span><span class="data-val">${dvMaxVal}</span></div>`;
 
                 const hpstcOut = document.getElementById('hpstc-' + i + '-out');
@@ -444,7 +467,7 @@ function generateReport(currentPower) {
                 const dfMaxVal = (dfMaxOut && dfMaxOut.textContent !== '--') ? dfMaxOut.textContent : '-';
                 const dfMinOut = document.getElementById('df-min-' + i + '-out');
                 const dfMinVal = (dfMinOut && dfMinOut.textContent !== '--') ? dfMinOut.textContent : '-';
-                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Root Diameter (d<sub>f</sub>, min/max):</span><span class="data-val">${dfMinVal} / ${dfMaxVal} mm</span></div>`;
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Root Diameter (d<sub>f</sub>, min/max):</span><span class="data-val">${dfMinVal} / ${dfMaxVal} ${lenUnit}</span></div>`;
 
                 const dnfOut = document.getElementById('dnf-' + i + '-out');
                 let dnfVal = '-';
@@ -454,7 +477,7 @@ function generateReport(currentPower) {
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none; align-items: flex-start;"><span class="data-label">Active Root Dia. (d<sub>Nf</sub>):</span><span class="data-val" style="text-align: right;">${dnfVal}</span></div>`;
 
                 const dffOut = document.getElementById('dff-' + i + '-out');
-                const dffVal = (dffOut && dffOut.textContent !== '--') ? dffOut.textContent : '-';
+                const dffVal = (dffOut && dffOut.textContent !== '--') ? `${dffOut.textContent} ${lenUnit}` : '-';
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none; align-items: flex-start;"><span class="data-label">Root Form Dia. (d<sub>Ff</sub>):</span><span class="data-val" style="text-align: right;">${dffVal}</span></div>`;
 
                 const reserveOut = document.getElementById('reserve-' + i + '-out');
@@ -465,15 +488,15 @@ function generateReport(currentPower) {
                 const daMaxVal = (daMaxOut && daMaxOut.textContent !== '--') ? daMaxOut.textContent : '-';
                 const daMinOut = document.getElementById('da-min-' + i + '-out');
                 const daMinVal = (daMinOut && daMinOut.textContent !== '--') ? daMinOut.textContent : '-';
-                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Tip Diameter (d<sub>a</sub>, min/max):</span><span class="data-val">${daMinVal} / ${daMaxVal} mm</span></div>`;
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Tip Diameter (d<sub>a</sub>, min/max):</span><span class="data-val">${daMinVal} / ${daMaxVal} ${lenUnit}</span></div>`;
 
                 const dmInput = document.getElementById('dm-' + i);
                 const dmVal = dmInput ? dmInput.value || '-' : '-';
                 const kSpannedInput = document.getElementById('k-spanned-' + i);
                 const kSpannedVal = kSpannedInput ? kSpannedInput.value || '-' : '-';
 
-                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Additional Root Diameter Allowance:</span><span class="data-val">${dfAllowanceVal} mm</span></div>`;
-                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Measuring Ball Diameter (d<sub>M</sub>):</span><span class="data-val">${dmVal} mm</span></div>`;
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Additional Root Diameter Allowance:</span><span class="data-val">${dfAllowanceVal} ${lenUnit}</span></div>`;
+                tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Measuring Ball Diameter (d<sub>M</sub>):</span><span class="data-val">${dmVal} ${lenUnit}</span></div>`;
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Number of Teeth Spanned (k):</span><span class="data-val">${kSpannedVal}</span></div>`;
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Runout Tolerance (F<sub>rT</sub>):</span><span class="data-val">${FrTVal}</span></div>`;
                 tolHTML += `<div class="data-row" style="padding: 2px 0; border: none;"><span class="data-label">Single Pitch Tolerance (f<sub>pT</sub>):</span><span class="data-val">${fpTVal}</span></div>`;
@@ -536,34 +559,34 @@ function generateReport(currentPower) {
                                 <tr style="border-bottom:1px dotted #dee2e6;">
                                     <td style="padding:4px 6px;color:#495057;">Face Load Distribution (K<sub>H&beta;</sub> Unmod / Mod &amp; Contact Width)</td>
                                     <td style="padding:4px 6px;font-weight:600;color:#0056b3;text-align:right;">
-                                        ${fl.baseKHbeta.toFixed(2)} / ${fl.modKHbeta.toFixed(2)} (${fl.modContactPct.toFixed(0)}% contact) | Misalign: ${fl.misalignUm.toFixed(1)} &mu;m &mdash; ${fl.statusText}
+                                        ${fl.baseKHbeta.toFixed(2)} / ${fl.modKHbeta.toFixed(2)} (${fl.modContactPct.toFixed(0)}% contact) | Misalign: ${fmtMu1(fl.misalignUm)} &mdash; ${fl.statusText}
                                     </td>
                                 </tr>` : '';
                 const nvhRowHTML = ac ? `
                                 <tr style="border-bottom:1px dotted #dee2e6;">
                                     <td style="padding:4px 6px;color:#495057;">NVH Whine Change &amp; Physical Mesh Orders (1/2/3 f<sub>m</sub>)</td>
                                     <td style="padding:4px 6px;font-weight:600;color:${(ac.nvhChangeDb || 0) <= 0 ? '#16a34a' : '#dc2626'};text-align:right;">
-                                        ${(ac.nvhChangeDb || 0) > 0.05 ? '+' : ''}${(ac.nvhChangeDb || 0).toFixed(1)} dB(A) vs. Unmod. | f<sub>m</sub>=${ac.meshFreqHz.toFixed(1)} Hz (${(ac.harmonics?.[0]?.ampUm || 0).toFixed(2)} / ${(ac.harmonics?.[1]?.ampUm || 0).toFixed(2)} / ${(ac.harmonics?.[2]?.ampUm || 0).toFixed(2)} &mu;m)
+                                        ${(ac.nvhChangeDb || 0) > 0.05 ? '+' : ''}${(ac.nvhChangeDb || 0).toFixed(1)} dB(A) vs. Unmod. | f<sub>m</sub>=${ac.meshFreqHz.toFixed(1)} Hz (${Units.formatNum(ac.harmonics?.[0]?.ampUm || 0, 'micro', 2)} / ${Units.formatNum(ac.harmonics?.[1]?.ampUm || 0, 'micro', 2)} / ${Units.formatNum(ac.harmonics?.[2]?.ampUm || 0, 'micro', 2)} ${microUnit})
                                     </td>
                                 </tr>` : '';
                 const sensRowHTML = sens ? `
                                 <tr style="border-bottom:1px dotted #dee2e6;">
                                     <td style="padding:4px 6px;color:#495057;">Sensitivity Peak-to-Peak STE (Min / Mean / Max)</td>
                                     <td style="padding:4px 6px;font-weight:600;color:#0f172a;text-align:right;">
-                                        ${sens.stePPMin.toFixed(2)} &mu;m / ${sens.stePPMean.toFixed(2)} &mu;m / ${sens.stePPMax.toFixed(2)} &mu;m (Profile &Delta;C=&plusmn;${sens.deltaC1.toFixed(1)}/${sens.deltaC2.toFixed(1)}, Helix &Delta;C<sub>&beta;</sub>=&plusmn;${(sens.deltaH1||0).toFixed(1)}/${(sens.deltaH2||0).toFixed(1)} &mu;m)${sens.helixActive ? ` | K<sub>H&beta;</sub>: ${sens.khBetaMin.toFixed(2)}&ndash;${sens.khBetaMax.toFixed(2)}` : ''}
+                                        ${fmtMu2(sens.stePPMin)} / ${fmtMu2(sens.stePPMean)} / ${fmtMu2(sens.stePPMax)} (Profile &Delta;C=&plusmn;${Units.formatNum(sens.deltaC1, 'micro', 1)}/${Units.formatNum(sens.deltaC2, 'micro', 1)}, Helix &Delta;C<sub>&beta;</sub>=&plusmn;${Units.formatNum(sens.deltaH1||0, 'micro', 1)}/${Units.formatNum(sens.deltaH2||0, 'micro', 1)} ${microUnit})${sens.helixActive ? ` | K<sub>H&beta;</sub>: ${sens.khBetaMin.toFixed(2)}&ndash;${sens.khBetaMax.toFixed(2)}` : ''}
                                     </td>
                                 </tr>` : '';
                 return `
                     <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin-top:12px;break-inside:avoid;page-break-inside:avoid;">
                         <h3 style="margin:0 0 8px 0;font-size:14px;color:#0056b3;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">
-                            ${res.meshTitle} &mdash; ${mi.isHelical ? `Helical Multi-Slice (${mi.numSlices} slices)` : 'Spur (1 slice)'}${mi.isInternal ? ' &bull; Internal Ring' : ''} &bull; ${res.gear1Label}: ${mi.type1Label}, ${res.gear2Label}: ${mi.type2Label} @ ${res.load.loadPercent}% Nominal Load (F<sub>n</sub> = ${res.load.Fn.toFixed(1)} N)
+                            ${res.meshTitle} &mdash; ${mi.isHelical ? `Helical Multi-Slice (${mi.numSlices} slices)` : 'Spur (1 slice)'}${mi.isInternal ? ' &bull; Internal Ring' : ''} &bull; ${res.gear1Label}: ${mi.type1Label}, ${res.gear2Label}: ${mi.type2Label} @ ${res.load.loadPercent}% Nominal Load (F<sub>n</sub> = ${fmtForce(res.load.Fn)})
                         </h3>
                         <table style="width:100%;border-collapse:collapse;font-size:0.86rem;margin-bottom:10px;">
                             <tbody>
                                 <tr style="border-bottom:1px dotted #dee2e6;">
                                     <td style="padding:4px 6px;color:#495057;">Peak-to-Peak STE (Unmodified / Modified / Optimal)</td>
                                     <td style="padding:4px 6px;font-weight:600;color:#0056b3;text-align:right;">
-                                        ${s.baseStePP.toFixed(2)} &mu;m (${s.baseStePPArcsec.toFixed(1)}&Prime;) / ${s.modStePP.toFixed(2)} &mu;m (${s.modStePPArcsec.toFixed(1)}&Prime;) / ${s.optStePP.toFixed(2)} &mu;m
+                                        ${fmtMu2(s.baseStePP)} (${s.baseStePPArcsec.toFixed(1)}&Prime;) / ${fmtMu2(s.modStePP)} (${s.modStePPArcsec.toFixed(1)}&Prime;) / ${fmtMu2(s.optStePP)}
                                     </td>
                                 </tr>
                                 ${sensRowHTML}
@@ -577,22 +600,22 @@ function generateReport(currentPower) {
                                 </tr>
                                 <tr style="border-bottom:1px dotted #dee2e6;">
                                     <td style="padding:4px 6px;color:#495057;">Continuous Tooth Deflection (Max / Mean)</td>
-                                    <td style="padding:4px 6px;font-weight:600;color:#0056b3;text-align:right;">${s.maxToothDeflUm.toFixed(2)} &mu;m / ${s.meanToothDeflUm.toFixed(2)} &mu;m</td>
+                                    <td style="padding:4px 6px;font-weight:600;color:#0056b3;text-align:right;">${fmtMu2(s.maxToothDeflUm)} / ${fmtMu2(s.meanToothDeflUm)}</td>
                                 </tr>
                                 <tr style="border-bottom:1px dotted #dee2e6;">
                                     <td style="padding:4px 6px;color:#495057;">Effective Mesh Stiffness (Mean / Range)</td>
-                                    <td style="padding:4px 6px;font-weight:600;color:#0056b3;text-align:right;">${s.kEffMean.toFixed(2)} N/(mm&middot;&mu;m) (${s.kEffMin.toFixed(1)}&ndash;${s.kEffMax.toFixed(1)})</td>
+                                    <td style="padding:4px 6px;font-weight:600;color:#0056b3;text-align:right;">${fmtStiff(s.kEffMean)} (${Units.formatNum(s.kEffMin, 'stiffness', 1)}&ndash;${Units.formatNum(s.kEffMax, 'stiffness', 1)})</td>
                                 </tr>
                                 <tr style="border-bottom:1px dotted #dee2e6;">
                                     <td style="padding:4px 6px;color:#495057;">${fbA.zoneLabel} Relief (Recommended vs. Applied)</td>
                                     <td style="padding:4px 6px;font-weight:600;color:#0f172a;text-align:right;">
-                                        Rec: ${fbA.recommendedUm.toFixed(1)} &mu;m | Applied: ${fbA.appliedUm.toFixed(1)} &mu;m (${fbA.g1Role}: ${fbA.appliedG1Um.toFixed(1)} + ${fbA.g2Role}: ${fbA.appliedG2Um.toFixed(1)}) &mdash; ${fbA.statusText}
+                                        Rec: ${fmtMu1(fbA.recommendedUm)} | Applied: ${fmtMu1(fbA.appliedUm)} (${fbA.g1Role}: ${Units.formatNum(fbA.appliedG1Um, 'micro', 1)} + ${fbA.g2Role}: ${Units.formatNum(fbA.appliedG2Um, 'micro', 1)}) &mdash; ${fbA.statusText}
                                     </td>
                                 </tr>
                                 <tr>
                                     <td style="padding:4px 6px;color:#495057;">${fbR.zoneLabel} Relief (Recommended vs. Applied)</td>
                                     <td style="padding:4px 6px;font-weight:600;color:#0f172a;text-align:right;">
-                                        Rec: ${fbR.recommendedUm.toFixed(1)} &mu;m | Applied: ${fbR.appliedUm.toFixed(1)} &mu;m (${fbR.g1Role}: ${fbR.appliedG1Um.toFixed(1)} + ${fbR.g2Role}: ${fbR.appliedG2Um.toFixed(1)}) &mdash; ${fbR.statusText}
+                                        Rec: ${fmtMu1(fbR.recommendedUm)} | Applied: ${fmtMu1(fbR.appliedUm)} (${fbR.g1Role}: ${Units.formatNum(fbR.appliedG1Um, 'micro', 1)} + ${fbR.g2Role}: ${Units.formatNum(fbR.appliedG2Um, 'micro', 1)}) &mdash; ${fbR.statusText}
                                     </td>
                                 </tr>
                             </tbody>
@@ -606,7 +629,7 @@ function generateReport(currentPower) {
             const sysHeaderHTML = (sysRes && sysRes.success) ? `
                 <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-top:10px;">
                     <div style="font-weight:600;color:#0056b3;font-size:13px;margin-bottom:6px;">
-                        Coupled System Summary &mdash; Objective: ${sysRes.objectiveLabel} | Input Speed: ${sysRes.inputSpeedRpm.toFixed(0)} RPM | System RMS STE: ${sysRes.systemSummary.rmsModStePP.toFixed(2)} &mu;m (Optimal: ${sysRes.systemSummary.rmsOptStePP.toFixed(2)} &mu;m)
+                        Coupled System Summary &mdash; Objective: ${sysRes.objectiveLabel} | Input Speed: ${sysRes.inputSpeedRpm.toFixed(0)} RPM | System RMS STE: ${fmtMu2(sysRes.systemSummary.rmsModStePP)} (Optimal: ${fmtMu2(sysRes.systemSummary.rmsOptStePP)})
                     </div>
                     ${(sysRes.couplingNotes || []).map(n => `<div style="font-size:12px;color:#b45309;margin-top:4px;">&#9888; ${n}</div>`).join('')}
                 </div>` : '';
