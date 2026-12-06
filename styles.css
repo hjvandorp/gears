@@ -868,6 +868,50 @@ details.rating-drawer summary:hover {
 }
 
 /* MANUFACTURING TAB */
+.rollout-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+}
+
+.rollout-inputs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.5rem 0.75rem;
+    padding: 0.6rem 0.7rem;
+    background: rgba(1, 4, 9, 0.35);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+}
+
+.rollout-summary {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    font-size: 0.8rem;
+    color: #9fb3c8;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 0.45rem;
+}
+
+.rollout-summary strong {
+    color: var(--text-main);
+    font-weight: 600;
+}
+
+.rollout-warn {
+    grid-column: 1 / -1;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    padding: 0.45rem 0.6rem;
+    border-radius: 6px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fbbf24;
+}
+
 .mfg-charts-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
@@ -962,4 +1006,356 @@ details.rating-drawer summary:hover {
 
 .mfg-zoom-controls button:hover {
     background: rgba(255, 255, 255, 0.16);
+}
+
+/* INSPECTION TAB */
+.insp-global-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: rgba(1, 4, 9, 0.45);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+}
+
+.insp-check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.86rem;
+    color: var(--text-main);
+    cursor: pointer;
+    padding-bottom: 6px;
+}
+
+.insp-gear-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(490px, 1fr));
+    gap: 1.2rem;
+    margin-top: 14px;
+}
+
+.insp-gear-card {
+    background: rgba(13, 17, 23, 0.65);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.insp-gear-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid var(--card-border);
+    padding-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.insp-flank-tabs {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.insp-flank-btn {
+    padding: 5px 11px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border-radius: 6px;
+    border: 1px solid var(--card-border);
+    background: #161b22;
+    color: var(--text-muted);
+    cursor: pointer;
+    margin-top: 0;
+}
+
+.insp-flank-btn.active {
+    background: rgba(88, 166, 255, 0.16);
+    border-color: var(--primary-color);
+    color: #58a6ff;
+}
+
+.insp-subpanel {
+    background: rgba(1, 4, 9, 0.4);
+    border: 1px solid #21262d;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.insp-subpanel-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #58a6ff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.insp-input-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: 8px;
+}
+
+.insp-input-grid .input-group {
+    margin-bottom: 0;
+}
+
+.insp-input-grid label {
+    font-size: 0.76rem;
+}
+
+.insp-input-grid input,
+.insp-input-grid select {
+    padding: 5px 7px;
+    font-size: 0.84rem;
+}
+
+.insp-slider-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 74px;
+    gap: 8px;
+    align-items: center;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.insp-slider-row input[type="range"] {
+    width: 100%;
+    margin: 0;
+    accent-color: #58a6ff;
+}
+
+.insp-slider-row input[type="number"] {
+    padding: 4px 6px;
+    font-size: 0.82rem;
+}
+
+.insp-match-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.insp-match-row input {
+    width: 78px;
+    padding: 4px 6px;
+    font-size: 0.8rem;
+}
+
+.insp-mini-btn {
+    padding: 4px 9px;
+    font-size: 0.76rem;
+    border-radius: 5px;
+    border: 1px solid #30363d;
+    background: #21262d;
+    color: #c9d1d9;
+    cursor: pointer;
+    margin-top: 0;
+}
+
+.insp-mini-btn:hover {
+    border-color: #58a6ff;
+    color: #58a6ff;
+}
+
+.insp-harm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+}
+
+.insp-harm-table th,
+.insp-harm-table td {
+    padding: 4px 5px;
+    border-bottom: 1px solid #21262d;
+    text-align: left;
+}
+
+.insp-harm-table th {
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.insp-harm-table input[type="number"],
+.insp-harm-table select {
+    padding: 3px 5px;
+    font-size: 0.78rem;
+    width: 100%;
+}
+
+.insp-residual-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.77rem;
+    padding: 6px 8px;
+    background: rgba(22, 27, 34, 0.8);
+    border-radius: 6px;
+    border: 1px solid #30363d;
+}
+
+.insp-warn-box {
+    background: rgba(227, 179, 65, 0.12);
+    border: 1px solid rgba(227, 179, 65, 0.4);
+    color: #e3b341;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+}
+
+.insp-te-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+    margin-top: 10px;
+}
+
+.insp-progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.insp-progress-track {
+    flex: 1;
+    height: 10px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.insp-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2563eb, #3fb950);
+    transition: width 0.08s linear;
+}
+
+.insp-progress-text {
+    font-size: 0.82rem;
+    color: #c9d1d9;
+    min-width: 110px;
+}
+
+.insp-te-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    margin-top: 8px;
+}
+
+.insp-te-table th,
+.insp-te-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #21262d;
+    text-align: left;
+}
+
+.insp-te-table th {
+    background: rgba(22, 27, 34, 0.9);
+    color: #8b949e;
+    font-weight: 600;
+}
+
+.insp-disabled-panel {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.insp-te-plots-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 14px;
+}
+
+@media (max-width: 960px) {
+    .insp-te-plots-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.insp-te-plot-card {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 8px;
+    min-height: 260px;
+}
+
+.insp-infotip-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: rgba(88, 166, 255, 0.18);
+    border: 1px solid #58a6ff;
+    color: #58a6ff;
+    font-size: 0.66rem;
+    font-weight: 700;
+    cursor: help;
+    position: relative;
+    line-height: 1;
+    margin-left: 4px;
+    vertical-align: middle;
+}
+
+.insp-infotip-box {
+    display: none;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 10050;
+    width: 390px;
+    max-width: calc(100vw - 24px);
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 11px 13px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65);
+    font-size: 0.77rem;
+    color: #c9d1d9;
+    font-weight: 400;
+    white-space: normal;
+    pointer-events: none;
+    line-height: 1.45;
+    text-align: left;
+}
+
+.insp-infotip-trigger:hover .insp-infotip-box,
+.insp-infotip-trigger:focus .insp-infotip-box {
+    display: block;
+}
+
+.mod-plots-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+@media (max-width: 1100px) {
+    .mod-plots-grid {
+        grid-template-columns: 1fr;
+    }
 }

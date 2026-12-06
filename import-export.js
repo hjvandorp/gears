@@ -146,8 +146,31 @@ document.addEventListener('DOMContentLoaded', () => {
         'mod-type-1', 'mod-tip-en-1', 'mod-ca-1', 'mod-dca-1', 'mod-root-en-1', 'mod-cf-1', 'mod-dcf-1', 'mod-crown-1', 'mod-dcrown-1', 'mod-helix-type-1', 'mod-cbeta-1', 'mod-chbeta-1', 'mod-cend-1', 'mod-lend-1',
         'mod-type-2', 'mod-tip-en-2', 'mod-ca-2', 'mod-dca-2', 'mod-root-en-2', 'mod-cf-2', 'mod-dcf-2', 'mod-crown-2', 'mod-dcrown-2', 'mod-helix-type-2', 'mod-cbeta-2', 'mod-chbeta-2', 'mod-cend-2', 'mod-lend-2',
         'mod-type-3', 'mod-tip-en-3', 'mod-ca-3', 'mod-dca-3', 'mod-root-en-3', 'mod-cf-3', 'mod-dcf-3', 'mod-crown-3', 'mod-dcrown-3', 'mod-helix-type-3', 'mod-cbeta-3', 'mod-chbeta-3', 'mod-cend-3', 'mod-lend-3',
-        'mod-type-4', 'mod-tip-en-4', 'mod-ca-4', 'mod-dca-4', 'mod-root-en-4', 'mod-cf-4', 'mod-dcf-4', 'mod-crown-4', 'mod-dcrown-4', 'mod-helix-type-4', 'mod-cbeta-4', 'mod-chbeta-4', 'mod-cend-4', 'mod-lend-4'
+        'mod-type-4', 'mod-tip-en-4', 'mod-ca-4', 'mod-dca-4', 'mod-root-en-4', 'mod-cf-4', 'mod-dcf-4', 'mod-crown-4', 'mod-dcrown-4', 'mod-helix-type-4', 'mod-cbeta-4', 'mod-chbeta-4', 'mod-cend-4', 'mod-lend-4',
+        'insp-g1-drive-flank', 'insp-steps-per-mesh', 'insp-replace-fma', 'insp-reverse-check'
     ];
+
+    for (let gi = 1; gi <= 4; gi++) {
+        fields.push(
+            `rollout-offset-${gi}`, `rollout-alpha-pr-${gi}`, `rollout-residual-${gi}`,
+            `insp-same-flank-${gi}`,
+            `insp-pr-fr-${gi}`, `insp-pr-fpl-${gi}`, `insp-pr-fpr-${gi}`, `insp-pr-sfpl-${gi}`, `insp-pr-sfpr-${gi}`, `insp-pr-seed-${gi}`
+        );
+        for (let ord = 1; ord <= 4; ord++) {
+            fields.push(`insp-pr-hEn-${ord}-${gi}`, `insp-pr-hType-${ord}-${gi}`, `insp-pr-hAmp-${ord}-${gi}`, `insp-pr-hPhi-${ord}-${gi}`);
+        }
+        ['R', 'L'].forEach(F => {
+            fields.push(
+                `insp-prof-fh-${F}-${gi}`, `insp-prof-ff-${F}-${gi}`, `insp-prof-vh-${F}-${gi}`,
+                `insp-prof-dstart-${F}-${gi}`, `insp-prof-dend-${F}-${gi}`, `insp-prof-lam-${F}-${gi}`, `insp-prof-phi-${F}-${gi}`,
+                `insp-prof-vmode-${F}-${gi}`, `insp-prof-vord-${F}-${gi}`, `insp-prof-vph-${F}-${gi}`,
+                `insp-hel-fh-${F}-${gi}`, `insp-hel-ff-${F}-${gi}`, `insp-hel-cb-${F}-${gi}`, `insp-hel-vh-${F}-${gi}`,
+                `insp-hel-conv-${F}-${gi}`, `insp-hel-dir-${F}-${gi}`, `insp-hel-ystart-${F}-${gi}`, `insp-hel-yend-${F}-${gi}`,
+                `insp-hel-lam-${F}-${gi}`, `insp-hel-phi-${F}-${gi}`,
+                `insp-hel-vmode-${F}-${gi}`, `insp-hel-vord-${F}-${gi}`, `insp-hel-vph-${F}-${gi}`
+            );
+        });
+    }
 
     if (exportBtn) {
         exportBtn.addEventListener('click', () => {
@@ -158,7 +181,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 'speed-3', 'torque-3', 'power-3',
                 'tool-type-3', 'alpha-p0-3', 'cutter-teeth-3', 'reference-profile-3', 'dedendum-coeff-3', 'root-radius-coeff-3', 'addendum-coeff-3', 'tip-alteration-3',
                 'quality-grade-3', 'da-tol-3', 'b-tol-3', 'sn-tol-upper-3', 'sn-tol-lower-3', 'df-allowance-3', 'dm-3', 'k-spanned-3',
-                'mod-type-3', 'mod-tip-en-3', 'mod-ca-3', 'mod-dca-3', 'mod-root-en-3', 'mod-cf-3', 'mod-dcf-3', 'mod-crown-3', 'mod-dcrown-3', 'mod-helix-type-3', 'mod-cbeta-3', 'mod-chbeta-3', 'mod-cend-3', 'mod-lend-3'
+                'mod-type-3', 'mod-tip-en-3', 'mod-ca-3', 'mod-dca-3', 'mod-root-en-3', 'mod-cf-3', 'mod-dcf-3', 'mod-crown-3', 'mod-dcrown-3', 'mod-helix-type-3', 'mod-cbeta-3', 'mod-chbeta-3', 'mod-cend-3', 'mod-lend-3',
+                'rollout-offset-3', 'rollout-alpha-pr-3', 'rollout-residual-3'
             ];
 
             const gear4Fields = [
@@ -166,7 +190,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 'speed-4', 'torque-4', 'power-4',
                 'tool-type-4', 'alpha-p0-4', 'cutter-teeth-4', 'reference-profile-4', 'dedendum-coeff-4', 'root-radius-coeff-4', 'addendum-coeff-4', 'tip-alteration-4',
                 'quality-grade-4', 'da-tol-4', 'b-tol-4', 'sn-tol-upper-4', 'sn-tol-lower-4', 'df-allowance-4', 'dm-4', 'k-spanned-4',
-                'mod-type-4', 'mod-tip-en-4', 'mod-ca-4', 'mod-dca-4', 'mod-root-en-4', 'mod-cf-4', 'mod-dcf-4', 'mod-crown-4', 'mod-dcrown-4', 'mod-helix-type-4', 'mod-cbeta-4', 'mod-chbeta-4', 'mod-cend-4', 'mod-lend-4'
+                'mod-type-4', 'mod-tip-en-4', 'mod-ca-4', 'mod-dca-4', 'mod-root-en-4', 'mod-cf-4', 'mod-dcf-4', 'mod-crown-4', 'mod-dcrown-4', 'mod-helix-type-4', 'mod-cbeta-4', 'mod-chbeta-4', 'mod-cend-4', 'mod-lend-4',
+                'rollout-offset-4', 'rollout-alpha-pr-4', 'rollout-residual-4'
             ];
 
             if (config === 'pair') {
@@ -273,8 +298,31 @@ document.addEventListener('DOMContentLoaded', () => {
                 const input = document.getElementById(f);
                 if (input) {
                     if (input.type === 'checkbox') {
-                        // Tip/Root relief enable checkboxes default to true for older CSVs
-                        input.checked = (f.startsWith('mod-tip-en-') || f.startsWith('mod-root-en-'));
+                        // Preserve sensible defaults for older CSVs lacking newer checkbox fields
+                        input.checked = (
+                            f.startsWith('mod-tip-en-') ||
+                            f.startsWith('mod-root-en-') ||
+                            f.startsWith('insp-same-flank-') ||
+                            f === 'insp-replace-fma' ||
+                            f.startsWith('insp-pr-hEn-1-')
+                        );
+                    } else if (f.startsWith('insp-')) {
+                        // Preserve default dropdown/numeric values for inspection inputs if not present in legacy CSV
+                        if (input.tagName === 'SELECT') {
+                            input.selectedIndex = 0;
+                        } else if (f.startsWith('insp-pr-hAmp-1-')) {
+                            input.value = '100';
+                        } else if (f.startsWith('insp-pr-seed-')) {
+                            input.value = String(100 + parseInt(f.split('-').pop(), 10));
+                        } else if (f.includes('-vord-')) {
+                            input.value = '1';
+                        } else if (f.includes('-lam-')) {
+                            input.value = f.includes('-prof-') ? '4' : '10';
+                        } else if (f.includes('-dstart-') || f.includes('-dend-') || f.includes('-ystart-') || f.includes('-yend-') || f.includes('-hel-cb-')) {
+                            input.value = '';
+                        } else {
+                            input.value = '0';
+                        }
                     } else {
                         input.value = '';
                         if (typeof Units !== 'undefined' && typeof Units.clearInputCache === 'function') {

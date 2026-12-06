@@ -131,9 +131,9 @@
         'aw-tol-2': { type: 'length', inputDecimals: { metric: 4, us: 5 } },
         'aw-tol-3': { type: 'length', inputDecimals: { metric: 4, us: 5 } },
         'oil-temp': { type: 'temp', inputDecimals: { metric: 1, us: 1 }, attrs: { metric: { placeholder: 'e.g., 70' }, us: { placeholder: 'e.g., 158' } } },
-        'mod-sens-manual-val':       { type: 'micro', inputDecimals: { metric: 2, us: 3 }, attrs: { metric: { step: '0.5', placeholder: 'Auto: max(40% ffαT, 2.5 µm)' }, us: { step: '0.05', placeholder: 'Auto: max(40% ffαT, 0.10 mil)' } } },
-        'mod-helix-sens-manual-val': { type: 'micro', inputDecimals: { metric: 2, us: 3 }, attrs: { metric: { step: '0.5', placeholder: 'Auto: max(40% ffβT, 2.5 µm)' }, us: { step: '0.05', placeholder: 'Auto: max(40% ffβT, 0.10 mil)' } } },
-        'mod-misalign-manual-val':   { type: 'micro', inputDecimals: { metric: 2, us: 3 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } }
+        'mod-sens-manual-val':       { type: 'micro', inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5', placeholder: 'Auto: max(40% ffαT, 2.5 µm)' }, us: { step: '0.05', placeholder: 'Auto: max(40% ffαT, 0.10 mil)' } } },
+        'mod-helix-sens-manual-val': { type: 'micro', inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5', placeholder: 'Auto: max(40% ffβT, 2.5 µm)' }, us: { step: '0.05', placeholder: 'Auto: max(40% ffβT, 0.10 mil)' } } },
+        'mod-misalign-manual-val':   { type: 'micro', inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } }
     };
 
     for (let i = 1; i <= 4; i++) {
@@ -157,6 +157,8 @@
         INPUT_REGISTRY[`sn-tol-upper-${i}`] = { type: 'length', inputDecimals: { metric: 4, us: 5 } };
         INPUT_REGISTRY[`sn-tol-lower-${i}`] = { type: 'length', inputDecimals: { metric: 4, us: 5 } };
         INPUT_REGISTRY[`df-allowance-${i}`] = { type: 'length', inputDecimals: { metric: 4, us: 5 } };
+        INPUT_REGISTRY[`rollout-offset-${i}`] = { type: 'length', inputDecimals: { metric: 4, us: 5 } };
+        INPUT_REGISTRY[`rollout-residual-${i}`] = { type: 'length', inputDecimals: { metric: 4, us: 5 } };
         INPUT_REGISTRY[`dm-${i}`]           = { type: 'length', inputDecimals: { metric: 4, us: 5 } };
         INPUT_REGISTRY[`chd-${i}`]          = {
             type: 'length',
@@ -168,16 +170,39 @@
         };
         INPUT_REGISTRY[`torque-${i}`]       = { type: 'torque', inputDecimals: { metric: 2, us: 2 } };
         INPUT_REGISTRY[`power-${i}`]        = { type: 'power',  inputDecimals: { metric: 2, us: 2 } };
-        INPUT_REGISTRY[`mod-ca-${i}`]       = { type: 'micro',  inputDecimals: { metric: 2, us: 3 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
-        INPUT_REGISTRY[`mod-cf-${i}`]       = { type: 'micro',  inputDecimals: { metric: 2, us: 3 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
-        INPUT_REGISTRY[`mod-crown-${i}`]    = { type: 'micro',  inputDecimals: { metric: 2, us: 3 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
-        INPUT_REGISTRY[`mod-cbeta-${i}`]    = { type: 'micro',  inputDecimals: { metric: 2, us: 3 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
-        INPUT_REGISTRY[`mod-chbeta-${i}`]   = { type: 'micro',  inputDecimals: { metric: 2, us: 3 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
-        INPUT_REGISTRY[`mod-cend-${i}`]     = { type: 'micro',  inputDecimals: { metric: 2, us: 3 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+        INPUT_REGISTRY[`mod-ca-${i}`]       = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+        INPUT_REGISTRY[`mod-cf-${i}`]       = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+        INPUT_REGISTRY[`mod-crown-${i}`]    = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+        INPUT_REGISTRY[`mod-cbeta-${i}`]    = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+        INPUT_REGISTRY[`mod-chbeta-${i}`]   = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+        INPUT_REGISTRY[`mod-cend-${i}`]     = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
         INPUT_REGISTRY[`mod-dca-${i}`]      = { type: 'length', inputDecimals: { metric: 3, us: 4 } };
         INPUT_REGISTRY[`mod-dcf-${i}`]      = { type: 'length', inputDecimals: { metric: 3, us: 4 } };
         INPUT_REGISTRY[`mod-dcrown-${i}`]   = { type: 'length', inputDecimals: { metric: 3, us: 4 } };
         INPUT_REGISTRY[`mod-lend-${i}`]     = { type: 'length', inputDecimals: { metric: 3, us: 4 } };
+        // Inspection tab inputs
+        INPUT_REGISTRY[`insp-pr-fr-${i}`]   = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+        INPUT_REGISTRY[`insp-pr-fpl-${i}`]  = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+        INPUT_REGISTRY[`insp-pr-fpr-${i}`]  = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+        INPUT_REGISTRY[`insp-pr-sfpl-${i}`] = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+        INPUT_REGISTRY[`insp-pr-sfpr-${i}`] = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+        ['R', 'L'].forEach(F => {
+            INPUT_REGISTRY[`insp-prof-fh-${F}-${i}`]           = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+            INPUT_REGISTRY[`insp-prof-ff-${F}-${i}`]           = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+            INPUT_REGISTRY[`insp-prof-vh-${F}-${i}`]           = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+            INPUT_REGISTRY[`insp-prof-match-target-${F}-${i}`] = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+            INPUT_REGISTRY[`insp-prof-dstart-${F}-${i}`]       = { type: 'length', inputDecimals: { metric: 3, us: 4 } };
+            INPUT_REGISTRY[`insp-prof-dend-${F}-${i}`]         = { type: 'length', inputDecimals: { metric: 3, us: 4 } };
+            INPUT_REGISTRY[`insp-prof-lam-${F}-${i}`]          = { type: 'length', inputDecimals: { metric: 2, us: 3 } };
+            INPUT_REGISTRY[`insp-hel-fh-${F}-${i}`]            = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+            INPUT_REGISTRY[`insp-hel-ff-${F}-${i}`]            = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+            INPUT_REGISTRY[`insp-hel-cb-${F}-${i}`]            = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+            INPUT_REGISTRY[`insp-hel-vh-${F}-${i}`]            = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+            INPUT_REGISTRY[`insp-hel-match-target-${F}-${i}`]  = { type: 'micro',  inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } };
+            INPUT_REGISTRY[`insp-hel-ystart-${F}-${i}`]        = { type: 'length', inputDecimals: { metric: 2, us: 3 } };
+            INPUT_REGISTRY[`insp-hel-yend-${F}-${i}`]          = { type: 'length', inputDecimals: { metric: 2, us: 3 } };
+            INPUT_REGISTRY[`insp-hel-lam-${F}-${i}`]           = { type: 'length', inputDecimals: { metric: 2, us: 3 } };
+        });
     }
 
     let currentSystem = 'metric';

@@ -1860,9 +1860,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const bigFpTOut = document.getElementById('Fpt-' + i + '-out');
             const bigFrtOut = document.getElementById('Frt-' + i + '-out');
             const fHalphaOut = document.getElementById('fHalpha-' + i + '-out');
+            const fHalphaPm = document.getElementById('fHalpha-' + i + '-pm');
             const ffalphaOut = document.getElementById('ffalpha-' + i + '-out');
             const FalphaOut = document.getElementById('Falpha-' + i + '-out');
             const fHbetaOut = document.getElementById('fHbeta-' + i + '-out');
+            const fHbetaPm = document.getElementById('fHbeta-' + i + '-pm');
             const ffbetaOut = document.getElementById('ffbeta-' + i + '-out');
             const FbetaOut = document.getElementById('Fbeta-' + i + '-out');
 
@@ -2039,6 +2041,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         });
                     }
                 }
+                if (fHalphaPm && fHalphaOut) fHalphaPm.style.color = fHalphaOut.style.color;
+                if (fHbetaPm && fHbetaOut) fHbetaPm.style.color = fHbetaOut.style.color;
             }
         });
 
@@ -2517,6 +2521,9 @@ document.addEventListener('DOMContentLoaded', () => {
                                     const stepsContainer = document.getElementById('dff-steps-' + i);
                                     if (stepsContainer) stepsContainer.innerHTML = 'Error in calculation';
                                 }
+                            } else {
+                                dffDisplay.textContent = '--';
+                                dffDisplay.style.color = '#6c757d';
                             }
                         } else {
                             dffDisplay.textContent = '--';
@@ -2614,17 +2621,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         // 7.1. Ball Dimension Calculations
                         const dmInput = document.getElementById('dm-' + i);
                         const dmVal = Units.readInputMetric(dmInput, 'length');
-                        const dmOut = document.getElementById('dm-' + i + '-out');
-                        if (dmOut) {
-                            if (!isNaN(dmVal) && dmVal > 0) {
-                                dmOut.textContent = Units.formatNum(dmVal, 'length', 3);
-                                dmOut.dataset.metricVal = String(dmVal);
-                                dmOut.style.color = '#0056b3';
-                            } else {
-                                dmOut.textContent = '--';
-                                dmOut.style.color = '#6c757d';
-                            }
-                        }
                         const mdMaxDisplay = document.getElementById('md-max-' + i + '-out');
                         const mdMinDisplay = document.getElementById('md-min-' + i + '-out');
                         const mdLabel = document.getElementById('md-' + i + '-label');
@@ -2717,16 +2713,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         // Calculate base tangent length (Wk)
                         const kVal = kSpannedInput ? parseInt(kSpannedInput.value, 10) : NaN;
-                        const kSpannedOut = document.getElementById('k-spanned-' + i + '-out');
-                        if (kSpannedOut) {
-                            if (!isNaN(kVal)) {
-                                kSpannedOut.textContent = kVal;
-                                kSpannedOut.style.color = '#0056b3';
-                            } else {
-                                kSpannedOut.textContent = '--';
-                                kSpannedOut.style.color = '#6c757d';
-                            }
-                        }
 
                         if (!isNaN(kVal) && wkMinDisplay && wkMaxDisplay) {
                             if (kVal < kAllowedMin || kVal > kAllowedMax) {
@@ -2795,6 +2781,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     xeMinDisplay.textContent = '--';
                     xeMaxDisplay.style.color = '#6c757d';
                     xeMinDisplay.style.color = '#6c757d';
+                    const dfMaxD = document.getElementById('df-max-' + i + '-out');
+                    const dfMinD = document.getElementById('df-min-' + i + '-out');
+                    const daMaxD = document.getElementById('da-max-' + i + '-out');
+                    const daMinD = document.getElementById('da-min-' + i + '-out');
+                    const dffD = document.getElementById('dff-' + i + '-out');
+                    const mdMaxD = document.getElementById('md-max-' + i + '-out');
+                    const mdMinD = document.getElementById('md-min-' + i + '-out');
+                    if (dfMaxD) { dfMaxD.textContent = '--'; dfMaxD.style.color = '#6c757d'; }
+                    if (dfMinD) { dfMinD.textContent = '--'; dfMinD.style.color = '#6c757d'; }
+                    if (daMaxD) { daMaxD.textContent = '--'; daMaxD.style.color = '#6c757d'; }
+                    if (daMinD) { daMinD.textContent = '--'; daMinD.style.color = '#6c757d'; }
+                    if (dffD) { dffD.textContent = '--'; dffD.style.color = '#6c757d'; }
+                    if (mdMaxD) { mdMaxD.textContent = '--'; mdMaxD.style.color = '#6c757d'; }
+                    if (mdMinD) { mdMinD.textContent = '--'; mdMinD.style.color = '#6c757d'; }
                     if (stMaxDisplay) { stMaxDisplay.textContent = '--'; stMaxDisplay.style.color = '#6c757d'; }
                     if (stMinDisplay) { stMinDisplay.textContent = '--'; stMinDisplay.style.color = '#6c757d'; }
                     if (snMaxDisplay) { snMaxDisplay.textContent = '--'; snMaxDisplay.style.color = '#6c757d'; }
@@ -2804,15 +2804,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     const kMaxD = document.getElementById('k-max-' + i + '-out');
                     const wkMinD = document.getElementById('wk-min-' + i + '-out');
                     const wkMaxD = document.getElementById('wk-max-' + i + '-out');
-                    const kSpannedOutD = document.getElementById('k-spanned-' + i + '-out');
                     const dmSpanLegendD = document.getElementById('dm-span-' + i + '-val');
-                    const dmOutD = document.getElementById('dm-' + i + '-out');
-                    if (dmOutD) { dmOutD.textContent = '--'; dmOutD.style.color = '#6c757d'; }
                     if (kMinD) { kMinD.textContent = '--'; kMinD.style.color = '#6c757d'; }
                     if (kMaxD) { kMaxD.textContent = '--'; kMaxD.style.color = '#6c757d'; }
                     if (wkMinD) { wkMinD.textContent = '--'; wkMinD.style.color = '#6c757d'; }
                     if (wkMaxD) { wkMaxD.textContent = '--'; wkMaxD.style.color = '#6c757d'; }
-                    if (kSpannedOutD) { kSpannedOutD.textContent = '--'; kSpannedOutD.style.color = '#6c757d'; }
                     if (dmSpanLegendD) { dmSpanLegendD.textContent = '--'; }
                 }
             }
@@ -3355,6 +3351,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const dnfTightOut = document.getElementById('dnf-tight-' + i + '-out');
             const reserveTightOut = document.getElementById('reserve-tight-' + i + '-out');
             const dnfTightArr = dNfTightResults[i - 1];
+            if (gearGeomCache[i]) {
+                // Store minimum dNf from Calculated Manufacturing Results (across all meshes)
+                const nomArr = dNfResults[i - 1] || [];
+                const vals = nomArr.map(r => r.val).filter(v => isFinite(v) && v > 0);
+                if (vals.length > 0) {
+                    gearGeomCache[i].dNfMin = Math.min(...vals);
+                }
+            }
             if (dnfTightOut) {
                 if (dnfTightArr.length > 0) {
                     if (dnfTightArr.length === 1) {
@@ -3444,6 +3448,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (document.getElementById('manufacturing')?.classList.contains('active') && typeof renderManufacturingTab === 'function') {
             renderManufacturingTab();
             window.mfgNeedsRefresh = false;
+        }
+        window.inspNeedsRefresh = true;
+        if (typeof markInspectionTEStale === 'function') markInspectionTEStale();
+        if (document.getElementById('inspection')?.classList.contains('active') && typeof renderInspectionTab === 'function') {
+            renderInspectionTab();
+            window.inspNeedsRefresh = false;
         }
 
         // Notify any open pop-out windows that new data is available
@@ -4689,7 +4699,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const sens = res.sensitivity;
         const muLbl = Units.htmlLabel('micro');
         const fmtMu1 = v => `${Units.formatNum(v, 'micro', 1)} ${muLbl}`;
-        const fmtMu2 = v => `${Units.formatNum(v, 'micro', 2)} ${muLbl}`;
+        const fmtMu2 = fmtMu1;
 
         if (modStatusBannerEl) {
             modStatusBannerEl.className = 'mod-status-banner ready';
@@ -4746,18 +4756,19 @@ document.addEventListener('DOMContentLoaded', () => {
             const profRule = sens.manualEnabled ? `Manual &plusmn;${fmtMu1(sens.manualTolUm)}` : `Auto max(40% f<sub>f&alpha;T</sub>, ${minFloorStr})`;
             const helixRule = sens.helixManualEnabled ? `Manual &plusmn;${fmtMu1(sens.helixManualTolUm || 0)}` : `Auto max(40% f<sub>f&beta;T</sub>, ${minFloorStr})`;
             const tolDesc = `Profile: ${profRule} | Helix: ${helixRule}`;
+            const zeroMuStr = fmtMu1(0);
             const g1TolStr = sens.deltaC1 > 0
                 ? `&plusmn;${fmtMu2(sens.deltaC1)}`
-                : `0.0 ${muLbl}`;
+                : zeroMuStr;
             const g2TolStr = sens.deltaC2 > 0
                 ? `&plusmn;${fmtMu2(sens.deltaC2)}`
-                : `0.0 ${muLbl}`;
+                : zeroMuStr;
             const h1TolStr = sens.deltaH1 > 0
                 ? `&plusmn;${fmtMu2(sens.deltaH1)}`
-                : `0.0 ${muLbl}`;
+                : zeroMuStr;
             const h2TolStr = sens.deltaH2 > 0
                 ? `&plusmn;${fmtMu2(sens.deltaH2)}`
-                : `0.0 ${muLbl}`;
+                : zeroMuStr;
 
             const khBox = sens.helixActive ? `
                         <div class="mod-sens-box">
@@ -4802,9 +4813,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const dbVal = ac.nvhChangeDb || 0;
                 const dbStr = `${dbVal > 0.05 ? '+' : ''}${dbVal.toFixed(1)} dB(A)`;
                 const dbColor = dbVal <= -0.1 ? '#3fb950' : (dbVal >= 0.1 ? '#f85149' : '#c9d1d9');
-                const h1 = ac.harmonics && ac.harmonics[0] ? Units.formatNum(ac.harmonics[0].ampUm, 'micro', 2) : '--';
-                const h2 = ac.harmonics && ac.harmonics[1] ? Units.formatNum(ac.harmonics[1].ampUm, 'micro', 2) : '--';
-                const h3 = ac.harmonics && ac.harmonics[2] ? Units.formatNum(ac.harmonics[2].ampUm, 'micro', 2) : '--';
+                const h1 = ac.harmonics && ac.harmonics[0] ? Units.formatNum(ac.harmonics[0].ampUm, 'micro', 1) : '--';
+                const h2 = ac.harmonics && ac.harmonics[1] ? Units.formatNum(ac.harmonics[1].ampUm, 'micro', 1) : '--';
+                const h3 = ac.harmonics && ac.harmonics[2] ? Units.formatNum(ac.harmonics[2].ampUm, 'micro', 1) : '--';
                 acCard = `
                 <div class="mod-metric-card">
                     <span class="mod-metric-label">NVH Whine Change (vs. Unmod.)</span>
@@ -4849,7 +4860,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (modPlotsEl && typeof buildModificationsPlotsHTML === 'function') {
-            modPlotsEl.innerHTML = buildModificationsPlotsHTML(res, { theme: 'dark', width: 560 });
+            modPlotsEl.innerHTML = buildModificationsPlotsHTML(res, { theme: 'dark', width: 720, height: 340 });
+            modPlotsEl.querySelectorAll('.mod-plot-svg-wrap').forEach(w => attachMfgSvgZoomPan(w));
         }
     }
 
@@ -4888,7 +4900,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const ss = sysRes.systemSummary;
         const muLbl = Units.htmlLabel('micro');
-        const fmtMu2 = v => `${Units.formatNum(v, 'micro', 2)} ${muLbl}`;
+        const fmtMu2 = v => `${Units.formatNum(v, 'micro', 1)} ${muLbl}`;
         const rowsHTML = sysRes.meshList.map(r => {
             const isSel = String(r.meshId) === String(selectedMeshId);
             const ac = r.acoustics || { meshFreqHz: 0, nvhChangeDb: 0 };
@@ -4896,7 +4908,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const dbStr = `${dbVal > 0.05 ? '+' : ''}${dbVal.toFixed(1)} dB(A)`;
             const dbColor = dbVal <= -0.1 ? '#3fb950' : (dbVal >= 0.1 ? '#f85149' : '#c9d1d9');
             const sens = r.sensitivity;
-            const sensStr = sens ? `${Units.formatNum(sens.stePPMin, 'micro', 2)}&ndash;${Units.formatNum(sens.stePPMax, 'micro', 2)} ${muLbl}` : '--';
+            const sensStr = sens ? `${Units.formatNum(sens.stePPMin, 'micro', 1)}&ndash;${Units.formatNum(sens.stePPMax, 'micro', 1)} ${muLbl}` : '--';
             return `
                 <tr class="mod-sys-row ${isSel ? 'active' : ''}" data-mesh-id="${r.meshId}">
                     <td><strong style="color:${isSel ? '#58a6ff' : '#e6edf3'};">${r.meshTitle}</strong></td>
@@ -5136,6 +5148,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     const mfgStatusBannerEl = document.getElementById('mfg-status-banner');
     const mfgChartCache = {}; // keyed by gearIdx (1..4): { profChart, helixChart, profSvg, helixSvg }
+    window.mfgChartCache = mfgChartCache;
 
     function getActiveMfgGearList() {
         const cfg = document.getElementById('gear-config')?.value || 'pair';
@@ -5228,10 +5241,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const dfMax = readNumText('df-max-' + gearIdx + '-out');
         const snMin = readNumText('sn-min-' + gearIdx + '-out');
         const snMax = readNumText('sn-max-' + gearIdx + '-out');
-        const dM = readNumText('dm-' + gearIdx + '-out');
+        const dMRaw = Units.readInputMetric('dm-' + gearIdx, 'length');
+        const dM = (!isNaN(dMRaw) && dMRaw > 0) ? dMRaw : NaN;
         const mdMin = readNumText('md-min-' + gearIdx + '-out');
         const mdMax = readNumText('md-max-' + gearIdx + '-out');
-        const kSpanned = parseInt(document.getElementById('k-spanned-' + gearIdx + '-out')?.textContent || '', 10);
+        const kSpanned = parseInt(document.getElementById('k-spanned-' + gearIdx)?.value || '', 10);
         const wkMin = readNumText('wk-min-' + gearIdx + '-out');
         const wkMax = readNumText('wk-max-' + gearIdx + '-out');
 
@@ -5282,6 +5296,122 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
+    const mfgRolloutCache = {}; // keyed by gearIdx (1..4): { res, svg, mn, title }
+    window.mfgRolloutCache = mfgRolloutCache;
+
+    function renderRolloutForGear(i, label) {
+        const wrap = document.getElementById('mfg-rollout-wrap-' + i);
+        const wrap2d = document.getElementById('mfg-rollout2d-wrap-' + i);
+        const wrapCut = document.getElementById('mfg-cutter-wrap-' + i);
+        const summaryEl = document.getElementById('rollout-summary-' + i);
+        const warnEl = document.getElementById('rollout-warn-' + i);
+        const offEl = document.getElementById('rollout-offset-' + i);
+        const angEl = document.getElementById('rollout-alpha-pr-' + i);
+        const resEl = document.getElementById('rollout-residual-' + i);
+        const titleEl = document.getElementById('mfg-rollout-title-' + i);
+        const title2dEl = document.getElementById('mfg-rollout2d-title-' + i);
+        const titleCutEl = document.getElementById('mfg-cutter-title-' + i);
+        if (titleEl && label) titleEl.textContent = label;
+        if (title2dEl && label) title2dEl.textContent = label;
+        if (titleCutEl && label) titleCutEl.textContent = label;
+
+        if (!window.RolloutProtuberance) return;
+        const gc = gearGeomCache[i];
+        if (!gc || !gc.eqResult || !gc.eqResult.success) {
+            delete mfgRolloutCache[i];
+            if (summaryEl) summaryEl.innerHTML = '';
+            if (warnEl) warnEl.classList.add('hidden');
+            if (wrap) wrap.innerHTML = '<span style="color: #8b949e; font-style: italic;">Run Calculate All first.</span>';
+            if (wrap2d) wrap2d.innerHTML = '<span style="color: #8b949e; font-style: italic;">Run Calculate All first.</span>';
+            if (wrapCut) wrapCut.innerHTML = '<span style="color: #8b949e; font-style: italic;">Run Calculate All first.</span>';
+            return;
+        }
+
+        const defOff = window.RolloutProtuberance.defaultOffset(gc.mn);
+        const isUS = (typeof Units !== 'undefined' && Units && Units.isUS && Units.isUS());
+        if (offEl) {
+            offEl.placeholder = `Default: ${Units.format(defOff, 'length', 3)}`;
+        }
+        const rawOff = offEl && offEl.value !== '' ? Units.readInputMetric(offEl, 'length') : defOff;
+        const offset = (isFinite(rawOff) && rawOff >= 0) ? rawOff : defOff;
+        const rawAng = angEl && angEl.value !== '' ? parseFloat(angEl.value) : null;
+        const alphaPrDeg = (rawAng !== null && isFinite(rawAng)) ? rawAng : null;
+        const rawRes = resEl && resEl.value !== '' ? Units.readInputMetric(resEl, 'length') : 0.02;
+        const residual = (isFinite(rawRes) && rawRes >= 0) ? rawRes : 0;
+
+        // Minimum active root diameter (dNf) from Calculated Manufacturing Results (minimum across meshes)
+        const dNf = (isFinite(gc.dNfMin) && gc.dNfMin > 0)
+            ? gc.dNfMin
+            : (mfgChartCache[i]?.data?.dNf || gc.dFf);
+
+        const res = window.RolloutProtuberance.computeRollout(gc, dNf, {
+            offset,
+            alphaPrDeg,
+            residual,
+            decrementDeg: 10,
+            noProt: offset <= 1e-9
+        });
+
+        if (!res.success) {
+            delete mfgRolloutCache[i];
+            if (summaryEl) summaryEl.innerHTML = '';
+            if (warnEl) {
+                warnEl.textContent = res.error || 'Could not compute protuberance rollout.';
+                warnEl.classList.remove('hidden');
+            }
+            const errHtml = `<span style="color: #f87171; font-style: italic;">${res.error || 'Calculation failed.'}</span>`;
+            if (wrap) wrap.innerHTML = errHtml;
+            if (wrap2d) wrap2d.innerHTML = errHtml;
+            if (wrapCut) wrapCut.innerHTML = errHtml;
+            return;
+        }
+
+        const fmtLen = (v) => Units.format(v, 'length', 3);
+        if (summaryEl) {
+            const hStr = res.toolInfo.height != null ? fmtLen(res.toolInfo.height) : '--';
+            const aStr = res.toolInfo.alphaPrDeg != null ? `${res.toolInfo.alphaPrDeg.toFixed(2)}&deg;` : '--';
+            const minAStr = (res.toolInfo.minLocalAlphaPrDeg != null && Math.abs(res.toolInfo.minLocalAlphaPrDeg - (res.toolInfo.alphaPrDeg || 0)) > 0.05)
+                ? ` (min ${res.toolInfo.minLocalAlphaPrDeg.toFixed(2)}&deg;)` : '';
+            summaryEl.innerHTML =
+                `<span>Protuberance height: <strong>${hStr}</strong></span>` +
+                `<span>Stock / flank: <strong>${fmtLen(res.stock)}</strong></span>` +
+                `<span>Cutter &alpha;<sub>pr</sub>: <strong>${aStr}${minAStr}</strong></span>` +
+                `<span>Semi-fin. root form: <strong>&Oslash; ${fmtLen(res.dSFForm)}</strong></span>` +
+                `<span>Fin. root form: <strong>&Oslash; ${fmtLen(res.dFinForm)}</strong></span>` +
+                `<span>Min. active root &Oslash;<sub>Nf</sub>: <strong>&Oslash; ${fmtLen(dNf)}</strong></span>`;
+        }
+
+        if (warnEl) {
+            if (res.warnings && res.warnings.length > 0) {
+                warnEl.innerHTML = res.warnings.map(w => `<div>&#9888; ${w}</div>`).join('');
+                warnEl.classList.remove('hidden');
+            } else {
+                warnEl.classList.add('hidden');
+                warnEl.innerHTML = '';
+            }
+        }
+
+        const title = `${label || ('Gear ' + i)} — Semi-Finishing Rollout`;
+        const title2d = `${label || ('Gear ' + i)} — 2D Tooth Profile Rollout`;
+        const titleCut = `${label || ('Gear ' + i)} — Cutting Tool Normal Cross Section`;
+        const svg = window.RolloutProtuberance.buildRolloutSVG(res, { mn: gc.mn, title });
+        const svg2d = window.RolloutProtuberance.buildRollout2DSVG(res, { mn: gc.mn, title: title2d });
+        const svgCut = window.RolloutProtuberance.buildCutterSectionSVG(res, { mn: gc.mn, title: titleCut });
+        mfgRolloutCache[i] = { res, svg, svg2d, svgCut, mn: gc.mn, title };
+        if (wrap) {
+            wrap.innerHTML = svg;
+            attachMfgSvgZoomPan(wrap);
+        }
+        if (wrap2d) {
+            wrap2d.innerHTML = svg2d;
+            attachMfgSvgZoomPan(wrap2d);
+        }
+        if (wrapCut) {
+            wrapCut.innerHTML = svgCut;
+            attachMfgSvgZoomPan(wrapCut);
+        }
+    }
+
     function renderManufacturingTab() {
         if (!window.ManufacturingCharts) return;
         const gearList = getActiveMfgGearList();
@@ -5292,10 +5422,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const tCol = document.getElementById('mfg-table-col-' + i);
             const pCol = document.getElementById('mfg-prof-col-' + i);
             const hCol = document.getElementById('mfg-helix-col-' + i);
+            const rCol = document.getElementById('mfg-rollout-col-' + i);
+            const r2Col = document.getElementById('mfg-rollout2d-col-' + i);
+            const cCol = document.getElementById('mfg-cutter-col-' + i);
             const show = activeIndices.has(i);
             if (tCol) tCol.classList.toggle('hidden', !show);
             if (pCol) pCol.classList.toggle('hidden', !show);
             if (hCol) hCol.classList.toggle('hidden', !show);
+            if (rCol) rCol.classList.toggle('hidden', !show);
+            if (r2Col) r2Col.classList.toggle('hidden', !show);
+            if (cCol) cCol.classList.toggle('hidden', !show);
         }
 
         gearList.forEach(gObj => {
@@ -5338,6 +5474,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 helixWrap.innerHTML = helixSvg;
                 attachMfgSvgZoomPan(helixWrap);
             }
+            renderRolloutForGear(i, gObj.label);
             renderedCount++;
         });
 
@@ -5523,7 +5660,809 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.ManufacturingCharts.exportSvgStringAsPNG(mfgChartCache[i].helixSvg, `${mfgFilePrefix(i)}_HelixChart.png`, 3);
             });
         }
+
+        ['rollout-offset-', 'rollout-alpha-pr-', 'rollout-residual-'].forEach(prefix => {
+            const el = document.getElementById(prefix + i);
+            if (el) {
+                const handler = () => {
+                    const gObj = getActiveMfgGearList().find(g => g.idx === i);
+                    renderRolloutForGear(i, gObj ? gObj.label : ('Gear ' + i));
+                };
+                el.addEventListener('change', handler);
+                el.addEventListener('input', handler);
+            }
+        });
+
+        const rDxf = document.getElementById('mfg-export-rollout-dxf-' + i);
+        const rPng = document.getElementById('mfg-export-rollout-png-' + i);
+        if (rDxf) {
+            rDxf.addEventListener('click', () => {
+                const gObj = getActiveMfgGearList().find(g => g.idx === i);
+                if (!mfgRolloutCache[i]) renderRolloutForGear(i, gObj ? gObj.label : ('Gear ' + i));
+                if (!mfgRolloutCache[i]) return;
+                const dxf = window.RolloutProtuberance.buildRolloutDXF(mfgRolloutCache[i].res, {
+                    mn: mfgRolloutCache[i].mn,
+                    title: mfgRolloutCache[i].title
+                });
+                window.ManufacturingCharts.downloadTextFile(dxf, `${mfgFilePrefix(i)}_RolloutChart.dxf`, 'application/dxf');
+            });
+        }
+        if (rPng) {
+            rPng.addEventListener('click', () => {
+                const gObj = getActiveMfgGearList().find(g => g.idx === i);
+                if (!mfgRolloutCache[i]) renderRolloutForGear(i, gObj ? gObj.label : ('Gear ' + i));
+                if (!mfgRolloutCache[i]) return;
+                window.ManufacturingCharts.exportSvgStringAsPNG(mfgRolloutCache[i].svg, `${mfgFilePrefix(i)}_RolloutChart.png`, 3);
+            });
+        }
+
+        const r2Dxf = document.getElementById('mfg-export-rollout2d-dxf-' + i);
+        const r2Png = document.getElementById('mfg-export-rollout2d-png-' + i);
+        if (r2Dxf) {
+            r2Dxf.addEventListener('click', () => {
+                const gObj = getActiveMfgGearList().find(g => g.idx === i);
+                if (!mfgRolloutCache[i]) renderRolloutForGear(i, gObj ? gObj.label : ('Gear ' + i));
+                if (!mfgRolloutCache[i]) return;
+                const dxf = window.RolloutProtuberance.buildRollout2DDXF(mfgRolloutCache[i].res);
+                window.ManufacturingCharts.downloadTextFile(dxf, `${mfgFilePrefix(i)}_Rollout2D.dxf`, 'application/dxf');
+            });
+        }
+        if (r2Png) {
+            r2Png.addEventListener('click', () => {
+                const gObj = getActiveMfgGearList().find(g => g.idx === i);
+                if (!mfgRolloutCache[i]) renderRolloutForGear(i, gObj ? gObj.label : ('Gear ' + i));
+                if (!mfgRolloutCache[i]) return;
+                window.ManufacturingCharts.exportSvgStringAsPNG(mfgRolloutCache[i].svg2d, `${mfgFilePrefix(i)}_Rollout2D.png`, 3);
+            });
+        }
+
+        const cDxf = document.getElementById('mfg-export-cutter-dxf-' + i);
+        const cPng = document.getElementById('mfg-export-cutter-png-' + i);
+        if (cDxf) {
+            cDxf.addEventListener('click', () => {
+                const gObj = getActiveMfgGearList().find(g => g.idx === i);
+                if (!mfgRolloutCache[i]) renderRolloutForGear(i, gObj ? gObj.label : ('Gear ' + i));
+                if (!mfgRolloutCache[i]) return;
+                const dxf = window.RolloutProtuberance.buildCutterSectionDXF(mfgRolloutCache[i].res);
+                window.ManufacturingCharts.downloadTextFile(dxf, `${mfgFilePrefix(i)}_CutterNormalSection.dxf`, 'application/dxf');
+            });
+        }
+        if (cPng) {
+            cPng.addEventListener('click', () => {
+                const gObj = getActiveMfgGearList().find(g => g.idx === i);
+                if (!mfgRolloutCache[i]) renderRolloutForGear(i, gObj ? gObj.label : ('Gear ' + i));
+                if (!mfgRolloutCache[i]) return;
+                window.ManufacturingCharts.exportSvgStringAsPNG(mfgRolloutCache[i].svgCut, `${mfgFilePrefix(i)}_CutterNormalSection.png`, 3);
+            });
+        }
     }
+
+    // ==========================================
+    // INSPECTION TAB CONTROLLER (PROFILE, HELIX, PITCH/RUNOUT & ASYNC TE)
+    // ==========================================
+    const inspGearStateCache = {}; // gearIdx -> { gearData, pitchRes, R: { profileRes, profileSlopeVar, helixRes, helixSlopeVar, ... }, L: {...} }
+    let inspTEResultsByMesh = {};  // key: `${meshId}_${dir}` -> teRes
+    let inspActiveCancelToken = null;
+    let inspHasRunTE = false;
+
+    function markInspectionTEStale() {
+        if (!inspHasRunTE) return;
+        const staleEl = document.getElementById('insp-te-stale-banner');
+        if (staleEl) staleEl.classList.remove('hidden');
+    }
+
+    function resolvePerFlankDNf(gearIdx, flank, gearData, flankInfo) {
+        const fallback = gearData.dNf || gearData.dFf;
+        if (!flankInfo || !flankInfo.meshId || !window.meshAnalysisCache) return fallback;
+        const m = window.meshAnalysisCache[flankInfo.meshId];
+        if (!m || typeof calculateLineOfActionDistances !== 'function') return fallback;
+        const cosB = Math.cos((m.beta || 0) * Math.PI / 180);
+        const p_bt = Math.PI * (m.mn / cosB) * Math.cos((m.alpha_t || 20) * Math.PI / 180);
+        const loa = calculateLineOfActionDistances(
+            m.aw, m.alpha_wt,
+            m.gear1.db, m.gear2.db,
+            m.gear1.da, m.gear2.da,
+            p_bt, m.gear2.z
+        );
+        if (!loa || !loa.success) return fallback;
+        const isG1 = (m.gA === gearIdx);
+        const rhoNf = isG1 ? loa.distances.rho_A1 : loa.distances.rho_E2;
+        const dNf = Math.sqrt(gearData.db * gearData.db + 4 * rhoNf * rhoNf);
+        return (isFinite(dNf) && dNf > 0) ? dNf : fallback;
+    }
+
+    function syncSameFlankInputs(gearIdx) {
+        const sameCheck = document.getElementById('insp-same-flank-' + gearIdx);
+        const isSame = Boolean(sameCheck && sameCheck.checked);
+        const paneL = document.getElementById('insp-flank-pane-L-' + gearIdx);
+        if (paneL) paneL.classList.toggle('insp-disabled-panel', isSame);
+
+        const fpRInput = document.getElementById('insp-pr-fpr-' + gearIdx);
+        const sfpRInput = document.getElementById('insp-pr-sfpr-' + gearIdx);
+        if (fpRInput) fpRInput.disabled = isSame;
+        if (sfpRInput) sfpRInput.disabled = isSame;
+
+        if (isSame) {
+            const copyIds = [
+                'insp-prof-fh', 'insp-prof-ff', 'insp-prof-vh', 'insp-prof-dstart', 'insp-prof-dend',
+                'insp-prof-lam', 'insp-prof-lam-slider', 'insp-prof-phi', 'insp-prof-phi-slider',
+                'insp-prof-vmode', 'insp-prof-vord', 'insp-prof-vph',
+                'insp-hel-fh', 'insp-hel-ff', 'insp-hel-cb', 'insp-hel-vh', 'insp-hel-conv', 'insp-hel-dir',
+                'insp-hel-ystart', 'insp-hel-yend', 'insp-hel-lam', 'insp-hel-lam-slider',
+                'insp-hel-phi', 'insp-hel-phi-slider', 'insp-hel-vmode', 'insp-hel-vord', 'insp-hel-vph'
+            ];
+            copyIds.forEach(prefix => {
+                const src = document.getElementById(`${prefix}-R-${gearIdx}`);
+                const dst = document.getElementById(`${prefix}-L-${gearIdx}`);
+                if (src && dst && dst.value !== src.value) {
+                    dst.value = src.value;
+                }
+            });
+            const fpL = document.getElementById('insp-pr-fpl-' + gearIdx);
+            const sfpL = document.getElementById('insp-pr-sfpl-' + gearIdx);
+            if (fpL && fpRInput) fpRInput.value = fpL.value;
+            if (sfpL && sfpRInput) sfpRInput.value = sfpL.value;
+        }
+    }
+
+    function renderInspectionGear(gearIdx, gearLabel, flankMapForGear) {
+        if (!window.InspectionCharts) return;
+        const IC = window.InspectionCharts;
+        const data = buildMfgGearInput(gearIdx, gearLabel);
+        if (!data) {
+            delete inspGearStateCache[gearIdx];
+            return;
+        }
+
+        syncSameFlankInputs(gearIdx);
+        const isSame = Boolean(document.getElementById('insp-same-flank-' + gearIdx)?.checked);
+        const readMicro = (id) => {
+            const el = document.getElementById(id);
+            if (!el || el.value === '') return NaN;
+            return Units.readInputMetric(el, 'micro');
+        };
+        const readLen = (id) => {
+            const el = document.getElementById(id);
+            if (!el || el.value === '') return NaN;
+            return Units.readInputMetric(el, 'length');
+        };
+        const isUS = (typeof Units !== 'undefined' && Units && Units.isUS());
+        const lenUnit = isUS ? 'in' : 'mm';
+        const microUnit = isUS ? 'mil' : '\u00b5m';
+        const fmtUm = (v) => Units.formatNum(v, 'micro', isUS ? 2 : 1);
+        const fmtLen = (v) => Units.formatNum(v, 'length', isUS ? 3 : 2);
+
+        // Update flank tab labels with mesh assignment
+        ['R', 'L'].forEach(F => {
+            const btn = document.getElementById(`insp-flank-tab-${F}-${gearIdx}`);
+            if (!btn) return;
+            const info = flankMapForGear ? flankMapForGear[F] : null;
+            const base = (F === 'R') ? 'Right Flank' : 'Left Flank';
+            btn.textContent = info ? `${base} (M${info.meshId}: ${info.mateLabel})` : base;
+        });
+
+        // 1. Pitch & Runout reconstruction first (provides e_ecc, psi_ecc for vHalpha)
+        const harmonics = [1, 2, 3, 4].map(n => {
+            const infoEl = document.getElementById(`insp-pr-hInfo-${n}-${gearIdx}`);
+            if (infoEl) {
+                const lamMm = (Math.PI * data.d) / n;
+                const lamTeeth = Math.abs(data.z) / n;
+                infoEl.textContent = `${fmtLen(lamMm)} ${lenUnit} (${lamTeeth.toFixed(1)} T)`;
+            }
+            return {
+                order: n,
+                enabled: Boolean(document.getElementById(`insp-pr-hEn-${n}-${gearIdx}`)?.checked),
+                type: document.getElementById(`insp-pr-hType-${n}-${gearIdx}`)?.value || 'eccentric',
+                relAmp: parseFloat(document.getElementById(`insp-pr-hAmp-${n}-${gearIdx}`)?.value) || 0,
+                phaseDeg: parseFloat(document.getElementById(`insp-pr-hPhi-${n}-${gearIdx}`)?.value) || 0
+            };
+        });
+
+        const FrVal = Math.max(0, readMicro(`insp-pr-fr-${gearIdx}`) || 0);
+        const FpLVal = Math.max(0, readMicro(`insp-pr-fpl-${gearIdx}`) || 0);
+        const FpRVal = isSame ? FpLVal : Math.max(0, readMicro(`insp-pr-fpr-${gearIdx}`) || 0);
+        const fpLVal = Math.max(0, readMicro(`insp-pr-sfpl-${gearIdx}`) || 0);
+        const fpRVal = isSame ? fpLVal : Math.max(0, readMicro(`insp-pr-sfpr-${gearIdx}`) || 0);
+        const seedVal = parseInt(document.getElementById(`insp-pr-seed-${gearIdx}`)?.value, 10) || (100 + gearIdx);
+
+        const pitchRes = IC.reconstructPitchAndRunout({
+            Fr: FrVal, FpL: FpLVal, FpR: FpRVal, fpL: fpLVal, fpR: fpRVal,
+            harmonics, seed: seedVal, sameAsOtherFlank: isSame
+        }, data);
+
+        // Render residuals bar & 3 pitch/runout charts
+        const resBar = document.getElementById(`insp-pr-residuals-${gearIdx}`);
+        if (resBar) {
+            const chip = (lbl, tgt, rec) => {
+                const diff = Math.abs(rec - tgt);
+                const col = diff <= Math.max(0.5, tgt * 0.08) ? '#3fb950' : (diff <= Math.max(1.5, tgt * 0.2) ? '#e3b341' : '#f85149');
+                return `<span><strong>${lbl}:</strong> ${fmtUm(tgt)} &rarr; <span style="color:${col};font-weight:600;">${fmtUm(rec)} ${microUnit}</span></span>`;
+            };
+            resBar.innerHTML = [
+                chip('Fr', FrVal, pitchRes.FrRec),
+                chip('Fp(L)', FpLVal, pitchRes.FpLRec),
+                chip('Fp(R)', FpRVal, pitchRes.FpRRec),
+                chip('|fp|(L)', fpLVal, pitchRes.fpLRec),
+                chip('|fp|(R)', fpRVal, pitchRes.fpRRec)
+            ].join(' &bull; ');
+        }
+
+        const svgPitchL = IC.buildPitchChartSVG(pitchRes, 'L', data);
+        const svgPitchR = IC.buildPitchChartSVG(pitchRes, 'R', data);
+        const svgRunout = IC.buildRunoutChartSVG(pitchRes, data);
+        const wrapPL = document.getElementById(`insp-pr-svg-L-${gearIdx}`);
+        const wrapPR = document.getElementById(`insp-pr-svg-R-${gearIdx}`);
+        const wrapFr = document.getElementById(`insp-pr-svg-Fr-${gearIdx}`);
+        if (wrapPL) { wrapPL.innerHTML = svgPitchL; attachMfgSvgZoomPan(wrapPL); }
+        if (wrapPR) { wrapPR.innerHTML = svgPitchR; attachMfgSvgZoomPan(wrapPR); }
+        if (wrapFr) { wrapFr.innerHTML = svgRunout; attachMfgSvgZoomPan(wrapFr); }
+
+        const gearCache = {
+            gearData: data,
+            pitchRes,
+            svgPitchL, svgPitchR, svgRunout,
+            R: {}, L: {}
+        };
+
+        // 2. Profile & Helix per flank
+        ['R', 'L'].forEach(F => {
+            const flankInfo = flankMapForGear ? flankMapForGear[F] : null;
+            const dNfFlank = resolvePerFlankDNf(gearIdx, F, data, flankInfo);
+            const daMinDef = (data.daMin > 0) ? data.daMin : data.da;
+
+            const dStartEl = document.getElementById(`insp-prof-dstart-${F}-${gearIdx}`);
+            const dEndEl = document.getElementById(`insp-prof-dend-${F}-${gearIdx}`);
+            if (dStartEl) dStartEl.placeholder = fmtLen(dNfFlank);
+            if (dEndEl) dEndEl.placeholder = fmtLen(daMinDef);
+
+            const dStartVal = readLen(`insp-prof-dstart-${F}-${gearIdx}`);
+            const dEndVal = readLen(`insp-prof-dend-${F}-${gearIdx}`);
+            const profLamVal = readLen(`insp-prof-lam-${F}-${gearIdx}`);
+            const profPhiVal = parseFloat(document.getElementById(`insp-prof-phi-${F}-${gearIdx}`)?.value) || 0;
+            const profFhVal = readMicro(`insp-prof-fh-${F}-${gearIdx}`) || 0;
+            const profFfVal = Math.max(0, readMicro(`insp-prof-ff-${F}-${gearIdx}`) || 0);
+            const profVhVal = Math.max(0, readMicro(`insp-prof-vh-${F}-${gearIdx}`) || 0);
+
+            const profRes = IC.reconstructProfileTrace({
+                flank: F,
+                fHalpha: profFhVal,
+                ffalpha: profFfVal,
+                lambda: isFinite(profLamVal) ? profLamVal : undefined,
+                phaseDeg: profPhiVal,
+                dStart: isFinite(dStartVal) ? dStartVal : undefined,
+                dEnd: isFinite(dEndVal) ? dEndVal : undefined,
+                defaultDStart: dNfFlank,
+                defaultDEnd: daMinDef
+            }, data);
+
+            // Sync profile lambda slider bounds
+            const pLamSlider = document.getElementById(`insp-prof-lam-slider-${F}-${gearIdx}`);
+            if (pLamSlider) {
+                pLamSlider.min = (profRes.lambdaMin * (isUS ? 1 / 25.4 : 1)).toFixed(3);
+                pLamSlider.max = (profRes.lambdaMax * (isUS ? 1 / 25.4 : 1)).toFixed(3);
+                pLamSlider.step = ((profRes.lambdaMax - profRes.lambdaMin) * (isUS ? 1 / 25.4 : 1) / 200).toFixed(4);
+                pLamSlider.value = (profRes.lambda * (isUS ? 1 / 25.4 : 1)).toFixed(3);
+            }
+
+            const profSlopeVar = IC.computeProfileSlopeVariation({
+                vHalpha: profVhVal,
+                vMode: document.getElementById(`insp-prof-vmode-${F}-${gearIdx}`)?.value || 'harmonic',
+                vOrder: parseInt(document.getElementById(`insp-prof-vord-${F}-${gearIdx}`)?.value, 10) || 1,
+                vPhaseDeg: parseFloat(document.getElementById(`insp-prof-vph-${F}-${gearIdx}`)?.value) || 0,
+                vSeed: 300 + gearIdx * 10 + (F === 'L' ? 1 : 0)
+            }, profRes, pitchRes);
+
+            const pWarnEl = document.getElementById(`insp-prof-warn-${F}-${gearIdx}`);
+            if (pWarnEl) {
+                const warns = [];
+                if (profRes.warning) warns.push(profRes.warning);
+                if (profSlopeVar.eccExceedsWarning) {
+                    warns.push(`Order-1 eccentricity alone produces ${fmtUm(profSlopeVar.eccPP)} ${microUnit} of vH\u03b1, exceeding entered ${fmtUm(profVhVal)} ${microUnit}. Consider shifting some Fr into ovality/lobing.`);
+                }
+                pWarnEl.textContent = warns.join(' ');
+                pWarnEl.classList.toggle('hidden', warns.length === 0);
+            }
+
+            const profSvg = IC.buildInspectionProfileSVG(profRes, data, profSlopeVar);
+            const pWrap = document.getElementById(`insp-prof-svg-${F}-${gearIdx}`);
+            if (pWrap) { pWrap.innerHTML = profSvg; attachMfgSvgZoomPan(pWrap); }
+
+            // Helix
+            const yStartEl = document.getElementById(`insp-hel-ystart-${F}-${gearIdx}`);
+            const yEndEl = document.getElementById(`insp-hel-yend-${F}-${gearIdx}`);
+            const cbEl = document.getElementById(`insp-hel-cb-${F}-${gearIdx}`);
+            if (yStartEl) yStartEl.placeholder = fmtLen(0.05 * data.b);
+            if (yEndEl) yEndEl.placeholder = fmtLen(0.95 * data.b);
+            const designCrown = (data.helixMod && (data.helixMod.type === 'crown' || data.helixMod.type === 'crown-slope')) ? (data.helixMod.crown || 0) : 0;
+            if (cbEl) cbEl.placeholder = fmtUm(designCrown);
+
+            const yStartVal = readLen(`insp-hel-ystart-${F}-${gearIdx}`);
+            const yEndVal = readLen(`insp-hel-yend-${F}-${gearIdx}`);
+            const helLamVal = readLen(`insp-hel-lam-${F}-${gearIdx}`);
+            const helPhiVal = parseFloat(document.getElementById(`insp-hel-phi-${F}-${gearIdx}`)?.value) || 0;
+            const helFhVal = readMicro(`insp-hel-fh-${F}-${gearIdx}`) || 0;
+            const helFfVal = Math.max(0, readMicro(`insp-hel-ff-${F}-${gearIdx}`) || 0);
+            const helCbVal = readMicro(`insp-hel-cb-${F}-${gearIdx}`);
+            const helVhVal = Math.max(0, readMicro(`insp-hel-vh-${F}-${gearIdx}`) || 0);
+            const helConv = document.getElementById(`insp-hel-conv-${F}-${gearIdx}`)?.value || 'vdi';
+            const helDir = document.getElementById(`insp-hel-dir-${F}-${gearIdx}`)?.value || 'ref';
+
+            const helRes = IC.reconstructHelixTrace({
+                flank: F,
+                fHbeta: helFhVal,
+                ffbeta: helFfVal,
+                Cbeta: isFinite(helCbVal) ? helCbVal : undefined,
+                lambda: isFinite(helLamVal) ? helLamVal : undefined,
+                phaseDeg: helPhiVal,
+                yStart: isFinite(yStartVal) ? yStartVal : undefined,
+                yEnd: isFinite(yEndVal) ? yEndVal : undefined,
+                signConvention: helConv,
+                traceFromRefFace: (helDir !== 'opp')
+            }, data);
+
+            const hLamSlider = document.getElementById(`insp-hel-lam-slider-${F}-${gearIdx}`);
+            if (hLamSlider) {
+                hLamSlider.min = (helRes.lambdaMin * (isUS ? 1 / 25.4 : 1)).toFixed(3);
+                hLamSlider.max = (helRes.lambdaMax * (isUS ? 1 / 25.4 : 1)).toFixed(3);
+                hLamSlider.step = ((helRes.lambdaMax - helRes.lambdaMin) * (isUS ? 1 / 25.4 : 1) / 200).toFixed(4);
+                hLamSlider.value = (helRes.lambda * (isUS ? 1 / 25.4 : 1)).toFixed(3);
+            }
+
+            const helSlopeVar = IC.computeHelixSlopeVariation({
+                vHbeta: helVhVal,
+                vMode: document.getElementById(`insp-hel-vmode-${F}-${gearIdx}`)?.value || 'harmonic',
+                vOrder: parseInt(document.getElementById(`insp-hel-vord-${F}-${gearIdx}`)?.value, 10) || 1,
+                vPhaseDeg: parseFloat(document.getElementById(`insp-hel-vph-${F}-${gearIdx}`)?.value) || 0,
+                vSeed: 400 + gearIdx * 10 + (F === 'L' ? 1 : 0)
+            }, helRes, Math.abs(data.z));
+
+            const hWarnEl = document.getElementById(`insp-hel-warn-${F}-${gearIdx}`);
+            if (hWarnEl) {
+                hWarnEl.textContent = helRes.warning || '';
+                hWarnEl.classList.toggle('hidden', !helRes.warning);
+            }
+
+            const helSvg = IC.buildInspectionHelixSVG(helRes, data, helSlopeVar);
+            const hWrap = document.getElementById(`insp-hel-svg-${F}-${gearIdx}`);
+            if (hWrap) { hWrap.innerHTML = helSvg; attachMfgSvgZoomPan(hWrap); }
+
+            gearCache[F] = {
+                profileRes: profRes,
+                profileSlopeVar: profSlopeVar,
+                helixRes: helRes,
+                helixSlopeVar: helSlopeVar,
+                profSvg,
+                helSvg
+            };
+        });
+
+        inspGearStateCache[gearIdx] = gearCache;
+    }
+
+    function renderInspectionTab() {
+        if (!window.InspectionCharts) return;
+        const IC = window.InspectionCharts;
+        const cfg = document.getElementById('gear-config')?.value || 'pair';
+        const g1Flank = document.getElementById('insp-g1-drive-flank')?.value || 'R';
+        const assign = IC.resolveSystemFlankAssignments(cfg, g1Flank, false);
+
+        const gearList = getActiveMfgGearList();
+        const activeSet = new Set(gearList.map(g => g.idx));
+        for (let i = 1; i <= 4; i++) {
+            const col = document.getElementById('insp-gear-col-' + i);
+            if (col) col.classList.toggle('hidden', !activeSet.has(i));
+        }
+
+        gearList.forEach(gObj => {
+            const titleEl = document.getElementById('insp-gear-title-' + gObj.idx);
+            if (titleEl) titleEl.textContent = gObj.label;
+            renderInspectionGear(gObj.idx, gObj.label, assign.gearFlankMap[gObj.idx]);
+        });
+
+        // Populate TE mesh selector
+        const meshSel = document.getElementById('insp-te-mesh-select');
+        if (meshSel) {
+            const prevVal = meshSel.value;
+            const doRev = Boolean(document.getElementById('insp-reverse-check')?.checked);
+            let opts = '';
+            assign.meshes.forEach(m => {
+                opts += `<option value="${m.meshId}_fwd">Mesh ${m.meshId}: ${m.labelA} (${m.flankA}) \u2192 ${m.labelB} (${m.flankB}) [Forward]</option>`;
+                if (doRev) {
+                    const revAssign = IC.resolveSystemFlankAssignments(cfg, g1Flank, true);
+                    const rm = revAssign.meshes.find(x => x.meshId === m.meshId) || m;
+                    opts += `<option value="${m.meshId}_rev">Mesh ${m.meshId}: ${rm.labelA} (${rm.flankA}) \u2192 ${rm.labelB} (${rm.flankB}) [Reverse]</option>`;
+                }
+            });
+            meshSel.innerHTML = opts;
+            if (prevVal && Array.from(meshSel.options).some(o => o.value === prevVal)) {
+                meshSel.value = prevVal;
+            }
+        }
+    }
+
+    function renderInspectionTEResultsForSelected() {
+        const wrap = document.getElementById('insp-te-results-wrap');
+        const meshSel = document.getElementById('insp-te-mesh-select');
+        if (!wrap || !meshSel) return;
+        const key = meshSel.value;
+        const res = inspTEResultsByMesh[key];
+        if (!res) {
+            wrap.innerHTML = '<p style="color:#8b949e;font-style:italic;margin:0;">Click <strong>Run TE Analysis</strong> to compute hunting-cycle loaded and unloaded transmission error.</p>';
+            return;
+        }
+        if (!res.success) {
+            wrap.innerHTML = `<div class="mod-status-banner error">${res.error || 'TE analysis failed.'}</div>`;
+            return;
+        }
+        const isUS = (typeof Units !== 'undefined' && Units && Units.isUS());
+        const muLbl = isUS ? 'mil' : '\u00b5m';
+        const fmtMu = (v) => `${Units.formatNum(v, 'micro', isUS ? 2 : 2)} ${muLbl}`;
+        const fmtArc = (v) => `${(v * res.umToArcsec).toFixed(1)}"`;
+        const s = res.summary;
+        const truncNote = res.cycle.truncated
+            ? `<div class="insp-warn-box" style="margin-bottom:8px;">Full hunting cycle (${res.cycle.fullHuntingMeshes} meshes) exceeded step budget; evaluated ${res.cycle.numMeshes} meshes (${(res.cycle.numMeshes / res.cycle.z1).toFixed(1)} Gear 1 revs).</div>`
+            : '';
+
+        const harmRow = (arr) => arr.map(h => `<strong>${h.h}x:</strong> ${fmtMu(h.ampUm)}`).join(' &nbsp;|&nbsp; ');
+
+        const tableHtml = `
+            ${truncNote}
+            <div style="font-size:0.82rem;color:#8b949e;margin-bottom:6px;">
+                Active Flanks: <strong>${res.gear1Label} (${res.flank1})</strong> &rarr; <strong>${res.gear2Label} (${res.flank2})</strong>
+                &bull; Evaluated: <strong>${res.cycle.numMeshes}</strong> meshes &times; ${res.cycle.stepsPerMesh} steps/mesh
+                &bull; ISO f<sub>ma</sub> replaced: <strong>${res.replaceFma ? 'Yes' : 'No'}</strong>
+            </div>
+            <table class="insp-te-table">
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Unloaded (Kinematic / Single-Flank)</th>
+                        <th>Loaded (Static TE)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Total TE p-p (F<sub>i</sub>'-like)</strong></td>
+                        <td>${fmtMu(s.unloaded.totalPP)} (${fmtArc(s.unloaded.totalPP)})</td>
+                        <td>${fmtMu(s.loaded.totalPP)} (${fmtArc(s.loaded.totalPP)})</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tooth-to-Tooth p-p (f<sub>i</sub>'-like)</strong></td>
+                        <td>${fmtMu(s.unloaded.toothToToothPP)} (${fmtArc(s.unloaded.toothToToothPP)})</td>
+                        <td>${fmtMu(s.loaded.toothToToothPP)} (${fmtArc(s.loaded.toothToToothPP)})</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Long-Wave Component p-p</strong></td>
+                        <td>${fmtMu(s.unloaded.longWavePP)} (${fmtArc(s.unloaded.longWavePP)})</td>
+                        <td>${fmtMu(s.loaded.longWavePP)} (${fmtArc(s.loaded.longWavePP)})</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Design Baseline p-p (Zero Errors)</strong></td>
+                        <td>${fmtMu(s.designUnloadedPP)} (${fmtArc(s.designUnloadedPP)})</td>
+                        <td>${fmtMu(s.designLoadedPP)} (${fmtArc(s.designLoadedPP)})</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mean Deflection / Mean k<sub>eff</sub></strong></td>
+                        <td>&mdash;</td>
+                        <td>${fmtMu(s.loaded.mean)} / ${Units.formatNum(s.kEffMean, 'stiffness', 2)} ${Units.label('stiffness')}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mesh Harmonics (1&ndash;6&times;GMF)</strong></td>
+                        <td style="font-size:0.78rem;">${harmRow(s.harmonicsUnloaded)}</td>
+                        <td style="font-size:0.78rem;">${harmRow(s.harmonicsLoaded)}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Largest Shaft-Order Sideband</strong></td>
+                        <td>${s.maxSidebandUnloaded.label}: ${fmtMu(s.maxSidebandUnloaded.ampUm)}</td>
+                        <td>${s.maxSidebandLoaded.label}: ${fmtMu(s.maxSidebandLoaded.ampUm)}</td>
+                    </tr>
+                </tbody>
+            </table>
+        `;
+
+        const plotsHtml = window.InspectionCharts.buildInspectionTEPlotsHTML(res);
+        wrap.innerHTML = tableHtml + plotsHtml;
+        wrap.querySelectorAll('.insp-te-plot-card').forEach(card => attachMfgSvgZoomPan(card));
+    }
+
+    async function runInspectionTEAllMeshes() {
+        if (typeof runInspectionTEAnalysisAsync !== 'function' || !window.InspectionCharts) return;
+        if (!window.meshAnalysisCache || Object.keys(window.meshAnalysisCache).length === 0) {
+            const wrap = document.getElementById('insp-te-results-wrap');
+            if (wrap) wrap.innerHTML = '<div class="mod-status-banner error">Run <strong>Calculate All</strong> first to resolve gear geometry and loads.</div>';
+            return;
+        }
+
+        // Ensure all inspection gear reconstructions are up to date
+        renderInspectionTab();
+
+        const cfg = document.getElementById('gear-config')?.value || 'pair';
+        const g1Flank = document.getElementById('insp-g1-drive-flank')?.value || 'R';
+        const doRev = Boolean(document.getElementById('insp-reverse-check')?.checked);
+        const replaceFma = Boolean(document.getElementById('insp-replace-fma')?.checked);
+        const stepsPerMesh = parseInt(document.getElementById('insp-steps-per-mesh')?.value, 10) || 32;
+        const rawLoadPct = parseFloat(modLoadPctEl?.value);
+        const loadPercent = Math.max(1, Math.min(300, isNaN(rawLoadPct) ? 100 : rawLoadPct));
+
+        const tasks = [];
+        const fwdAssign = window.InspectionCharts.resolveSystemFlankAssignments(cfg, g1Flank, false);
+        fwdAssign.meshes.forEach(m => tasks.push({ dir: 'fwd', assign: m }));
+        if (doRev) {
+            const revAssign = window.InspectionCharts.resolveSystemFlankAssignments(cfg, g1Flank, true);
+            revAssign.meshes.forEach(m => tasks.push({ dir: 'rev', assign: m }));
+        }
+
+        const gearMods = {}, helixMods = {};
+        for (let i = 1; i <= 4; i++) {
+            const tipEn = document.getElementById('mod-tip-en-' + i)?.checked ?? true;
+            const rootEn = document.getElementById('mod-root-en-' + i)?.checked ?? true;
+            const dcaMm = Units.readInputMetric('mod-dca-' + i, 'length');
+            const dcfMm = Units.readInputMetric('mod-dcf-' + i, 'length');
+            const dcrownMm = Units.readInputMetric('mod-dcrown-' + i, 'length');
+            gearMods[i] = {
+                type: document.getElementById('mod-type-' + i)?.value || 'tip-root-linear',
+                tipEnabled: tipEn, rootEnabled: rootEn,
+                Ca: tipEn ? (Units.readInputMetric('mod-ca-' + i, 'micro') || 0) : 0,
+                Cf: rootEn ? (Units.readInputMetric('mod-cf-' + i, 'micro') || 0) : 0,
+                crown: Units.readInputMetric('mod-crown-' + i, 'micro') || 0,
+                dStartCa: isFinite(dcaMm) ? String(dcaMm) : '',
+                dStartCf: isFinite(dcfMm) ? String(dcfMm) : '',
+                dCrown: isFinite(dcrownMm) ? String(dcrownMm) : ''
+            };
+            helixMods[i] = {
+                type: document.getElementById('mod-helix-type-' + i)?.value || 'none',
+                crown: Units.readInputMetric('mod-cbeta-' + i, 'micro') || 0,
+                slope: Units.readInputMetric('mod-chbeta-' + i, 'micro') || 0,
+                endRelief: Units.readInputMetric('mod-cend-' + i, 'micro') || 0,
+                endLength: Units.readInputMetric('mod-lend-' + i, 'length') || 0
+            };
+        }
+
+        const runBtn = document.getElementById('insp-run-te-btn');
+        const cancelBtn = document.getElementById('insp-cancel-te-btn');
+        const progWrap = document.getElementById('insp-te-progress-wrap');
+        const progBar = document.getElementById('insp-te-progress-bar');
+        const progText = document.getElementById('insp-te-progress-text');
+        const staleEl = document.getElementById('insp-te-stale-banner');
+
+        if (inspActiveCancelToken) inspActiveCancelToken.cancelled = true;
+        const cancelToken = { cancelled: false };
+        inspActiveCancelToken = cancelToken;
+
+        if (runBtn) runBtn.disabled = true;
+        if (cancelBtn) cancelBtn.classList.remove('hidden');
+        if (progWrap) progWrap.classList.remove('hidden');
+        if (staleEl) staleEl.classList.add('hidden');
+
+        inspTEResultsByMesh = {};
+
+        for (let tIdx = 0; tIdx < tasks.length; tIdx++) {
+            if (cancelToken.cancelled) break;
+            const task = tasks[tIdx];
+            const ma = task.assign;
+            const cachedMesh = window.meshAnalysisCache[ma.meshId];
+            if (!cachedMesh) continue;
+
+            const c1 = inspGearStateCache[ma.gA];
+            const c2 = inspGearStateCache[ma.gB];
+            const m1 = gearMods[ma.gA] || {};
+            const m2 = gearMods[ma.gB] || {};
+
+            const teInput = Object.assign({}, cachedMesh, {
+                loadPercent,
+                modifications: {
+                    type1: m1.type, tipEnabled1: m1.tipEnabled, rootEnabled1: m1.rootEnabled,
+                    Ca1: m1.Ca, Cf1: m1.Cf, crown1: m1.crown, dStartCa1: m1.dStartCa, dStartCf1: m1.dStartCf, dCrown1: m1.dCrown,
+                    type2: m2.type, tipEnabled2: m2.tipEnabled, rootEnabled2: m2.rootEnabled,
+                    Ca2: m2.Ca, Cf2: m2.Cf, crown2: m2.crown, dStartCa2: m2.dStartCa, dStartCf2: m2.dStartCf, dCrown2: m2.dCrown
+                },
+                helixMods: { h1: helixMods[ma.gA], h2: helixMods[ma.gB] },
+                misalignment: Object.assign({}, cachedMesh.misalignment || {}, {
+                    manualEnabled: Boolean(modMisalignManualCheckEl && modMisalignManualCheckEl.checked),
+                    manualUm: Units.readInputMetric(modMisalignManualValEl, 'micro') || 0
+                }),
+                inspection: {
+                    replaceFma,
+                    stepsPerMesh,
+                    g1: c1 ? {
+                        flank: ma.flankA,
+                        profileRes: c1[ma.flankA]?.profileRes,
+                        profileSlopeVar: c1[ma.flankA]?.profileSlopeVar,
+                        helixRes: c1[ma.flankA]?.helixRes,
+                        helixSlopeVar: c1[ma.flankA]?.helixSlopeVar,
+                        pitchRes: c1.pitchRes
+                    } : null,
+                    g2: c2 ? {
+                        flank: ma.flankB,
+                        profileRes: c2[ma.flankB]?.profileRes,
+                        profileSlopeVar: c2[ma.flankB]?.profileSlopeVar,
+                        helixRes: c2[ma.flankB]?.helixRes,
+                        helixSlopeVar: c2[ma.flankB]?.helixSlopeVar,
+                        pitchRes: c2.pitchRes
+                    } : null
+                }
+            });
+
+            const res = await runInspectionTEAnalysisAsync(teInput, (frac) => {
+                const overall = ((tIdx + frac) / tasks.length) * 100;
+                if (progBar) progBar.style.width = `${overall.toFixed(1)}%`;
+                if (progText) progText.textContent = `Mesh ${ma.meshId} (${task.dir === 'fwd' ? 'Fwd' : 'Rev'}): ${overall.toFixed(0)}%`;
+            }, cancelToken);
+
+            if (!res.cancelled) {
+                inspTEResultsByMesh[`${ma.meshId}_${task.dir}`] = res;
+            }
+        }
+
+        if (runBtn) runBtn.disabled = false;
+        if (cancelBtn) cancelBtn.classList.add('hidden');
+        if (progWrap) progWrap.classList.add('hidden');
+
+        if (!cancelToken.cancelled) {
+            inspHasRunTE = true;
+            renderInspectionTEResultsForSelected();
+        }
+    }
+
+    (function bindInspectionEvents() {
+        const inspTabEl = document.getElementById('inspection');
+        if (!inspTabEl) return;
+
+        let rafScheduled = false;
+        const scheduleInspRedraw = () => {
+            markInspectionTEStale();
+            if (rafScheduled) return;
+            rafScheduled = true;
+            requestAnimationFrame(() => {
+                rafScheduled = false;
+                renderInspectionTab();
+            });
+        };
+
+        for (let i = 1; i <= 4; i++) {
+            ['R', 'L'].forEach(F => {
+                const pairSlider = (sliderId, numId) => {
+                    const sl = document.getElementById(sliderId);
+                    const nu = document.getElementById(numId);
+                    if (sl && nu) {
+                        sl.addEventListener('input', () => { nu.value = sl.value; scheduleInspRedraw(); });
+                        nu.addEventListener('input', () => { sl.value = nu.value; scheduleInspRedraw(); });
+                    }
+                };
+                pairSlider(`insp-prof-lam-slider-${F}-${i}`, `insp-prof-lam-${F}-${i}`);
+                pairSlider(`insp-prof-phi-slider-${F}-${i}`, `insp-prof-phi-${F}-${i}`);
+                pairSlider(`insp-hel-lam-slider-${F}-${i}`, `insp-hel-lam-${F}-${i}`);
+                pairSlider(`insp-hel-phi-slider-${F}-${i}`, `insp-hel-phi-${F}-${i}`);
+
+                const tabBtn = document.getElementById(`insp-flank-tab-${F}-${i}`);
+                if (tabBtn) {
+                    tabBtn.addEventListener('click', () => {
+                        ['R', 'L'].forEach(other => {
+                            document.getElementById(`insp-flank-tab-${other}-${i}`)?.classList.toggle('active', other === F);
+                            document.getElementById(`insp-flank-pane-${other}-${i}`)?.classList.toggle('hidden', other !== F);
+                        });
+                    });
+                }
+
+                document.getElementById(`insp-prof-reset-eval-${F}-${i}`)?.addEventListener('click', () => {
+                    const sEl = document.getElementById(`insp-prof-dstart-${F}-${i}`);
+                    const eEl = document.getElementById(`insp-prof-dend-${F}-${i}`);
+                    if (sEl) sEl.value = '';
+                    if (eEl) eEl.value = '';
+                    scheduleInspRedraw();
+                });
+                document.getElementById(`insp-hel-reset-eval-${F}-${i}`)?.addEventListener('click', () => {
+                    const sEl = document.getElementById(`insp-hel-ystart-${F}-${i}`);
+                    const eEl = document.getElementById(`insp-hel-yend-${F}-${i}`);
+                    if (sEl) sEl.value = '';
+                    if (eEl) eEl.value = '';
+                    scheduleInspRedraw();
+                });
+
+                document.getElementById(`insp-prof-match-btn-${F}-${i}`)?.addEventListener('click', () => {
+                    const cache = inspGearStateCache[i]?.[F]?.profileRes;
+                    const tgtEl = document.getElementById(`insp-prof-match-target-${F}-${i}`);
+                    if (!cache || !tgtEl || !tgtEl.value) return;
+                    const tgtUm = Units.readInputMetric(tgtEl, 'micro');
+                    if (!isFinite(tgtUm)) return;
+                    const match = window.InspectionCharts.matchTargetTotalError(tgtUm, cache.L_alpha, cache.fHalphaIn, cache.ffalphaIn, cache.lambda);
+                    const phiNu = document.getElementById(`insp-prof-phi-${F}-${i}`);
+                    const phiSl = document.getElementById(`insp-prof-phi-slider-${F}-${i}`);
+                    if (phiNu) phiNu.value = match.phaseDeg;
+                    if (phiSl) phiSl.value = match.phaseDeg;
+                    scheduleInspRedraw();
+                });
+                document.getElementById(`insp-hel-match-btn-${F}-${i}`)?.addEventListener('click', () => {
+                    const cache = inspGearStateCache[i]?.[F]?.helixRes;
+                    const tgtEl = document.getElementById(`insp-hel-match-target-${F}-${i}`);
+                    if (!cache || !tgtEl || !tgtEl.value) return;
+                    const tgtUm = Units.readInputMetric(tgtEl, 'micro');
+                    if (!isFinite(tgtUm)) return;
+                    const match = window.InspectionCharts.matchTargetTotalError(tgtUm, cache.L_beta, cache.fHbetaPlusTop, cache.ffbetaIn, cache.lambda);
+                    const phiNu = document.getElementById(`insp-hel-phi-${F}-${i}`);
+                    const phiSl = document.getElementById(`insp-hel-phi-slider-${F}-${i}`);
+                    if (phiNu) phiNu.value = match.phaseDeg;
+                    if (phiSl) phiSl.value = match.phaseDeg;
+                    scheduleInspRedraw();
+                });
+
+                document.getElementById(`insp-prof-png-${F}-${i}`)?.addEventListener('click', () => {
+                    const svg = inspGearStateCache[i]?.[F]?.profSvg;
+                    if (svg && window.ManufacturingCharts) {
+                        window.ManufacturingCharts.exportSvgStringAsPNG(svg, `${mfgFilePrefix(i)}_Inspection_Profile_${F}.png`, 3);
+                    }
+                });
+                document.getElementById(`insp-hel-png-${F}-${i}`)?.addEventListener('click', () => {
+                    const svg = inspGearStateCache[i]?.[F]?.helSvg;
+                    if (svg && window.ManufacturingCharts) {
+                        window.ManufacturingCharts.exportSvgStringAsPNG(svg, `${mfgFilePrefix(i)}_Inspection_Helix_${F}.png`, 3);
+                    }
+                });
+            });
+
+            document.getElementById(`insp-pr-reroll-${i}`)?.addEventListener('click', () => {
+                const seedEl = document.getElementById(`insp-pr-seed-${i}`);
+                if (seedEl) {
+                    seedEl.value = Math.floor(Math.random() * 9000) + 100;
+                    scheduleInspRedraw();
+                }
+            });
+
+            document.getElementById(`insp-pr-png-L-${i}`)?.addEventListener('click', () => {
+                const svg = inspGearStateCache[i]?.svgPitchL;
+                if (svg && window.ManufacturingCharts) window.ManufacturingCharts.exportSvgStringAsPNG(svg, `${mfgFilePrefix(i)}_Inspection_Pitch_L.png`, 3);
+            });
+            document.getElementById(`insp-pr-png-R-${i}`)?.addEventListener('click', () => {
+                const svg = inspGearStateCache[i]?.svgPitchR;
+                if (svg && window.ManufacturingCharts) window.ManufacturingCharts.exportSvgStringAsPNG(svg, `${mfgFilePrefix(i)}_Inspection_Pitch_R.png`, 3);
+            });
+            document.getElementById(`insp-pr-png-Fr-${i}`)?.addEventListener('click', () => {
+                const svg = inspGearStateCache[i]?.svgRunout;
+                if (svg && window.ManufacturingCharts) window.ManufacturingCharts.exportSvgStringAsPNG(svg, `${mfgFilePrefix(i)}_Inspection_Runout.png`, 3);
+            });
+        }
+
+        inspTabEl.addEventListener('input', (e) => {
+            if (e.target && e.target.id === 'insp-te-mesh-select') return;
+            if (e.target && e.target.type === 'range') return;
+            scheduleInspRedraw();
+        });
+        inspTabEl.addEventListener('change', (e) => {
+            if (e.target && e.target.id === 'insp-te-mesh-select') {
+                renderInspectionTEResultsForSelected();
+                return;
+            }
+            scheduleInspRedraw();
+        });
+
+        document.getElementById('insp-run-te-btn')?.addEventListener('click', runInspectionTEAllMeshes);
+        document.getElementById('insp-cancel-te-btn')?.addEventListener('click', () => {
+            if (inspActiveCancelToken) inspActiveCancelToken.cancelled = true;
+        });
+
+        // Clamp fixed-position infotips inside the viewport so they never clip off-screen
+        inspTabEl.querySelectorAll('.insp-infotip-trigger').forEach(trigger => {
+            const box = trigger.querySelector('.insp-infotip-box');
+            if (!box) return;
+            const positionTip = () => {
+                box.style.display = 'block';
+                const tr = trigger.getBoundingClientRect();
+                const br = box.getBoundingClientRect();
+                const pad = 12;
+                let left = tr.left + tr.width / 2 - br.width / 2;
+                left = Math.max(pad, Math.min(window.innerWidth - br.width - pad, left));
+                let top = tr.top - br.height - 8;
+                if (top < pad) top = Math.min(window.innerHeight - br.height - pad, tr.bottom + 8);
+                box.style.left = `${left.toFixed(0)}px`;
+                box.style.top = `${top.toFixed(0)}px`;
+            };
+            const hideTip = () => { box.style.display = ''; };
+            trigger.addEventListener('mouseenter', positionTip);
+            trigger.addEventListener('focus', positionTip);
+            trigger.addEventListener('mouseleave', hideTip);
+            trigger.addEventListener('blur', hideTip);
+        });
+    })();
 
     // Lazy 3D graphics builder (only builds WebGL geometries when Graphics tab is visible or STL is exported)
     function flushPending3DGraphics() {
@@ -5555,9 +6494,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const scheduleModAutoRun = (e) => {
         if (e && e.target && e.target.id === 'mod-mesh-select') return;
         window.mfgNeedsRefresh = true;
+        window.inspNeedsRefresh = true;
+        markInspectionTEStale();
         if (document.getElementById('manufacturing')?.classList.contains('active') && typeof renderManufacturingTab === 'function') {
             renderManufacturingTab();
             window.mfgNeedsRefresh = false;
+        }
+        if (document.getElementById('inspection')?.classList.contains('active') && typeof renderInspectionTab === 'function') {
+            renderInspectionTab();
+            window.inspNeedsRefresh = false;
         }
         window.modNeedsRefresh = true;
         if (!document.getElementById('modifications')?.classList.contains('active')) return;
@@ -5589,6 +6534,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (window.mfgNeedsRefresh !== false) {
                     renderManufacturingTab();
                     window.mfgNeedsRefresh = false;
+                }
+            });
+        } else if (targetTab === 'inspection') {
+            btn.addEventListener('click', () => {
+                if (window.inspNeedsRefresh !== false) {
+                    renderInspectionTab();
+                    window.inspNeedsRefresh = false;
                 }
             });
         } else if (targetTab === 'graphics') {
@@ -5662,6 +6614,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (window.modNeedsRefresh !== false && window.meshAnalysisCache && Object.keys(window.meshAnalysisCache).length > 0) {
             runModificationsForSelectedMesh();
         }
+        if (typeof renderManufacturingTab === 'function') {
+            renderManufacturingTab();
+        }
         generateReport(currentPower);
     });
 
@@ -5670,9 +6625,16 @@ document.addEventListener('DOMContentLoaded', () => {
         Units.onChange(() => {
             window.mfgNeedsRefresh = true;
             window.modNeedsRefresh = true;
+            window.inspNeedsRefresh = true;
             for (let gi = 1; gi <= 4; gi++) updateMaterialStressLimits(gi);
             if (document.getElementById('manufacturing')?.classList.contains('active')) {
                 requestAnimationFrame(() => renderManufacturingTab());
+            }
+            if (document.getElementById('inspection')?.classList.contains('active')) {
+                requestAnimationFrame(() => {
+                    renderInspectionTab();
+                    if (inspHasRunTE) renderInspectionTEResultsForSelected();
+                });
             }
             if (document.getElementById('modifications')?.classList.contains('active')) {
                 requestAnimationFrame(() => {

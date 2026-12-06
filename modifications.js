@@ -200,70 +200,108 @@
 
     /**
      * General N-dimensional bounded Nelder-Mead simplex optimizer for coupled multi-mesh relief.
+     * Supports standard reflection, expansion, outside & inside contraction, shrink,
+     * tighter convergence tolerance, and an optional restart pass to prevent simplex degeneracy
+     * along flat symmetric valleys (e.g. x1 + x2 = const).
      */
-    function minimizeND(evalFn, x0, loBounds, hiBounds, maxIters = 130) {
+    function minimizeND(evalFn, x0, loBounds, hiBounds, maxIters = 130, options = {}) {
         const D = x0.length;
         if (D === 0) return { x: [], f: evalFn([]) };
         if (D === 1) {
-            const r1 = minimize1D((v) => evalFn([v]), loBounds[0], hiBounds[0], 26);
+            const r1 = minimize1D((v) => evalFn([v]), loBounds[0], hiBounds[0], 32);
             return { x: [r1.x], f: r1.f };
         }
 
+        const tol = (options && options.tol > 0) ? options.tol : 0.005;
+        const baseStepScale = (options && options.stepScale > 0) ? options.stepScale : 1.0;
+        const restarts = (options && options.restarts !== undefined) ? Math.max(0, options.restarts) : 1;
+
         const clampVec = (v) => v.map((val, i) => Math.min(hiBounds[i], Math.max(loBounds[i], val)));
-        const simplex = [];
-        const v0 = clampVec(x0);
-        simplex.push({ x: v0, f: evalFn(v0) });
 
-        for (let i = 0; i < D; i++) {
-            const vi = v0.slice();
-            const step = Math.max(1.5, 0.28 * Math.max(vi[i], 6.0));
-            vi[i] = (vi[i] + step <= hiBounds[i]) ? (vi[i] + step) : Math.max(loBounds[i], vi[i] - step);
-            const vc = clampVec(vi);
-            simplex.push({ x: vc, f: evalFn(vc) });
-        }
+        const runSimplexPass = (startVec, iterBudget, stepScale, isRestart) => {
+            const simplex = [];
+            const v0 = clampVec(startVec);
+            simplex.push({ x: v0, f: evalFn(v0) });
 
-        for (let iter = 0; iter < maxIters; iter++) {
-            simplex.sort((a, b) => a.f - b.f);
-            const best = simplex[0];
-            const worst = simplex[D];
-            const secondWorst = simplex[D - 1];
-
-            let maxDist = 0;
             for (let i = 0; i < D; i++) {
-                maxDist = Math.max(maxDist, Math.abs(worst.x[i] - best.x[i]));
+                const vi = v0.slice();
+                const baseStep = isRestart
+                    ? Math.max(0.25, 0.08 * Math.max(Math.abs(vi[i]), 2.0))
+                    : Math.max(1.5, 0.28 * Math.max(Math.abs(vi[i]), 6.0));
+                const step = baseStep * stepScale;
+                vi[i] = (vi[i] + step <= hiBounds[i]) ? (vi[i] + step) : Math.max(loBounds[i], vi[i] - step);
+                const vc = clampVec(vi);
+                simplex.push({ x: vc, f: evalFn(vc) });
             }
-            if (maxDist < 0.08) break;
 
-            const centroid = new Array(D).fill(0);
-            for (let j = 0; j < D; j++) {
-                for (let i = 0; i < D; i++) centroid[i] += simplex[j].x[i];
-            }
-            for (let i = 0; i < D; i++) centroid[i] /= D;
+            for (let iter = 0; iter < iterBudget; iter++) {
+                simplex.sort((a, b) => a.f - b.f);
+                const best = simplex[0];
+                const worst = simplex[D];
+                const secondWorst = simplex[D - 1];
 
-            const xr = clampVec(centroid.map((c, i) => c + (c - worst.x[i])));
-            const fr = evalFn(xr);
+                let maxDist = 0;
+                for (let i = 0; i < D; i++) {
+                    maxDist = Math.max(maxDist, Math.abs(worst.x[i] - best.x[i]));
+                }
+                if (maxDist < tol) break;
 
-            if (fr < best.f) {
-                const xe = clampVec(centroid.map((c, i) => c + 2.0 * (xr[i] - c)));
-                const fe = evalFn(xe);
-                simplex[D] = (fe < fr) ? { x: xe, f: fe } : { x: xr, f: fr };
-            } else if (fr < secondWorst.f) {
-                simplex[D] = { x: xr, f: fr };
-            } else {
-                const xk = clampVec(centroid.map((c, i) => c + 0.5 * (worst.x[i] - c)));
-                const fk = evalFn(xk);
-                if (fk < worst.f) {
-                    simplex[D] = { x: xk, f: fk };
+                const centroid = new Array(D).fill(0);
+                for (let j = 0; j < D; j++) {
+                    for (let i = 0; i < D; i++) centroid[i] += simplex[j].x[i];
+                }
+                for (let i = 0; i < D; i++) centroid[i] /= D;
+
+                const xr = clampVec(centroid.map((c, i) => c + (c - worst.x[i])));
+                const fr = evalFn(xr);
+
+                if (fr < best.f) {
+                    const xe = clampVec(centroid.map((c, i) => c + 2.0 * (xr[i] - c)));
+                    const fe = evalFn(xe);
+                    simplex[D] = (fe < fr) ? { x: xe, f: fe } : { x: xr, f: fr };
+                } else if (fr < secondWorst.f) {
+                    simplex[D] = { x: xr, f: fr };
+                } else if (fr < worst.f) {
+                    // Outside contraction
+                    const xoc = clampVec(centroid.map((c, i) => c + 0.5 * (xr[i] - c)));
+                    const foc = evalFn(xoc);
+                    if (foc <= fr) {
+                        simplex[D] = { x: xoc, f: foc };
+                    } else {
+                        for (let j = 1; j <= D; j++) {
+                            simplex[j].x = clampVec(best.x.map((b, i) => b + 0.5 * (simplex[j].x[i] - b)));
+                            simplex[j].f = evalFn(simplex[j].x);
+                        }
+                    }
                 } else {
-                    for (let j = 1; j <= D; j++) {
-                        simplex[j].x = clampVec(best.x.map((b, i) => b + 0.5 * (simplex[j].x[i] - b)));
-                        simplex[j].f = evalFn(simplex[j].x);
+                    // Inside contraction
+                    const xic = clampVec(centroid.map((c, i) => c + 0.5 * (worst.x[i] - c)));
+                    const fic = evalFn(xic);
+                    if (fic < worst.f) {
+                        simplex[D] = { x: xic, f: fic };
+                    } else {
+                        for (let j = 1; j <= D; j++) {
+                            simplex[j].x = clampVec(best.x.map((b, i) => b + 0.5 * (simplex[j].x[i] - b)));
+                            simplex[j].f = evalFn(simplex[j].x);
+                        }
                     }
                 }
             }
+            simplex.sort((a, b) => a.f - b.f);
+            return simplex[0];
+        };
+
+        let bestRes = runSimplexPass(x0, maxIters, baseStepScale, false);
+        for (let r = 0; r < restarts; r++) {
+            const restartBudget = Math.min(maxIters, Math.max(70, D * 40));
+            const nextRes = runSimplexPass(bestRes.x, restartBudget, 1.0, true);
+            if (nextRes.f <= bestRes.f) {
+                bestRes = nextRes;
+            } else {
+                break;
+            }
         }
-        simplex.sort((a, b) => a.f - b.f);
-        return simplex[0];
+        return bestRes;
     }
 
     // =========================================================================
@@ -866,8 +904,9 @@
      * 1) Unconstrained theoretical optimal Approach (A->B) and Recess (D->E) relief
      * 2) Constrained optimal modification respecting type1 and type2 (including single-gear & crown modes)
      */
-    function optimizeModifications(precomp, userModParams, tipSplit) {
+    function optimizeModifications(precomp, userModParams, tipSplit, axialGapOverride) {
         const { geom, kPairTable, sMin, sMax, ds, nTable, Fn, bEff } = precomp;
+        const optAxialGaps = axialGapOverride || precomp.baseAxialGaps || precomp.axialGaps;
         const interpK = (s) => {
             const clamped = Math.max(sMin, Math.min(sMax, s));
             const u = (clamped - sMin) / ds;
@@ -895,7 +934,7 @@
                 Ca2: 0.5 * cApp, Cf1: 0.5 * cApp,
                 crown1: 0, crown2: 0
             });
-            return evaluateMeshCycle(precomp, trial, 64).stePP + 1e-4 * (cApp + cRec);
+            return evaluateMeshCycle(precomp, trial, 64, optAxialGaps).stePP + 1e-4 * (cApp + cRec);
         };
         const theoBest = minimize2D(evalUnconstrained, estApproach, estRecess, maxApp, maxRec);
 
@@ -946,19 +985,19 @@
 
             if (canApproach && canRecess) {
                 const bestC = minimize2D(
-                    (cApp, cRec) => evaluateMeshCycle(precomp, mapPairToMod(cApp, cRec), 64).stePP + 1e-4 * (cApp + cRec),
+                    (cApp, cRec) => evaluateMeshCycle(precomp, mapPairToMod(cApp, cRec), 64, optAxialGaps).stePP + 1e-4 * (cApp + cRec),
                     theoBest.x, theoBest.y, maxApp, maxRec
                 );
                 optMod = mapPairToMod(bestC.x, bestC.y);
             } else if (canApproach) {
                 const best1 = minimize1D(
-                    (cApp) => evaluateMeshCycle(precomp, mapPairToMod(cApp, 0), 64).stePP + 1e-4 * cApp,
+                    (cApp) => evaluateMeshCycle(precomp, mapPairToMod(cApp, 0), 64, optAxialGaps).stePP + 1e-4 * cApp,
                     0, maxApp
                 );
                 optMod = mapPairToMod(best1.x, 0);
             } else if (canRecess) {
                 const best1 = minimize1D(
-                    (cRec) => evaluateMeshCycle(precomp, mapPairToMod(0, cRec), 64).stePP + 1e-4 * cRec,
+                    (cRec) => evaluateMeshCycle(precomp, mapPairToMod(0, cRec), 64, optAxialGaps).stePP + 1e-4 * cRec,
                     0, maxRec
                 );
                 optMod = mapPairToMod(0, best1.x);
@@ -970,7 +1009,7 @@
                 // Both crowned: optimize total crown split 50/50 (or tipSplit/rootSplit)
                 const bestC = minimize1D((cTot) => {
                     const trial = Object.assign({}, optMod, { crown1: 0.5 * cTot, crown2: 0.5 * cTot });
-                    return evaluateMeshCycle(precomp, trial, 64).stePP + 1e-4 * cTot;
+                    return evaluateMeshCycle(precomp, trial, 64, optAxialGaps).stePP + 1e-4 * cTot;
                 }, 0, maxCrown);
                 optMod.crown1 = 0.5 * bestC.x;
                 optMod.crown2 = 0.5 * bestC.x;
@@ -984,7 +1023,7 @@
                     // Single crowned gear, mate is 'none'
                     const bestC = minimize1D((cVal) => {
                         const trial = Object.assign({}, optMod, crownOn1 ? { crown1: cVal } : { crown2: cVal });
-                        return evaluateMeshCycle(precomp, trial, 64).stePP + 1e-4 * cVal;
+                        return evaluateMeshCycle(precomp, trial, 64, optAxialGaps).stePP + 1e-4 * cVal;
                     }, 0, maxCrown);
                     if (crownOn1) optMod.crown1 = bestC.x;
                     else optMod.crown2 = bestC.x;
@@ -1004,7 +1043,7 @@
                         return trial;
                     };
                     const bestH = minimize2D(
-                        (cCrown, cMate) => evaluateMeshCycle(precomp, mapHybrid(cCrown, cMate), 64).stePP + 1e-4 * (cCrown + cMate),
+                        (cCrown, cMate) => evaluateMeshCycle(precomp, mapHybrid(cCrown, cMate), 64, optAxialGaps).stePP + 1e-4 * (cCrown + cMate),
                         0.6 * Math.min(estApproach, estRecess),
                         0.5 * Math.max(estApproach, estRecess),
                         maxCrown, maxCrown
@@ -1475,9 +1514,9 @@
         const modCycle = evaluateMeshCycle(precomp, userModParams, 120, modAxialGaps);
         const modPath = evaluateContinuousPath(precomp, userModParams, 160, modAxialGaps);
 
-        // 3) Constrained Optimal Relief / Crown
-        const optRes = optimizeModifications(precomp, userModParams, tipSplit);
-        const optCycle = evaluateMeshCycle(precomp, optRes.optModParams, 120);
+        // 3) Constrained Optimal Relief / Crown (evaluated against unmodified baseline axial gaps so it is independent of user helix inputs)
+        const optRes = optimizeModifications(precomp, userModParams, tipSplit, baseAxialGaps);
+        const optCycle = evaluateMeshCycle(precomp, optRes.optModParams, 120, baseAxialGaps);
 
         const rb1Mm = g1.db / 2;
         const umToArcsec = (um) => (rb1Mm > 0) ? ((um * 1e-3) / rb1Mm) * (180 / Math.PI) * 3600 : 0;
@@ -1526,6 +1565,9 @@
             const tol = Math.max(1.0, 0.08 * recommended);
             let status = 'optimal';
             let statusText = 'Ideal / Optimal';
+            const fmtDelta = (valUm) => (typeof Units !== 'undefined' && typeof Units.format === 'function')
+                ? Units.format(valUm, 'micro', 1)
+                : `${valUm.toFixed(1)} \u00b5m`;
             if (!canCover) {
                 status = 'under';
                 statusText = 'No active relief type in this zone';
@@ -1534,10 +1576,10 @@
                 statusText = 'Minimal relief needed';
             } else if (delta < -tol) {
                 status = 'under';
-                statusText = `Under-relieved by ${Math.abs(delta).toFixed(1)} \u00b5m`;
+                statusText = `Under-relieved by ${fmtDelta(Math.abs(delta))}`;
             } else if (delta > tol) {
                 status = 'over';
-                statusText = `Over-relieved by ${delta.toFixed(1)} \u00b5m`;
+                statusText = `Over-relieved by ${fmtDelta(delta)}`;
             }
             return {
                 zoneLabel,
@@ -1698,6 +1740,16 @@
     // =========================================================================
     // 8B. COUPLED MULTI-MESH SYSTEM ANALYSIS & OPTIMIZER
     // =========================================================================
+    let _lastSysOptCache = null;
+
+    function cloneModMap(mapObj) {
+        const out = {};
+        Object.keys(mapObj || {}).forEach(k => {
+            out[k] = Object.assign({}, mapObj[k]);
+        });
+        return out;
+    }
+
     /**
      * Evaluates all active meshes simultaneously with shared gear profiles, and
      * optimizes all modifiable gears jointly across all meshes under the selected
@@ -1852,98 +1904,109 @@
             });
         };
 
-            // Stage 1: Optimize Helix / Lead modifications FIRST across all active meshes
-            // (because helix modifications change effective facewidth contact & mesh stiffness,
-            // which directly changes the required profile relief in Stage 2).
-            const getHMod = (gIdx) => {
-                const raw = helixMods[gIdx] || {};
-                const t = normalizeHelixType(raw.type);
-                return {
-                    type: t,
-                    crown: (t === 'crown' || t === 'crown-slope') ? Math.max(0, Number(raw.crown) || 0) : 0,
-                    slope: (t === 'slope' || t === 'crown-slope') ? (Number(raw.slope) || 0) : 0,
-                    endRelief: (t === 'end-relief') ? Math.max(0, Number(raw.endRelief) || 0) : 0,
-                    endLength: (t === 'end-relief') ? Math.max(0, Number(raw.endLength) || 0) : 0
-                };
+        const getHMod = (gIdx) => {
+            const raw = helixMods[gIdx] || {};
+            const t = normalizeHelixType(raw.type);
+            return {
+                type: t,
+                crown: (t === 'crown' || t === 'crown-slope') ? Math.max(0, Number(raw.crown) || 0) : 0,
+                slope: (t === 'slope' || t === 'crown-slope') ? (Number(raw.slope) || 0) : 0,
+                endRelief: (t === 'end-relief') ? Math.max(0, Number(raw.endRelief) || 0) : 0,
+                endLength: (t === 'end-relief') ? Math.max(0, Number(raw.endLength) || 0) : 0
             };
+        };
 
-            const helixVars = [];
-            const maxMis = Math.max(15, ...meshList.map(r => r.faceLoad ? r.faceLoad.misalignUm : 0));
-            const maxHelixLim = Math.max(40, maxMis * 2.5);
-            const avgBEff = meshList.reduce((a, r) => a + r.geom.bEff, 0) / meshList.length;
+        const helixVars = [];
+        const maxMis = Math.max(15, ...meshList.map(r => r.faceLoad ? r.faceLoad.misalignUm : 0));
+        const maxHelixLim = Math.max(40, maxMis * 2.5);
+        const avgBEff = meshList.reduce((a, r) => a + r.geom.bEff, 0) / meshList.length;
 
-            activeGears.forEach(gIdx => {
-                const hm = getHMod(gIdx);
-                const t = hm.type;
-                // Find meshes this gear participates in for smart seeding
-                const relMeshes = meshList.filter(r => r.gA === gIdx || r.gB === gIdx);
-                const avgRecSlope = relMeshes.length
-                    ? relMeshes.reduce((a, r) => a + (r.faceLoad ? r.faceLoad.recHelixSlopeUm : 0), 0) / relMeshes.length
-                    : 0;
-                const avgRecCrown = relMeshes.length
-                    ? relMeshes.reduce((a, r) => a + (r.faceLoad ? r.faceLoad.recHelixCrownUm : 0), 0) / relMeshes.length
-                    : 0;
-                if (t === 'crown' || t === 'crown-slope') {
-                    helixVars.push({ gearIdx: gIdx, field: 'crown', init: Math.min(maxHelixLim, Math.max(2, avgRecCrown)), lo: 0, hi: maxHelixLim });
-                }
-                if (t === 'slope' || t === 'crown-slope') {
-                    helixVars.push({ gearIdx: gIdx, field: 'slope', init: Math.min(maxHelixLim, avgRecSlope), lo: -maxHelixLim, hi: maxHelixLim });
-                }
-                if (t === 'end-relief') {
-                    helixVars.push({ gearIdx: gIdx, field: 'endRelief', init: Math.min(maxHelixLim, Math.max(2, 0.5 * maxMis)), lo: 0, hi: maxHelixLim });
-                }
-            });
-
-            const vecToHelixMods = (xVec) => {
-                const hmMap = {};
-                activeGears.forEach(g => {
-                    const baseH = getHMod(g);
-                    hmMap[g] = {
-                        type: baseH.type,
-                        crown: 0,
-                        slope: 0,
-                        endRelief: 0,
-                        endLength: baseH.type === 'end-relief' ? (baseH.endLength > 0 ? baseH.endLength : (0.15 * avgBEff)) : 0
-                    };
-                });
-                for (let i = 0; i < helixVars.length; i++) {
-                    const hv = helixVars[i];
-                    hmMap[hv.gearIdx][hv.field] = xVec[i];
-                }
-                return hmMap;
-            };
-
-            let optHelixMods = vecToHelixMods(helixVars.map(v => v.init));
-            if (helixVars.length > 0) {
-                const evalHelixObj = (xVec) => {
-                    const hmMap = vecToHelixMods(xVec);
-                    let cost = 0;
-                    for (let i = 0; i < meshList.length; i++) {
-                        const r = meshList[i];
-                        const mis = r.faceLoad ? r.faceLoad.misalignUm : 0;
-                        const gaps = buildAxialGapArray(r._precomp.numSlices, r.geom.bEff, hmMap[r.gA], hmMap[r.gB], mis);
-                        const cyc = evaluateMeshCycle(r._precomp, r.userModParams, 24, gaps);
-                        const kh = cyc.faceLoad.khBetaCalc;
-                        const pct = cyc.faceLoad.contactWidthPct;
-                        const khPen = (kh - 1.0) * (kh - 1.0);
-                        const contactPen = pct < 82 ? 0.002 * (82 - pct) * (82 - pct) : 0;
-                        cost += khPen + contactPen;
-                    }
-                    // Gentle L2 (sum-of-squares) tie-breaker balances lead modifications evenly across mating gears
-                    const reg = 2e-5 * xVec.reduce((a, v) => a + v * v, 0);
-                    return cost / meshList.length + reg;
-                };
-                const hBest = minimizeND(
-                    evalHelixObj,
-                    helixVars.map(v => v.init),
-                    helixVars.map(v => v.lo),
-                    helixVars.map(v => v.hi),
-                    Math.min(180, Math.max(90, helixVars.length * 40))
-                );
-                optHelixMods = vecToHelixMods(hBest.x);
+        activeGears.forEach(gIdx => {
+            const hm = getHMod(gIdx);
+            const t = hm.type;
+            // Find meshes this gear participates in for smart seeding
+            const relMeshes = meshList.filter(r => r.gA === gIdx || r.gB === gIdx);
+            const avgRecSlope = relMeshes.length
+                ? relMeshes.reduce((a, r) => a + (r.faceLoad ? r.faceLoad.recHelixSlopeUm : 0), 0) / relMeshes.length
+                : 0;
+            const avgRecCrown = relMeshes.length
+                ? relMeshes.reduce((a, r) => a + (r.faceLoad ? r.faceLoad.recHelixCrownUm : 0), 0) / relMeshes.length
+                : 0;
+            if (t === 'crown' || t === 'crown-slope') {
+                helixVars.push({ gearIdx: gIdx, field: 'crown', init: Math.min(maxHelixLim, Math.max(2, avgRecCrown)), lo: 0, hi: maxHelixLim });
             }
+            if (t === 'slope' || t === 'crown-slope') {
+                helixVars.push({ gearIdx: gIdx, field: 'slope', init: Math.min(maxHelixLim, avgRecSlope), lo: -maxHelixLim, hi: maxHelixLim });
+            }
+            if (t === 'end-relief') {
+                helixVars.push({ gearIdx: gIdx, field: 'endRelief', init: Math.min(maxHelixLim, Math.max(2, 0.5 * maxMis)), lo: 0, hi: maxHelixLim });
+            }
+        });
 
-            // Build Stage-1 optimal axial gaps for every mesh so Stage-2 profile optimization uses them
+        const vecToHelixMods = (xVec) => {
+            const hmMap = {};
+            activeGears.forEach(g => {
+                const baseH = getHMod(g);
+                hmMap[g] = {
+                    type: baseH.type,
+                    crown: 0,
+                    slope: 0,
+                    endRelief: 0,
+                    endLength: baseH.type === 'end-relief' ? (baseH.endLength > 0 ? baseH.endLength : (0.15 * avgBEff)) : 0
+                };
+            });
+            for (let i = 0; i < helixVars.length; i++) {
+                const hv = helixVars[i];
+                hmMap[hv.gearIdx][hv.field] = xVec[i];
+            }
+            return hmMap;
+        };
+
+        // Build cache key strictly from geometry, load, misalignment, objective, and modification
+        // types/start extents — excluding user numeric relief/crown/slope amounts so the optimizer
+        // is 100% independent of current user inputs and cached across repeated applies/edits.
+        const optCacheKey = JSON.stringify({
+            objective,
+            shape,
+            loadPercent,
+            tipSplitRatio,
+            inputSpeedRpm,
+            misalignManual: Boolean(misalignGlobal.manualEnabled),
+            misalignUm: Number(misalignGlobal.manualUm) || 0,
+            meshes: meshList.map(r => {
+                const kt = r._precomp.kPairTable;
+                const midIdx = Math.floor(kt.length / 2);
+                return {
+                    id: r.meshId, gA: r.gA, gB: r.gB,
+                    mn: r.geom.mn, alpha_n: r.geom.alpha_n, beta: r.geom.beta,
+                    aw: r.geom.aw, bEff: r.geom.bEff, Fn: r.load.Fn,
+                    mis: r.faceLoad ? r.faceLoad.misalignUm : 0,
+                    fm: r.acoustics.meshFreqHz,
+                    z1: r.geom.z1, z2: r.geom.z2,
+                    db1: r.geom.db1, db2: r.geom.db2,
+                    da1: r.geom.da1, da2: r.geom.da2,
+                    sA: r.geom.sA, sE: r.geom.sE,
+                    k0: kt[0], kMid: kt[midIdx], kEnd: kt[kt.length - 1]
+                };
+            }),
+            gearConfigs: activeGears.map(g => {
+                const gm = getGMod(g);
+                const hm = getHMod(g);
+                return {
+                    g,
+                    pType: gm.type, tip: gm.tipEnabled, root: gm.rootEnabled,
+                    dCa: gm.dStartCa, dCf: gm.dStartCf, dCr: gm.dCrown,
+                    hType: hm.type, endLen: hm.type === 'end-relief' ? hm.endLength : 0
+                };
+            })
+        });
+
+        let optHelixMods;
+        let optGearMods;
+
+        if (_lastSysOptCache && _lastSysOptCache.key === optCacheKey) {
+            optHelixMods = cloneModMap(_lastSysOptCache.optHelixMods);
+            optGearMods = cloneModMap(_lastSysOptCache.optGearMods);
             meshList.forEach(r => {
                 const mis = r.faceLoad ? r.faceLoad.misalignUm : 0;
                 r._optAxialGaps = buildAxialGapArray(
@@ -1951,69 +2014,160 @@
                     optHelixMods[r.gA], optHelixMods[r.gB], mis
                 );
             });
+        } else {
+            // Unmodified (zero-amount) profile templates so Stage 1 Pass 0 is independent of user inputs
+            const zeroProfileModsByMesh = meshList.map(r => Object.assign({}, r.userModParams, {
+                Ca1: 0, Cf1: 0, crown1: 0, Ca2: 0, Cf2: 0, crown2: 0
+            }));
 
-        const evalSystemObjective = (xVec) => {
-            const gmMap = vecToGearMods(xVec);
-            let sumSq = 0;
-            let worstVal = 0;
-            let sumAcousticSq = 0;
-            let anyFreq = false;
+            let curHelixVec = helixVars.map(v => v.init);
+            let curProfileVec = freeVars.map(v => v.init);
+            optHelixMods = vecToHelixMods(curHelixVec);
+            optGearMods = vecToGearMods(curProfileVec);
 
-            for (let i = 0; i < meshList.length; i++) {
-                const r = meshList[i];
-                const mp = buildMeshModFromGearMap(r, gmMap);
-                const cyc = evaluateMeshCycle(r._precomp, mp, 48, r._optAxialGaps);
-                const pp = cyc.stePP;
-                sumSq += pp * pp;
-                if (pp > worstVal) worstVal = pp;
+            const evalSystemObjective = (xVec) => {
+                const gmMap = vecToGearMods(xVec);
+                let sumSq = 0;
+                let worstVal = 0;
+                let sumAcousticSq = 0;
+                let anyFreq = false;
 
-                if (objective === 'psychoacoustic') {
-                    const fm = r.acoustics.meshFreqHz;
-                    if (fm > 0) {
-                        anyFreq = true;
-                        const h = computeSteHarmonics(cyc.phases, fm, 6);
-                        sumAcousticSq += h.aWeightedRmsUm * h.aWeightedRmsUm;
-                    } else {
-                        sumAcousticSq += pp * pp;
+                for (let i = 0; i < meshList.length; i++) {
+                    const r = meshList[i];
+                    const mp = buildMeshModFromGearMap(r, gmMap);
+                    const cyc = evaluateMeshCycle(r._precomp, mp, 48, r._optAxialGaps);
+                    const pp = cyc.stePP;
+                    sumSq += pp * pp;
+                    if (pp > worstVal) worstVal = pp;
+
+                    if (objective === 'psychoacoustic') {
+                        const fm = r.acoustics.meshFreqHz;
+                        if (fm > 0) {
+                            anyFreq = true;
+                            const h = computeSteHarmonics(cyc.phases, fm, 6);
+                            sumAcousticSq += h.aWeightedRmsUm * h.aWeightedRmsUm;
+                        } else {
+                            sumAcousticSq += pp * pp;
+                        }
                     }
+                }
+
+                const rms = Math.sqrt(sumSq / meshList.length);
+                // Gentle L2 (sum-of-squares) tie-breaker balances relief evenly across mating gears instead of piling onto one gear
+                const tinyReg = 5e-5 * xVec.reduce((a, b) => a + b * b, 0);
+
+                if (objective === 'worst') {
+                    return worstVal + 0.05 * rms + tinyReg;
+                }
+                if (objective === 'psychoacoustic' && anyFreq) {
+                    return Math.sqrt(sumAcousticSq / meshList.length) + tinyReg;
+                }
+                return rms + tinyReg;
+            };
+
+            // Stage 1 (Helix) <-> Stage 2 (Profile) alternating optimization starting from
+            // unmodified profile mods. Runs up to 3 internal passes when both helix and profile
+            // modifications are active, converging to a deterministic fixed point in a single run.
+            const maxAltPasses = (helixVars.length > 0 && freeVars.length > 0) ? 3 : 1;
+            const helixLo = helixVars.map(v => v.lo);
+            const helixHi = helixVars.map(v => v.hi);
+            const helixMaxIters = Math.min(260, Math.max(140, helixVars.length * 60));
+            const profLo = freeVars.map(() => 0);
+            const profHi = freeVars.map(v => v.hi);
+            const profMaxIters = Math.min(360, Math.max(180, freeVars.length * 65));
+
+            for (let pass = 0; pass < maxAltPasses; pass++) {
+                const prevHelixVec = curHelixVec.slice();
+                const prevProfileVec = curProfileVec.slice();
+                const stage1Profiles = (pass === 0)
+                    ? zeroProfileModsByMesh
+                    : meshList.map(r => buildMeshModFromGearMap(r, optGearMods));
+
+                // Stage 1: Optimize Helix / Lead modifications across all active meshes
+                if (helixVars.length > 0) {
+                    const evalHelixObj = (xVec) => {
+                        const hmMap = vecToHelixMods(xVec);
+                        let cost = 0;
+                        for (let i = 0; i < meshList.length; i++) {
+                            const r = meshList[i];
+                            const mis = r.faceLoad ? r.faceLoad.misalignUm : 0;
+                            const gaps = buildAxialGapArray(r._precomp.numSlices, r.geom.bEff, hmMap[r.gA], hmMap[r.gB], mis);
+                            const cyc = evaluateMeshCycle(r._precomp, stage1Profiles[i], 24, gaps);
+                            const kh = cyc.faceLoad.khBetaCalc;
+                            const pct = cyc.faceLoad.contactWidthPct;
+                            const khPen = (kh - 1.0) * (kh - 1.0);
+                            const contactPen = pct < 82 ? 0.002 * (82 - pct) * (82 - pct) : 0;
+                            cost += khPen + contactPen;
+                        }
+                        // Gentle L2 (sum-of-squares) tie-breaker balances lead modifications evenly across mating gears
+                        const reg = 2e-5 * xVec.reduce((a, v) => a + v * v, 0);
+                        return cost / meshList.length + reg;
+                    };
+                    const hBest = minimizeND(
+                        evalHelixObj,
+                        curHelixVec,
+                        helixLo,
+                        helixHi,
+                        pass === 0 ? helixMaxIters : Math.min(140, helixMaxIters),
+                        { tol: 0.005, stepScale: pass === 0 ? 1.0 : 0.35, restarts: pass === 0 ? 1 : 0 }
+                    );
+                    curHelixVec = hBest.x;
+                    optHelixMods = vecToHelixMods(curHelixVec);
+                }
+
+                // Build Stage-1 optimal axial gaps for every mesh so Stage-2 profile optimization uses them
+                meshList.forEach(r => {
+                    const mis = r.faceLoad ? r.faceLoad.misalignUm : 0;
+                    r._optAxialGaps = buildAxialGapArray(
+                        r._precomp.numSlices, r.geom.bEff,
+                        optHelixMods[r.gA], optHelixMods[r.gB], mis
+                    );
+                });
+
+                // Stage 2: Run coupled profile optimization using Stage-1 optimal axial gaps
+                if (freeVars.length > 0 && (meshList.length > 1 || objective === 'psychoacoustic' || helixVars.length > 0)) {
+                    const best = minimizeND(
+                        evalSystemObjective,
+                        curProfileVec,
+                        profLo,
+                        profHi,
+                        pass === 0 ? profMaxIters : Math.min(160, profMaxIters),
+                        { tol: 0.005, stepScale: pass === 0 ? 1.0 : 0.35, restarts: pass === 0 ? 1 : 0 }
+                    );
+                    curProfileVec = best.x;
+                    optGearMods = vecToGearMods(curProfileVec);
+                } else if (meshList.length === 1) {
+                    const r0 = meshList[0];
+                    optGearMods[r0.gA] = {
+                        type: r0.modelInfo.type1,
+                        Ca: r0.optimal.suggestedCa1,
+                        Cf: r0.optimal.suggestedCf1,
+                        crown: r0.optimal.suggestedCrown1
+                    };
+                    optGearMods[r0.gB] = {
+                        type: r0.modelInfo.type2,
+                        Ca: r0.optimal.suggestedCa2,
+                        Cf: r0.optimal.suggestedCf2,
+                        crown: r0.optimal.suggestedCrown2
+                    };
+                }
+
+                if (pass > 0) {
+                    let maxDelta = 0;
+                    for (let i = 0; i < curHelixVec.length; i++) {
+                        maxDelta = Math.max(maxDelta, Math.abs(curHelixVec[i] - prevHelixVec[i]));
+                    }
+                    for (let i = 0; i < curProfileVec.length; i++) {
+                        maxDelta = Math.max(maxDelta, Math.abs(curProfileVec[i] - prevProfileVec[i]));
+                    }
+                    if (maxDelta < 0.01) break;
                 }
             }
 
-            const rms = Math.sqrt(sumSq / meshList.length);
-            // Gentle L2 (sum-of-squares) tie-breaker balances relief evenly across mating gears instead of piling onto one gear
-            const tinyReg = 5e-5 * xVec.reduce((a, b) => a + b * b, 0);
-
-            if (objective === 'worst') {
-                return worstVal + 0.05 * rms + tinyReg;
-            }
-            if (objective === 'psychoacoustic' && anyFreq) {
-                return Math.sqrt(sumAcousticSq / meshList.length) + tinyReg;
-            }
-            return rms + tinyReg;
-        };
-
-        // 3) Stage 2: Run coupled profile optimization using Stage-1 optimal axial gaps
-        let optGearMods = vecToGearMods(freeVars.map(v => v.init));
-        if (freeVars.length > 0 && (meshList.length > 1 || objective === 'psychoacoustic' || helixVars.length > 0)) {
-            const x0 = freeVars.map(v => v.init);
-            const lo = freeVars.map(() => 0);
-            const hi = freeVars.map(v => v.hi);
-            const maxIters = Math.min(280, Math.max(120, freeVars.length * 45));
-            const best = minimizeND(evalSystemObjective, x0, lo, hi, maxIters);
-            optGearMods = vecToGearMods(best.x);
-        } else if (meshList.length === 1) {
-            const r0 = meshList[0];
-            optGearMods[r0.gA] = {
-                type: r0.modelInfo.type1,
-                Ca: r0.optimal.suggestedCa1,
-                Cf: r0.optimal.suggestedCf1,
-                crown: r0.optimal.suggestedCrown1
-            };
-            optGearMods[r0.gB] = {
-                type: r0.modelInfo.type2,
-                Ca: r0.optimal.suggestedCa2,
-                Cf: r0.optimal.suggestedCf2,
-                crown: r0.optimal.suggestedCrown2
+            _lastSysOptCache = {
+                key: optCacheKey,
+                optHelixMods: cloneModMap(optHelixMods),
+                optGearMods: cloneModMap(optGearMods)
             };
         }
 
@@ -2065,8 +2219,11 @@
 
             // Detect cross-mesh coupling trade-off
             if (meshList.length > 1 && (coupledOptCycle.stePP - r.isolatedOptStePP) > 0.35) {
+                const fmtSte = (valUm) => (typeof Units !== 'undefined' && typeof Units.format === 'function')
+                    ? Units.format(valUm, 'micro', 1)
+                    : `${valUm.toFixed(1)} \u00b5m`;
                 couplingNotes.push(
-                    `${r.meshTitle}: Coupled optimal STE (${coupledOptCycle.stePP.toFixed(2)} \u00b5m) is higher than isolated optimum (${r.isolatedOptStePP.toFixed(2)} \u00b5m) due to shared-gear stiffness/constraint coupling.`
+                    `${r.meshTitle}: Coupled optimal STE (${fmtSte(coupledOptCycle.stePP)}) is higher than isolated optimum (${fmtSte(r.isolatedOptStePP)}) due to shared-gear stiffness/constraint coupling.`
                 );
             }
             // Strip internal precomp before returning
@@ -2145,7 +2302,7 @@
         const pw = W - pad.left - pad.right;
         const ph = H - pad.top - pad.bottom;
 
-        const makeSvgShell = (title, legendItems, xLabel, yLabel, xMin, xMax, yMin, yMax, bodySvg, markers = []) => {
+        const makeSvgShell = (title, legendItems, xLabel, yLabel, xMin, xMax, yMin, yMax, bodySvg, markers = [], yDecOverride = null) => {
             const xSpan = Math.max(1e-9, xMax - xMin);
             const ySpan = Math.max(1e-9, yMax - yMin);
             const sx = (x) => pad.left + ((x - xMin) / xSpan) * pw;
@@ -2155,8 +2312,9 @@
             for (let i = 0; i <= 4; i++) {
                 const yv = yMin + (i / 4) * ySpan;
                 const yy = sy(yv);
+                const yText = (yDecOverride !== null) ? yv.toFixed(yDecOverride) : yv.toFixed(yv >= 100 ? 0 : (yv >= 10 ? 1 : 2));
                 gridSvg += `<line x1="${pad.left}" y1="${yy.toFixed(1)}" x2="${pad.left + pw}" y2="${yy.toFixed(1)}" stroke="${c.grid}" stroke-width="1"/>`;
-                gridSvg += `<text x="${pad.left - 6}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="${c.axisText}">${yv.toFixed(yv >= 100 ? 0 : (yv >= 10 ? 1 : 2))}</text>`;
+                gridSvg += `<text x="${pad.left - 6}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="${c.axisText}">${yText}</text>`;
             }
             for (let i = 0; i <= 5; i++) {
                 const xv = xMin + (i / 5) * xSpan;
@@ -2183,19 +2341,21 @@
             ).join('');
 
             return `
-                <div style="background:${c.bg};border:1px solid ${c.border};border-radius:8px;padding:10px 10px 6px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
-                        <span style="font-size:12px;font-weight:600;color:${c.titleText};">${title}</span>
+                <div style="background:${c.bg};border:1px solid ${c.border};border-radius:8px;padding:12px 12px 8px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+                        <span style="font-size:${isLight ? '12px' : '13.5px'};font-weight:600;color:${c.titleText};">${title}</span>
                         <div style="display:flex;gap:10px;flex-wrap:wrap;">${legendHTML}</div>
                     </div>
-                    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
-                        <rect x="${pad.left}" y="${pad.top}" width="${pw}" height="${ph}" fill="${c.plotBg}" stroke="${c.border}" stroke-width="1"/>
-                        ${gridSvg}
-                        ${markerSvg}
-                        ${bodySvg(sx, sy)}
-                        <text x="${pad.left + pw / 2}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="${c.axisText}">${xLabel}</text>
-                        <text x="14" y="${pad.top + ph / 2}" text-anchor="middle" font-size="10.5" fill="${c.axisText}" transform="rotate(-90 14 ${pad.top + ph / 2})">${yLabel}</text>
-                    </svg>
+                    <div class="mfg-chart-wrap mod-plot-svg-wrap" style="min-height:0;">
+                        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+                            <rect x="${pad.left}" y="${pad.top}" width="${pw}" height="${ph}" fill="${c.plotBg}" stroke="${c.border}" stroke-width="1"/>
+                            ${gridSvg}
+                            ${markerSvg}
+                            ${bodySvg(sx, sy)}
+                            <text x="${pad.left + pw / 2}" y="${H - 6}" text-anchor="middle" font-size="11.2" fill="${c.axisText}">${xLabel}</text>
+                            <text x="14" y="${pad.top + ph / 2}" text-anchor="middle" font-size="11.2" fill="${c.axisText}" transform="rotate(-90 14 ${pad.top + ph / 2})">${yLabel}</text>
+                        </svg>
+                    </div>
                 </div>
             `;
         };
@@ -2212,7 +2372,7 @@
         const lenUnit = isUS ? 'in' : 'mm';
         const microUnit = isUS ? 'mil' : '\u00b5m';
         const loadUnit = isUS ? 'lbf/in' : 'N/mm';
-        const microDec = isUS ? 3 : 2;
+        const microDec = isUS ? 2 : 1;
 
         // ----- PLOT 1: Static Transmission Error (STE) + Sensitivity Band -----
         const steBasePts = [], steModPts = [], steOptPts = [];
@@ -2273,7 +2433,8 @@
                     <path d="${polyPath(steModPts, sx, sy)}" fill="none" stroke="${c.modLine}" stroke-width="2.2"/>
                 `;
             },
-            [{ x: 1.0, label: '1 Pitch', color: c.markerLine }]
+            [{ x: 1.0, label: '1 Pitch', color: c.markerLine }],
+            microDec
         );
 
         // ----- PLOT 2: Continuous Single-Tooth Deflection -----
@@ -2302,7 +2463,8 @@
                 <path d="${polyPath(deflBasePts, sx, sy)}" fill="none" stroke="${c.baseLine}" stroke-width="1.6" stroke-dasharray="4,3"/>
                 <path d="${polyPath(deflModPts, sx, sy)}" fill="none" stroke="${c.modLine}" stroke-width="2.2"/>
             `,
-            sMarkers
+            sMarkers,
+            microDec
         );
 
         // ----- PLOT 3: Load Sharing Ratio (LSR) -----
@@ -2408,7 +2570,8 @@
                     <path d="${polyPath(totPts, sx, sy)}" fill="none" stroke="${c.optLine}" stroke-width="1.8" stroke-dasharray="5,3"/>
                 `;
             },
-            rollMarkers
+            rollMarkers,
+            microDec
         );
 
         // ----- PLOT 5: Face Load Distribution Across Facewidth -----
@@ -2466,8 +2629,12 @@
             );
         }
 
+        const gridClassOrStyle = isLight
+            ? 'style="display:grid;grid-template-columns:repeat(auto-fit, minmax(420px, 1fr));gap:14px;"'
+            : 'class="mod-plots-grid"';
+
         return `
-            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(420px, 1fr));gap:14px;">
+            <div ${gridClassOrStyle}>
                 ${plot1}
                 ${plot2}
                 ${plot3}
@@ -2475,6 +2642,728 @@
                 ${plot5}
             </div>
         `;
+    }
+
+    // =========================================================================
+    // 11. AS-INSPECTED HUNTING-CYCLE TE ENGINE (LOADED & UNLOADED, ASYNC)
+    // =========================================================================
+    function gcdInt(a, b) {
+        let x = Math.abs(Math.round(a)) || 1;
+        let y = Math.abs(Math.round(b)) || 1;
+        while (y !== 0) {
+            const t = x % y;
+            x = y;
+            y = t;
+        }
+        return x;
+    }
+
+    function lcmInt(a, b) {
+        const x = Math.abs(Math.round(a)) || 1;
+        const y = Math.abs(Math.round(b)) || 1;
+        return Math.round((x / gcdInt(x, y)) * y);
+    }
+
+    /**
+     * Prepares all geometry, stiffness, design mods, and tooth-indexed inspection tables
+     * for a single mesh's as-inspected TE analysis.
+     */
+    function prepareInspectionTEMesh(input) {
+        if (!input || !input.gear1 || !input.gear2) {
+            return { success: false, error: 'Missing gear geometry. Run "Calculate All" first.' };
+        }
+
+        const g1 = input.gear1;
+        const g2 = input.gear2;
+        const mn = Number(input.mn);
+        const alpha_n = Number(input.alpha_n) || 20;
+        const alpha_t = Number(input.alpha_t) || alpha_n;
+        const beta = Math.abs(Number(input.beta) || 0);
+        const aw = Number(input.aw);
+        const alpha_wt = Number(input.alpha_wt) || alpha_t;
+        const bEff = Math.min(Number(g1.b) || 20, Number(g2.b) || 20);
+        const FtNominal = Math.max(0, Number(input.FtNominal) || 0);
+        const loadPercent = Math.max(1, Math.min(300, Number(input.loadPercent) || 100));
+
+        if (!(mn > 0) || !(aw > 0) || !(bEff > 0) || !(g1.db > 0) || !(g2.db > 0)) {
+            return { success: false, error: 'Invalid mesh geometry parameters.' };
+        }
+
+        const betaRad = beta * (Math.PI / 180);
+        const alphaTRad = alpha_t * (Math.PI / 180);
+        const alphaWtRad = alpha_wt * (Math.PI / 180);
+        const cosBeta = Math.cos(betaRad);
+        const tanBetaB = Math.tan(betaRad) * Math.cos(alphaTRad);
+        const cosBetaB = 1 / Math.sqrt(1 + tanBetaB * tanBetaB);
+        const p_bt = Math.PI * (mn / cosBeta) * Math.cos(alphaTRad);
+
+        const sign2 = g2.z < 0 ? -1 : 1;
+        const rad1 = g1.da * g1.da - g1.db * g1.db;
+        const rad2 = g2.da * g2.da - g2.db * g2.db;
+        if (rad1 <= 0 || rad2 <= 0) {
+            return { success: false, error: 'Tip diameter must exceed base diameter.' };
+        }
+
+        const rho_C1 = 0.5 * g1.db * Math.tan(alphaWtRad);
+        const rho_E1 = 0.5 * Math.sqrt(rad1);
+        const rho_A2 = 0.5 * sign2 * Math.sqrt(rad2);
+        const T1T2 = sign2 * aw * Math.sin(alphaWtRad);
+        const rho_A1 = T1T2 - rho_A2;
+        const rho_B1 = rho_E1 - p_bt;
+        const rho_D2 = rho_A2 - p_bt;
+        const rho_D1 = T1T2 - rho_D2;
+        const g_alpha = rho_E1 - rho_A1;
+        if (!(g_alpha > 0)) {
+            return { success: false, error: 'Non-positive path of contact (g_alpha <= 0).' };
+        }
+        const eps_alpha = g_alpha / p_bt;
+        const eps_beta = (beta > 0) ? (bEff * Math.sin(betaRad)) / (Math.PI * mn) : 0;
+
+        const d_A1 = Math.sqrt(g1.db * g1.db + 4 * rho_A1 * rho_A1);
+        const d_E1 = g1.da;
+        const d_A2 = g2.da;
+        const rho_E2 = T1T2 - rho_E1;
+        const d_E2 = Math.sqrt(g2.db * g2.db + 4 * rho_E2 * rho_E2);
+        const sMidRoll = 0.5 * (rho_A1 + rho_E1);
+        const dMidDiam1 = 0.5 * (d_A1 + d_E1);
+        const dMidDiam2 = 0.5 * (d_A2 + d_E2);
+        const sMidDiam1 = 0.5 * Math.sqrt(Math.max(0, dMidDiam1 * dMidDiam1 - g1.db * g1.db));
+        const rho2MidDiam = 0.5 * sign2 * Math.sqrt(Math.max(0, dMidDiam2 * dMidDiam2 - g2.db * g2.db));
+        const sMidDiam2 = T1T2 - rho2MidDiam;
+
+        const geom = {
+            z1: g1.z, z2: g2.z, sign2, isInternal: sign2 < 0,
+            mn, alpha_n, alpha_t, alpha_wt, beta, cosBetaB, tanBetaB,
+            aw, bEff, p_bt, g_alpha, eps_alpha, eps_beta, eps_gamma: eps_alpha + eps_beta,
+            db1: g1.db, db2: g2.db, da1: g1.da, da2: g2.da, df1: g1.df, df2: g2.df,
+            T1T2, sA: rho_A1, sB: rho_B1, sC: rho_C1, sD: rho_D1, sE: rho_E1
+        };
+
+        const FtEff = FtNominal * (loadPercent / 100);
+        const Fbt = FtEff / Math.cos(alphaTRad);
+        const Fn = Fbt / cosBetaB;
+
+        const mat1 = getMaterialElasticProperties(g1.matKey);
+        const mat2 = getMaterialElasticProperties(g2.matKey);
+        const g1Obj = Object.assign({}, g1, { mn, alpha_n, alpha_t, E: g1.E || mat1.E, nu: g1.nu !== undefined ? g1.nu : mat1.nu });
+        const g2Obj = Object.assign({}, g2, { mn, alpha_n, alpha_t, E: g2.E || mat2.E, nu: g2.nu !== undefined ? g2.nu : mat2.nu });
+        const cHertz = (2 / Math.PI) * ((1 - g1Obj.nu * g1Obj.nu) / g1Obj.E + (1 - g2Obj.nu * g2Obj.nu) / g2Obj.E);
+
+        const nTable = 161;
+        const sMin = rho_A1;
+        const sMax = rho_E1;
+        const ds = (sMax - sMin) / (nTable - 1);
+        const kPairTable = new Float64Array(nTable);
+        for (let i = 0; i < nTable; i++) {
+            const s = sMin + i * ds;
+            const r1 = Math.sqrt((g1.db * g1.db) / 4 + s * s);
+            const rho2 = T1T2 - s;
+            const r2 = Math.sqrt((g2.db * g2.db) / 4 + rho2 * rho2);
+            const comp1 = computeSingleToothComplianceAtRadius(g1Obj, r1);
+            const comp2 = computeSingleToothComplianceAtRadius(g2Obj, r2);
+            kPairTable[i] = 1e-3 / Math.max(1e-12, cHertz + comp1.cTotal + comp2.cTotal);
+        }
+
+        // Design profile modifications
+        const modIn = input.modifications || {};
+        const legacyShape = modIn.shape === 'parabolic' ? 'parabolic' : 'linear';
+        const type1 = normalizeModType(modIn.type1, legacyShape);
+        const type2 = normalizeModType(modIn.type2, legacyShape);
+        const tipEnabled1 = (modIn.tipEnabled1 !== undefined) ? Boolean(modIn.tipEnabled1) : (modIn.type1 !== 'root');
+        const rootEnabled1 = (modIn.rootEnabled1 !== undefined) ? Boolean(modIn.rootEnabled1) : (modIn.type1 !== 'tip');
+        const tipEnabled2 = (modIn.tipEnabled2 !== undefined) ? Boolean(modIn.tipEnabled2) : (modIn.type2 !== 'root');
+        const rootEnabled2 = (modIn.rootEnabled2 !== undefined) ? Boolean(modIn.rootEnabled2) : (modIn.type2 !== 'tip');
+        const parseCustomS = (diamVal, gearIdx, fallbackS) => {
+            const sMapped = diameterToLineOfActionS(diamVal, gearIdx, geom);
+            if (sMapped === null || !isFinite(sMapped)) return fallbackS;
+            return Math.max(sMin + 1e-4, Math.min(sMax - 1e-4, sMapped));
+        };
+        const userModParams = {
+            type1, type2, tipEnabled1, rootEnabled1, tipEnabled2, rootEnabled2,
+            Ca1: (isTipRootType(type1) && tipEnabled1) ? Math.max(0, Number(modIn.Ca1) || 0) : 0,
+            Cf1: (isTipRootType(type1) && rootEnabled1) ? Math.max(0, Number(modIn.Cf1) || 0) : 0,
+            crown1: isCrownType(type1) ? Math.max(0, Number(modIn.crown1) || 0) : 0,
+            Ca2: (isTipRootType(type2) && tipEnabled2) ? Math.max(0, Number(modIn.Ca2) || 0) : 0,
+            Cf2: (isTipRootType(type2) && rootEnabled2) ? Math.max(0, Number(modIn.Cf2) || 0) : 0,
+            crown2: isCrownType(type2) ? Math.max(0, Number(modIn.crown2) || 0) : 0,
+            sStartCa1: parseCustomS(modIn.dStartCa1, 1, Math.max(rho_B1, rho_D1)),
+            sStartCf1: parseCustomS(modIn.dStartCf1, 1, Math.min(rho_B1, rho_D1)),
+            sStartCa2: parseCustomS(modIn.dStartCa2, 2, Math.min(rho_B1, rho_D1)),
+            sStartCf2: parseCustomS(modIn.dStartCf2, 2, Math.max(rho_B1, rho_D1)),
+            sCrownApex1: parseCustomS(modIn.dCrown1, 1, type1 === 'crown-diam' ? sMidDiam1 : sMidRoll),
+            sCrownApex2: parseCustomS(modIn.dCrown2, 2, type2 === 'crown-diam' ? sMidDiam2 : sMidRoll)
+        };
+
+        // Design helix mods & misalignment
+        const helixIn = input.helixMods || {};
+        const helix1 = {
+            type: normalizeHelixType(helixIn.h1?.type),
+            crown: Math.max(0, Number(helixIn.h1?.crown) || 0),
+            slope: Number(helixIn.h1?.slope) || 0,
+            endRelief: Math.max(0, Number(helixIn.h1?.endRelief) || 0),
+            endLength: Math.max(0, Number(helixIn.h1?.endLength) || 0)
+        };
+        const helix2 = {
+            type: normalizeHelixType(helixIn.h2?.type),
+            crown: Math.max(0, Number(helixIn.h2?.crown) || 0),
+            slope: Number(helixIn.h2?.slope) || 0,
+            endRelief: Math.max(0, Number(helixIn.h2?.endRelief) || 0),
+            endLength: Math.max(0, Number(helixIn.h2?.endLength) || 0)
+        };
+
+        const misIn = input.misalignment || {};
+        const fshNom = Math.max(0, Number(misIn.fshNom) || 0);
+        const fmaNom = Math.max(0, Number(misIn.fmaNom) || 0);
+        const ybetaNom = Math.max(0, Number(misIn.ybetaNom) || 0);
+        const fshEff = fshNom * (loadPercent / 100);
+        const misalignManual = Boolean(misIn.manualEnabled);
+        const designMisalignUm = misalignManual
+            ? Math.max(0, Number(misIn.manualUm) || 0)
+            : Math.max(0, 1.33 * fshEff + fmaNom - ybetaNom);
+
+        const insp = input.inspection || {};
+        const replaceFma = (insp.replaceFma !== false);
+        const inspG1 = insp.g1 || null;
+        const inspG2 = insp.g2 || null;
+
+        const hasInspHelix = Boolean(
+            (inspG1 && inspG1.helixRes) || (inspG2 && inspG2.helixRes)
+        );
+        // When replaceFma is active and helix inspection data is present, drop ISO fmaNom to avoid double-counting
+        const inspMisalignUm = misalignManual
+            ? Math.max(0, Number(misIn.manualUm) || 0)
+            : Math.max(0, 1.33 * fshEff + (replaceFma && hasInspHelix ? 0 : fmaNom) - ybetaNom);
+
+        const hasAxialEffects = (helix1.type !== 'none') || (helix2.type !== 'none') ||
+            (designMisalignUm > 1e-6) || (inspMisalignUm > 1e-6) || hasInspHelix;
+        const isHelical = beta > 0.01 && eps_beta > 1e-4;
+        const numSlices = isHelical
+            ? Math.min(25, Math.max(15, Math.ceil(eps_beta * 16)))
+            : (hasAxialEffects ? 15 : 1);
+        const sliceShifts = new Float64Array(numSlices);
+        for (let m = 0; m < numSlices; m++) {
+            const yNorm = numSlices === 1 ? 0 : ((m + 0.5) / numSlices - 0.5);
+            sliceShifts[m] = yNorm * bEff * tanBetaB;
+        }
+        const sliceScale = (bEff / numSlices) / cosBetaB;
+
+        const designAxialGaps = buildAxialGapArray(numSlices, bEff, helix1, helix2, designMisalignUm);
+
+        // Precompute design profile relief table at each s grid point
+        const designProfTable = new Float64Array(nTable);
+        for (let i = 0; i < nTable; i++) {
+            designProfTable[i] = evalTotalReliefAtS(sMin + i * ds, userModParams, geom);
+        }
+
+        // Build per-gear tooth-indexed inspection tables
+        const buildGearInspTables = (inspGear, gObj, isGear1) => {
+            const z = Math.max(4, Math.round(Math.abs(Number(gObj.z) || 20)));
+            const profBase = new Float64Array(nTable);
+            const profU = new Float64Array(nTable);
+            const cosXi = new Float64Array(nTable);
+            const sinXi = new Float64Array(nTable);
+            const dfHalphaRem = new Float64Array(z);
+            const pitchLoa = new Float64Array(z);
+            const sinPhiEcc = new Float64Array(z);
+            const cosPhiEcc = new Float64Array(z);
+            const helixBaseGap = new Float64Array(numSlices);
+            const helixU = new Float64Array(numSlices);
+            const dfHbeta = new Float64Array(z);
+
+            let e_ecc = 0;
+            let hasHelixInsp = false;
+
+            const flank = (inspGear && inspGear.flank) ? inspGear.flank : 'L';
+            const signFlank = (flank === 'L') ? 1 : -1;
+
+            if (inspGear && inspGear.profileRes) {
+                const pr = inspGear.profileRes;
+                const xiMid = (pr.rhoStart + pr.rhoEnd) / Math.max(1e-6, gObj.db);
+                for (let k = 0; k < nTable; k++) {
+                    const s = sMin + k * ds;
+                    const rho = isGear1 ? s : Math.abs(T1T2 - s);
+                    profBase[k] = pr.evalAtRho(rho) * cosBetaB;
+                    const x = (rho - pr.rhoStart) * pr.rhoDir;
+                    profU[k] = (x / Math.max(1e-6, pr.L_alpha) - 0.5) * cosBetaB;
+                    const xi = (2 * rho) / Math.max(1e-6, gObj.db);
+                    const xiPrime = (xi - xiMid) * pr.rhoDir;
+                    cosXi[k] = Math.cos(signFlank * xiPrime);
+                    sinXi[k] = Math.sin(signFlank * xiPrime);
+                }
+                if (inspGear.profileSlopeVar && inspGear.profileSlopeVar.fH_remOnly) {
+                    const rem = inspGear.profileSlopeVar.fH_remOnly;
+                    for (let i = 0; i < z; i++) {
+                        dfHalphaRem[i] = (rem[i % rem.length] || 0) - (pr.fHalphaEval || 0);
+                    }
+                }
+            } else {
+                cosXi.fill(1);
+            }
+
+            if (inspGear && inspGear.pitchRes) {
+                const pt = inspGear.pitchRes;
+                const FnoEcc = (flank === 'L') ? pt.F_L_noEcc : pt.F_R_noEcc;
+                const cosA = pt.cosAlpha || Math.cos(alphaTRad);
+                e_ecc = (Number(pt.e_ecc) || 0) * cosBetaB;
+                const psi = Number(pt.psi_ecc) || 0;
+                const alphaR = pt.alphaRad || alphaTRad;
+                for (let i = 0; i < z; i++) {
+                    pitchLoa[i] = (FnoEcc[i % FnoEcc.length] || 0) * cosA * cosBetaB;
+                    const th = (2 * Math.PI * i) / z;
+                    const phi = th - psi - signFlank * alphaR;
+                    sinPhiEcc[i] = Math.sin(phi);
+                    cosPhiEcc[i] = Math.cos(phi);
+                }
+            }
+
+            if (inspGear && inspGear.helixRes) {
+                hasHelixInsp = true;
+                const hr = inspGear.helixRes;
+                const bGear = hr.b || Number(gObj.b) || bEff;
+                for (let m = 0; m < numSlices; m++) {
+                    const u = numSlices === 1 ? 0 : ((m + 0.5) / numSlices - 0.5);
+                    const yFromRef = (u + 0.5) * bGear;
+                    // evalAtY returns plus-material coordinate (including measured Cbeta + H_other + slope + form)
+                    // Gap contribution is -plusMat
+                    helixBaseGap[m] = -hr.evalAtY(yFromRef) * cosBetaB;
+                    const yTrace = hr.traceFromRefFace ? yFromRef : (bGear - yFromRef);
+                    helixU[m] = -((yTrace - hr.yStart) / Math.max(1e-6, hr.L_beta) - 0.5) * cosBetaB;
+                }
+                if (inspGear.helixSlopeVar && inspGear.helixSlopeVar.fH_perTooth) {
+                    const ht = inspGear.helixSlopeVar.fH_perTooth;
+                    for (let i = 0; i < z; i++) {
+                        dfHbeta[i] = (ht[i % ht.length] || 0) - (hr.fHbetaEvalPlusTop || 0);
+                    }
+                }
+            } else {
+                const hm = isGear1 ? helix1 : helix2;
+                for (let m = 0; m < numSlices; m++) {
+                    const u = numSlices === 1 ? 0 : ((m + 0.5) / numSlices - 0.5);
+                    helixBaseGap[m] = evalGearHelixModAtU(u, hm, bEff);
+                }
+            }
+
+            return {
+                z, flank, e_ecc, hasHelixInsp,
+                profBase, profU, cosXi, sinXi,
+                dfHalphaRem, pitchLoa, sinPhiEcc, cosPhiEcc,
+                helixBaseGap, helixU, dfHbeta
+            };
+        };
+
+        const t1 = buildGearInspTables(inspG1, g1, true);
+        const t2 = buildGearInspTables(inspG2, g2, false);
+
+        // Combine mean-tooth helix base gaps + misalignment and normalize min to 0 (matching buildAxialGapArray)
+        const combinedHelixBase = new Float64Array(numSlices);
+        let minHG = Infinity;
+        for (let m = 0; m < numSlices; m++) {
+            const u = numSlices === 1 ? 0 : ((m + 0.5) / numSlices - 0.5);
+            const gVal = t1.helixBaseGap[m] + t2.helixBaseGap[m] + inspMisalignUm * u;
+            combinedHelixBase[m] = gVal;
+            if (gVal < minHG) minHG = gVal;
+        }
+        if (isFinite(minHG)) {
+            for (let m = 0; m < numSlices; m++) combinedHelixBase[m] -= minHG;
+        }
+
+        const z1 = t1.z;
+        const z2 = t2.z;
+        const stepsPerMesh = Math.max(12, Math.min(120, Math.round(Number(insp.stepsPerMesh) || 32)));
+        const maxTotalSteps = Math.max(stepsPerMesh * 2, Math.round(Number(insp.maxTotalSteps) || 500000));
+        const fullHuntingMeshes = lcmInt(z1, z2);
+        let numMeshes = fullHuntingMeshes;
+        let truncated = false;
+        if (fullHuntingMeshes * stepsPerMesh > maxTotalSteps) {
+            numMeshes = Math.min(fullHuntingMeshes, Math.max(2 * Math.max(z1, z2), Math.floor(maxTotalSteps / stepsPerMesh)));
+            truncated = true;
+        }
+        const totalSteps = numMeshes * stepsPerMesh;
+
+        const maxShift = Math.abs(sliceShifts[sliceShifts.length - 1] || 0);
+        const jMin = Math.floor((sMin - maxShift - p_bt) / p_bt) - 1;
+        const jMax = Math.ceil((sMax + maxShift) / p_bt) + 1;
+
+        return {
+            success: true,
+            meshId: input.meshId || 1,
+            meshTitle: input.meshTitle || 'Mesh',
+            gear1Label: input.gear1Label || 'Gear 1',
+            gear2Label: input.gear2Label || 'Gear 2',
+            geom, kPairTable, designProfTable, designAxialGaps,
+            sMin, sMax, ds, nTable, numSlices, sliceShifts, sliceScale, Fn, bEff,
+            userModParams, t1, t2, combinedHelixBase,
+            z1, z2, stepsPerMesh, numMeshes, fullHuntingMeshes, truncated, totalSteps,
+            jMin, jMax, replaceFma, inspMisalignUm, designMisalignUm,
+            umToArcsec: (g1.db > 0) ? (1e-3 / (0.5 * g1.db)) * (180 / Math.PI) * 3600 : 0
+        };
+    }
+
+    function finalizeInspectionTEResults(prep, loadedSteUm, unloadedTeUm, gear1Revs, kEffSum) {
+        const { totalSteps, stepsPerMesh, numMeshes, z1, z2, truncated, umToArcsec,
+            geom, kPairTable, designProfTable, designAxialGaps, sMin, sMax, ds, nTable,
+            numSlices, sliceShifts, sliceScale, Fn, jMin, jMax } = prep;
+        const p_bt = geom.p_bt;
+
+        // 1-mesh moving average for long-wave (runout/pitch) separation
+        const computeMovingAvg = (arr) => {
+            const out = new Float64Array(totalSteps);
+            const half = Math.floor(stepsPerMesh / 2);
+            let sum = 0;
+            const getAt = (idx) => {
+                if (!truncated) return arr[((idx % totalSteps) + totalSteps) % totalSteps];
+                return arr[Math.max(0, Math.min(totalSteps - 1, idx))];
+            };
+            for (let k = -half; k < -half + stepsPerMesh; k++) sum += getAt(k);
+            for (let i = 0; i < totalSteps; i++) {
+                out[i] = sum / stepsPerMesh;
+                sum += getAt(i - half + stepsPerMesh) - getAt(i - half);
+            }
+            return out;
+        };
+
+        const loadedLongWaveUm = computeMovingAvg(loadedSteUm);
+        const unloadedLongWaveUm = computeMovingAvg(unloadedTeUm);
+
+        const summarizeSeries = (raw, lw) => {
+            let mn = Infinity, mx = -Infinity, sum = 0;
+            let lwMin = Infinity, lwMax = -Infinity;
+            let maxMeshPP = 0;
+            let worstMeshIdx = 0;
+            for (let m = 0; m < numMeshes; m++) {
+                let hfMin = Infinity, hfMax = -Infinity;
+                const base = m * stepsPerMesh;
+                for (let q = 0; q < stepsPerMesh; q++) {
+                    const idx = base + q;
+                    const v = raw[idx];
+                    const l = lw[idx];
+                    const hf = v - l;
+                    if (v < mn) mn = v;
+                    if (v > mx) mx = v;
+                    sum += v;
+                    if (l < lwMin) lwMin = l;
+                    if (l > lwMax) lwMax = l;
+                    if (hf < hfMin) hfMin = hf;
+                    if (hf > hfMax) hfMax = hf;
+                }
+                const pp = hfMax - hfMin;
+                if (pp > maxMeshPP) {
+                    maxMeshPP = pp;
+                    worstMeshIdx = m;
+                }
+            }
+            return {
+                min: mn,
+                max: mx,
+                mean: sum / totalSteps,
+                totalPP: Math.max(0, mx - mn),
+                toothToToothPP: Math.max(0, maxMeshPP),
+                longWavePP: Math.max(0, lwMax - lwMin),
+                worstMeshIdx
+            };
+        };
+
+        const loadedSummary = summarizeSeries(loadedSteUm, loadedLongWaveUm);
+        const unloadedSummary = summarizeSeries(unloadedTeUm, unloadedLongWaveUm);
+
+        // Single-mesh average (as-inspected) vs Design (loaded & unloaded)
+        const phaseFrac = new Array(stepsPerMesh);
+        const inspLoadedAvgUm = new Float64Array(stepsPerMesh);
+        const inspUnloadedAvgUm = new Float64Array(stepsPerMesh);
+        const inspLoadedWorstUm = new Float64Array(stepsPerMesh);
+        const inspUnloadedWorstUm = new Float64Array(stepsPerMesh);
+        const designLoadedUm = new Float64Array(stepsPerMesh);
+        const designUnloadedUm = new Float64Array(stepsPerMesh);
+
+        for (let m = 0; m < numMeshes; m++) {
+            const base = m * stepsPerMesh;
+            for (let q = 0; q < stepsPerMesh; q++) {
+                inspLoadedAvgUm[q] += loadedSteUm[base + q];
+                inspUnloadedAvgUm[q] += unloadedTeUm[base + q];
+            }
+        }
+        const worstLBase = (loadedSummary.worstMeshIdx || 0) * stepsPerMesh;
+        const worstUBase = (unloadedSummary.worstMeshIdx || 0) * stepsPerMesh;
+        for (let q = 0; q < stepsPerMesh; q++) {
+            phaseFrac[q] = q / stepsPerMesh;
+            inspLoadedAvgUm[q] /= numMeshes;
+            inspUnloadedAvgUm[q] /= numMeshes;
+            inspLoadedWorstUm[q] = (loadedSteUm[worstLBase + q] - loadedLongWaveUm[worstLBase + q]) + loadedSummary.mean;
+            inspUnloadedWorstUm[q] = (unloadedTeUm[worstUBase + q] - unloadedLongWaveUm[worstUBase + q]) + unloadedSummary.mean;
+        }
+
+        const interpArr = (arr, s) => {
+            if (s < sMin || s > sMax) return 0;
+            const u = (s - sMin) / ds;
+            const idx = Math.floor(u);
+            if (idx >= nTable - 1) return arr[nTable - 1];
+            if (idx < 0) return arr[0];
+            const f = u - idx;
+            return arr[idx] * (1 - f) + arr[idx + 1] * f;
+        };
+
+        let desLMin = Infinity, desLMax = -Infinity, desUMin = Infinity, desUMax = -Infinity;
+        for (let q = 0; q < stepsPerMesh; q++) {
+            const theta = (q / stepsPerMesh) * p_bt;
+            const contacts = [];
+            let minE = Infinity;
+            for (let j = jMin; j <= jMax; j++) {
+                const sCenter = theta + j * p_bt;
+                for (let m = 0; m < numSlices; m++) {
+                    const sm = sCenter + sliceShifts[m];
+                    if (sm >= sMin && sm <= sMax) {
+                        const kUnit = interpArr(kPairTable, sm);
+                        if (kUnit > 0) {
+                            const eUm = interpArr(designProfTable, sm) + designAxialGaps[m];
+                            if (eUm < minE) minE = eUm;
+                            contacts.push({ j, m, s: sm, k: kUnit * sliceScale, e: eUm, F: 0 });
+                        }
+                    }
+                }
+            }
+            const sol = solvePhaseEquilibrium(contacts, Fn);
+            designLoadedUm[q] = sol.delta;
+            designUnloadedUm[q] = isFinite(minE) ? minE : 0;
+            if (designLoadedUm[q] < desLMin) desLMin = designLoadedUm[q];
+            if (designLoadedUm[q] > desLMax) desLMax = designLoadedUm[q];
+            if (designUnloadedUm[q] < desUMin) desUMin = designUnloadedUm[q];
+            if (designUnloadedUm[q] > desUMax) desUMax = designUnloadedUm[q];
+        }
+
+        // Targeted Order Spectrum (exact DFT at mesh harmonics, shaft orders, and sidebands)
+        const dftAmpAtMeshOrder = (arr, meanVal, meshOrder) => {
+            if (meshOrder <= 0) return 0;
+            const wStep = (2 * Math.PI * meshOrder) / stepsPerMesh;
+            let re = 0, im = 0;
+            for (let i = 0; i < totalSteps; i++) {
+                const v = arr[i] - meanVal;
+                const ang = wStep * i;
+                re += v * Math.cos(ang);
+                im -= v * Math.sin(ang);
+            }
+            return (2 / totalSteps) * Math.hypot(re, im);
+        };
+
+        const orderSet = new Map();
+        const addOrder = (ord, label) => {
+            if (ord <= 1e-4 || ord > 6.1) return;
+            const key = ord.toFixed(4);
+            if (!orderSet.has(key)) orderSet.set(key, { meshOrder: ord, label });
+        };
+        // Shaft orders 1..4 of gear 1 and gear 2
+        for (let k = 1; k <= 4; k++) {
+            addOrder(k / z1, `${k}xS1`);
+            addOrder(k / z2, `${k}xS2`);
+        }
+        // Mesh harmonics 1..6 and sidebands +/- 1..2x shaft1 and shaft2
+        for (let h = 1; h <= 6; h++) {
+            addOrder(h, `${h}xGMF`);
+            for (let k = 1; k <= 2; k++) {
+                addOrder(h - k / z1, `${h}GMF-${k}S1`);
+                addOrder(h + k / z1, `${h}GMF+${k}S1`);
+                addOrder(h - k / z2, `${h}GMF-${k}S2`);
+                addOrder(h + k / z2, `${h}GMF+${k}S2`);
+            }
+        }
+
+        const bins = [];
+        const harmonicsLoaded = [];
+        const harmonicsUnloaded = [];
+        let maxSidebandLoaded = { label: '--', ampUm: 0 };
+        let maxSidebandUnloaded = { label: '--', ampUm: 0 };
+
+        for (const item of orderSet.values()) {
+            const ampL = dftAmpAtMeshOrder(loadedSteUm, loadedSummary.mean, item.meshOrder);
+            const ampU = dftAmpAtMeshOrder(unloadedTeUm, unloadedSummary.mean, item.meshOrder);
+            bins.push({ meshOrder: item.meshOrder, label: item.label, loadedAmpUm: ampL, unloadedAmpUm: ampU });
+            if (item.label.endsWith('xGMF')) {
+                const hIdx = parseInt(item.label, 10);
+                harmonicsLoaded.push({ h: hIdx, ampUm: ampL });
+                harmonicsUnloaded.push({ h: hIdx, ampUm: ampU });
+            } else if (item.label.includes('GMF')) {
+                if (ampL > maxSidebandLoaded.ampUm) maxSidebandLoaded = { label: item.label, ampUm: ampL };
+                if (ampU > maxSidebandUnloaded.ampUm) maxSidebandUnloaded = { label: item.label, ampUm: ampU };
+            }
+        }
+        bins.sort((a, b) => a.meshOrder - b.meshOrder);
+        harmonicsLoaded.sort((a, b) => a.h - b.h);
+        harmonicsUnloaded.sort((a, b) => a.h - b.h);
+
+        return {
+            success: true,
+            meshId: prep.meshId,
+            meshTitle: prep.meshTitle,
+            gear1Label: prep.gear1Label,
+            gear2Label: prep.gear2Label,
+            flank1: prep.t1.flank,
+            flank2: prep.t2.flank,
+            umToArcsec,
+            replaceFma: prep.replaceFma,
+            cycle: {
+                z1, z2, stepsPerMesh, numMeshes,
+                fullHuntingMeshes: prep.fullHuntingMeshes,
+                truncated,
+                gear1Revs,
+                loadedSteUm,
+                unloadedTeUm,
+                loadedLongWaveUm,
+                unloadedLongWaveUm
+            },
+            singleMesh: {
+                phaseFrac,
+                designLoadedUm,
+                designUnloadedUm,
+                inspLoadedAvgUm,
+                inspUnloadedAvgUm,
+                inspLoadedWorstUm,
+                inspUnloadedWorstUm,
+                worstLoadedMeshNum: (loadedSummary.worstMeshIdx || 0) + 1,
+                worstUnloadedMeshNum: (unloadedSummary.worstMeshIdx || 0) + 1
+            },
+            summary: {
+                designLoadedPP: Math.max(0, desLMax - desLMin),
+                designUnloadedPP: Math.max(0, desUMax - desUMin),
+                loaded: loadedSummary,
+                unloaded: unloadedSummary,
+                kEffMean: kEffSum / totalSteps,
+                harmonicsLoaded,
+                harmonicsUnloaded,
+                maxSidebandLoaded,
+                maxSidebandUnloaded
+            },
+            spectrum: {
+                maxMeshOrder: 5,
+                bins
+            }
+        };
+    }
+
+    function stepInspectionChunk(prep, state, startStep, endStep) {
+        const { geom, kPairTable, designProfTable, sMin, sMax, ds, nTable,
+            numSlices, sliceShifts, sliceScale, Fn, bEff,
+            t1, t2, combinedHelixBase, z1, z2, stepsPerMesh, jMin, jMax } = prep;
+        const p_bt = geom.p_bt;
+        const invDs = 1 / ds;
+
+        for (let step = startStep; step < endStep; step++) {
+            const p = Math.floor(step / stepsPerMesh);
+            const q = step - p * stepsPerMesh;
+            const theta = (q / stepsPerMesh) * p_bt;
+            state.gear1Revs[step] = step / (stepsPerMesh * z1);
+
+            const contacts = [];
+            let minE = Infinity;
+
+            for (let j = jMin; j <= jMax; j++) {
+                const sCenter = theta + j * p_bt;
+                const i1 = ((p - j) % z1 + z1) % z1;
+                const i2 = ((p - j) % z2 + z2) % z2;
+                const pitchTot = t1.pitchLoa[i1] + t2.pitchLoa[i2];
+                const df1 = t1.dfHalphaRem[i1];
+                const df2 = t2.dfHalphaRem[i2];
+                const db1 = t1.dfHbeta[i1];
+                const db2 = t2.dfHbeta[i2];
+                const e1 = t1.e_ecc;
+                const e2 = t2.e_ecc;
+                const sPhi1 = t1.sinPhiEcc[i1], cPhi1 = t1.cosPhiEcc[i1];
+                const sPhi2 = t2.sinPhiEcc[i2], cPhi2 = t2.cosPhiEcc[i2];
+
+                for (let m = 0; m < numSlices; m++) {
+                    const sm = sCenter + sliceShifts[m];
+                    if (sm >= sMin && sm <= sMax) {
+                        const u = (sm - sMin) * invDs;
+                        let idx = Math.floor(u);
+                        let f = u - idx;
+                        if (idx >= nTable - 1) { idx = nTable - 2; f = 1; }
+                        else if (idx < 0) { idx = 0; f = 0; }
+                        const f1 = 1 - f;
+
+                        const kUnit = kPairTable[idx] * f1 + kPairTable[idx + 1] * f;
+                        if (kUnit > 0) {
+                            const eDes = designProfTable[idx] * f1 + designProfTable[idx + 1] * f;
+                            const p1 = (t1.profBase[idx] * f1 + t1.profBase[idx + 1] * f) +
+                                df1 * (t1.profU[idx] * f1 + t1.profU[idx + 1] * f);
+                            const p2 = (t2.profBase[idx] * f1 + t2.profBase[idx + 1] * f) +
+                                df2 * (t2.profU[idx] * f1 + t2.profU[idx + 1] * f);
+
+                            let eccTot = 0;
+                            if (e1 > 0) {
+                                const cXi1 = t1.cosXi[idx] * f1 + t1.cosXi[idx + 1] * f;
+                                const sXi1 = t1.sinXi[idx] * f1 + t1.sinXi[idx + 1] * f;
+                                eccTot += -e1 * (sPhi1 * cXi1 - cPhi1 * sXi1);
+                            }
+                            if (e2 > 0) {
+                                const cXi2 = t2.cosXi[idx] * f1 + t2.cosXi[idx + 1] * f;
+                                const sXi2 = t2.sinXi[idx] * f1 + t2.sinXi[idx + 1] * f;
+                                eccTot += -e2 * (sPhi2 * cXi2 - cPhi2 * sXi2);
+                            }
+
+                            const helixGap = combinedHelixBase[m] + db1 * t1.helixU[m] + db2 * t2.helixU[m];
+                            const eUm = eDes + helixGap - (p1 + p2 + pitchTot + eccTot);
+                            if (eUm < minE) minE = eUm;
+                            contacts.push({ j, m, s: sm, k: kUnit * sliceScale, e: eUm, F: 0 });
+                        }
+                    }
+                }
+            }
+
+            const sol = solvePhaseEquilibrium(contacts, Fn);
+            state.loadedSteUm[step] = sol.delta;
+            state.unloadedTeUm[step] = isFinite(minE) ? minE : 0;
+            if (sol.delta > 1e-12 && bEff > 0) {
+                state.kEffSum += Fn / (sol.delta * bEff);
+            }
+        }
+    }
+
+    function runInspectionTEAnalysis(input) {
+        const prep = prepareInspectionTEMesh(input);
+        if (!prep.success) return prep;
+        const state = {
+            loadedSteUm: new Float64Array(prep.totalSteps),
+            unloadedTeUm: new Float64Array(prep.totalSteps),
+            gear1Revs: new Float64Array(prep.totalSteps),
+            kEffSum: 0
+        };
+        stepInspectionChunk(prep, state, 0, prep.totalSteps);
+        return finalizeInspectionTEResults(prep, state.loadedSteUm, state.unloadedTeUm, state.gear1Revs, state.kEffSum);
+    }
+
+    function runInspectionTEAnalysisAsync(input, onProgress, cancelToken) {
+        return new Promise((resolve) => {
+            const prep = prepareInspectionTEMesh(input);
+            if (!prep.success) {
+                resolve(prep);
+                return;
+            }
+            const state = {
+                loadedSteUm: new Float64Array(prep.totalSteps),
+                unloadedTeUm: new Float64Array(prep.totalSteps),
+                gear1Revs: new Float64Array(prep.totalSteps),
+                kEffSum: 0
+            };
+            const chunkSize = Math.max(200, Math.round(Number(input.inspection?.chunkSteps) || 1200));
+            let cursor = 0;
+
+            const tick = () => {
+                if (cancelToken && cancelToken.cancelled) {
+                    resolve({ success: false, cancelled: true, error: 'TE analysis cancelled.' });
+                    return;
+                }
+                const end = Math.min(prep.totalSteps, cursor + chunkSize);
+                stepInspectionChunk(prep, state, cursor, end);
+                cursor = end;
+                if (typeof onProgress === 'function') {
+                    onProgress(cursor / prep.totalSteps, cursor, prep.totalSteps);
+                }
+                if (cursor < prep.totalSteps) {
+                    setTimeout(tick, 0);
+                } else {
+                    resolve(finalizeInspectionTEResults(prep, state.loadedSteUm, state.unloadedTeUm, state.gear1Revs, state.kEffSum));
+                }
+            };
+            setTimeout(tick, 0);
+        });
     }
 
     const api = {
@@ -2488,7 +3377,9 @@
         computeSingleToothComplianceAtRadius,
         runModificationsAnalysis,
         runSystemModificationsAnalysis,
-        buildModificationsPlotsHTML
+        buildModificationsPlotsHTML,
+        runInspectionTEAnalysis,
+        runInspectionTEAnalysisAsync
     };
 
     if (typeof module !== 'undefined' && module.exports) {
@@ -2505,5 +3396,7 @@
         globalScope.runModificationsAnalysis = runModificationsAnalysis;
         globalScope.runSystemModificationsAnalysis = runSystemModificationsAnalysis;
         globalScope.buildModificationsPlotsHTML = buildModificationsPlotsHTML;
+        globalScope.runInspectionTEAnalysis = runInspectionTEAnalysis;
+        globalScope.runInspectionTEAnalysisAsync = runInspectionTEAnalysisAsync;
     }
 })(typeof window !== 'undefined' ? window : globalThis);

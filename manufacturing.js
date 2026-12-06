@@ -363,7 +363,7 @@
             const yy = sy(frac);
             const dVal = chart.dBot + frac * (chart.dTop - chart.dBot);
             gridSvg += `<line x1="${pad.left}" y1="${yy.toFixed(1)}" x2="${pad.left + pw}" y2="${yy.toFixed(1)}" stroke="#e2e8f0" stroke-width="1"/>`;
-            gridSvg += `<text x="${(pad.left - 7).toFixed(1)}" y="${(yy + 3.0).toFixed(1)}" text-anchor="end" font-size="8.6" fill="#64748b">${dVal.toFixed(dDec)}</text>`;
+            gridSvg += `<text x="${(pad.left - 7).toFixed(1)}" y="${(yy + 3.0).toFixed(1)}" text-anchor="end" font-size="8.6" fill="#64748b">${fmtLen(dVal, dDec)}</text>`;
         }
 
         // Diagonal hatch lines between Max Material and Min Material
@@ -830,7 +830,7 @@
             const gy = sy(frac);
             const dVal = chart.dBot + frac * (chart.dTop - chart.dBot);
             if (i > 0 && i < 8) dxf.line('GRID', boxX, gy, boxX + boxW, gy);
-            dxf.text('TEXT', boxX - 1.6, gy - 0.7, 1.5, dVal.toFixed(dDec), 0, 2);
+            dxf.text('TEXT', boxX - 1.6, gy - 0.7, 1.5, fmtLen(dVal, dDec), 0, 2);
         }
 
         // Curves

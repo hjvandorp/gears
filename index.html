@@ -50,6 +50,7 @@
                 <button class="tab-btn" data-tab="rating">Rating</button>
                 <button class="tab-btn" data-tab="modifications">Modifications</button>
                 <button class="tab-btn" data-tab="manufacturing">Manufacturing</button>
+                <button class="tab-btn" data-tab="inspection">Inspection</button>
                 <button class="tab-btn" data-tab="graphics">Graphics</button>
             </div>
 
@@ -1175,7 +1176,7 @@
                                 <label>Runout Tolerance (F<sub>rT</sub>)</label>
                                 <div class="result-display">
                                     <span id="Frt-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1183,7 +1184,7 @@
                                 <label>Single Pitch Tolerance (f<sub>pT</sub>)</label>
                                 <div class="result-display">
                                     <span id="fpt-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1191,17 +1192,17 @@
                                 <label>Cum. Pitch Tolerance (F<sub>pT</sub>)</label>
                                 <div class="result-display">
                                     <span id="Fpt-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Profile Slope Tol. (f<sub>H&alpha;T</sub>)</label>
                                 <div class="result-display">
-                                    <span
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">&plusmn;</span><span
+                                    <span id="fHalpha-1-pm"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">&plusmn;</span><span
                                         id="fHalpha-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1209,7 +1210,7 @@
                                 <label>Profile Form Tol. (f<sub>f&alpha;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="ffalpha-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1217,17 +1218,17 @@
                                 <label>Total Profile Tol. (F<sub>&alpha;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="Falpha-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Helix Slope Tol. (f<sub>H&beta;T</sub>)</label>
                                 <div class="result-display">
-                                    <span
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">&plusmn;</span><span
+                                    <span id="fHbeta-1-pm"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">&plusmn;</span><span
                                         id="fHbeta-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1235,7 +1236,7 @@
                                 <label>Helix Form Tol. (f<sub>f&beta;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="ffbeta-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1243,7 +1244,7 @@
                                 <label>Total Helix Tol. (F<sub>&beta;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="Fbeta-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1256,7 +1257,7 @@
                                 <label>Runout Tolerance (F<sub>rT</sub>)</label>
                                 <div class="result-display">
                                     <span id="Frt-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1264,7 +1265,7 @@
                                 <label>Single Pitch Tolerance (f<sub>pT</sub>)</label>
                                 <div class="result-display">
                                     <span id="fpt-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1272,17 +1273,17 @@
                                 <label>Cum. Pitch Tolerance (F<sub>pT</sub>)</label>
                                 <div class="result-display">
                                     <span id="Fpt-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Profile Slope Tol. (f<sub>H&alpha;T</sub>)</label>
                                 <div class="result-display">
-                                    <span
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">&plusmn;</span><span
+                                    <span id="fHalpha-2-pm"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">&plusmn;</span><span
                                         id="fHalpha-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1290,7 +1291,7 @@
                                 <label>Profile Form Tol. (f<sub>f&alpha;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="ffalpha-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1298,17 +1299,17 @@
                                 <label>Total Profile Tol. (F<sub>&alpha;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="Falpha-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Helix Slope Tol. (f<sub>H&beta;T</sub>)</label>
                                 <div class="result-display">
-                                    <span
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">&plusmn;</span><span
+                                    <span id="fHbeta-2-pm"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">&plusmn;</span><span
                                         id="fHbeta-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1316,7 +1317,7 @@
                                 <label>Helix Form Tol. (f<sub>f&beta;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="ffbeta-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1324,7 +1325,7 @@
                                 <label>Total Helix Tol. (F<sub>&beta;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="Fbeta-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1337,7 +1338,7 @@
                                 <label>Runout Tolerance (F<sub>rT</sub>)</label>
                                 <div class="result-display">
                                     <span id="Frt-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1345,7 +1346,7 @@
                                 <label>Single Pitch Tolerance (f<sub>pT</sub>)</label>
                                 <div class="result-display">
                                     <span id="fpt-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1353,17 +1354,17 @@
                                 <label>Cum. Pitch Tolerance (F<sub>pT</sub>)</label>
                                 <div class="result-display">
                                     <span id="Fpt-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Profile Slope Tol. (f<sub>H&alpha;T</sub>)</label>
                                 <div class="result-display">
-                                    <span
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">&plusmn;</span><span
+                                    <span id="fHalpha-3-pm"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">&plusmn;</span><span
                                         id="fHalpha-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1371,7 +1372,7 @@
                                 <label>Profile Form Tol. (f<sub>f&alpha;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="ffalpha-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1379,17 +1380,17 @@
                                 <label>Total Profile Tol. (F<sub>&alpha;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="Falpha-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Helix Slope Tol. (f<sub>H&beta;T</sub>)</label>
                                 <div class="result-display">
-                                    <span
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">&plusmn;</span><span
+                                    <span id="fHbeta-3-pm"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">&plusmn;</span><span
                                         id="fHbeta-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1397,7 +1398,7 @@
                                 <label>Helix Form Tol. (f<sub>f&beta;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="ffbeta-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1405,7 +1406,7 @@
                                 <label>Total Helix Tol. (F<sub>&beta;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="Fbeta-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1418,7 +1419,7 @@
                                 <label>Runout Tolerance (F<sub>rT</sub>)</label>
                                 <div class="result-display">
                                     <span id="Frt-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1426,7 +1427,7 @@
                                 <label>Single Pitch Tolerance (f<sub>pT</sub>)</label>
                                 <div class="result-display">
                                     <span id="fpt-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1434,17 +1435,17 @@
                                 <label>Cum. Pitch Tolerance (F<sub>pT</sub>)</label>
                                 <div class="result-display">
                                     <span id="Fpt-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Profile Slope Tol. (f<sub>H&alpha;T</sub>)</label>
                                 <div class="result-display">
-                                    <span
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">&plusmn;</span><span
+                                    <span id="fHalpha-4-pm"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">&plusmn;</span><span
                                         id="fHalpha-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1452,7 +1453,7 @@
                                 <label>Profile Form Tol. (f<sub>f&alpha;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="ffalpha-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1460,17 +1461,17 @@
                                 <label>Total Profile Tol. (F<sub>&alpha;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="Falpha-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Helix Slope Tol. (f<sub>H&beta;T</sub>)</label>
                                 <div class="result-display">
-                                    <span
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">&plusmn;</span><span
+                                    <span id="fHbeta-4-pm"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">&plusmn;</span><span
                                         id="fHbeta-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1478,7 +1479,7 @@
                                 <label>Helix Form Tol. (f<sub>f&beta;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="ffbeta-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1486,7 +1487,7 @@
                                 <label>Total Helix Tol. (F<sub>&beta;T</sub>)</label>
                                 <div class="result-display">
                                     <span id="Fbeta-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="micro"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="micro"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">&mu;m</span>
                                 </div>
                             </div>
@@ -1504,22 +1505,22 @@
                                 <label>Gen. Profile Shift (x<sub>E</sub>)</label>
                                 <div class="result-display">
                                     <span id="xe-min-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="xe-max-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Root Diameter (d<sub>f</sub>)</label>
                                 <div class="result-display">
                                     <span id="df-min-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="df-max-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -1527,14 +1528,14 @@
                                 <label>Active Root Dia. (d<sub>Nf</sub>)</label>
                                 <div class="result-display">
                                     <span id="dnf-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Root Form Dia. (d<sub>Ff</sub>)</label>
                                 <div class="result-display">
                                     <span id="dff-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1542,18 +1543,18 @@
                                     title="Radial involute reserve: (dNf - dFf)/2 for external gears, (dFf - dNf)/2 for internal gears">Reserve</label>
                                 <div class="result-display">
                                     <span id="reserve-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Tip Diameter (d<sub>a</sub>)</label>
                                 <div class="result-display">
                                     <span id="da-min-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="da-max-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -1561,11 +1562,11 @@
                                 <label>Trans. Tooth Thickness (s<sub>t</sub>)</label>
                                 <div class="result-display">
                                     <span id="st-min-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="st-max-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -1573,50 +1574,35 @@
                                 <label>Normal Tooth Thickness (s<sub>n</sub>)</label>
                                 <div class="result-display">
                                     <span id="sn-min-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="sn-max-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
-                                </div>
-                            </div>
-                            <div class="input-group">
-                                <label>Measuring Ball Diameter (d<sub>M</sub>)</label>
-                                <div class="result-display">
-                                    <span id="dm-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="length"
-                                        style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label id="md-1-label">Dimension Over Balls (M<sub>dK</sub>)</label>
                                 <div class="result-display">
                                     <span id="md-min-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="md-max-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
-                                </div>
-                            </div>
-                            <div class="input-group">
-                                <label>Number of Teeth Spanned (k)</label>
-                                <div class="result-display">
-                                    <span id="k-spanned-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label id="wk-1-label">Span Measurement (W<sub>k</sub>)</label>
                                 <div class="result-display">
                                     <span id="wk-min-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="wk-max-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -1624,7 +1610,7 @@
                                 <label>V-Circle at Maximum Tooth Thickness</label>
                                 <div class="result-display">
                                     <span id="dv-max-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="length"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="length"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -1633,7 +1619,7 @@
                                     title="Highest Point of Single Tooth Contact (min / mean / max). Switches to HPDTC if transverse contact ratio > 2.0.">HPSTC</label>
                                 <div class="result-display">
                                     <span id="hpstc-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1641,7 +1627,7 @@
                                     title="Lowest Point of Single Tooth Contact (min / mean / max). Switches to LPDTC if transverse contact ratio > 2.0.">LPSTC</label>
                                 <div class="result-display">
                                     <span id="lpstc-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1650,7 +1636,7 @@
                                     (&epsilon;<sub>&alpha;</sub>)</label>
                                 <div class="result-display">
                                     <span id="eps-alpha-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1659,7 +1645,7 @@
                                     Ratio (&epsilon;<sub>&beta;</sub>)</label>
                                 <div class="result-display">
                                     <span id="eps-beta-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1668,7 +1654,7 @@
                                     (&epsilon;<sub>&gamma;</sub>)</label>
                                 <div class="result-display">
                                     <span id="eps-gamma-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1677,7 +1663,7 @@
                                     Mesh Center Distance</label>
                                 <div class="result-display">
                                     <span id="aw-tight-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1685,7 +1671,7 @@
                                     Mesh Active Root Dia.</label>
                                 <div class="result-display">
                                     <span id="dnf-tight-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1694,7 +1680,7 @@
                                     Mesh Reserve</label>
                                 <div class="result-display">
                                     <span id="reserve-tight-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group" style="position: relative;">
@@ -1707,7 +1693,7 @@
                                 </label>
                                 <div class="result-display">
                                     <span id="max-sliding-1-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                         </div>
@@ -1719,22 +1705,22 @@
                                 <label>Gen. Profile Shift (x<sub>E</sub>)</label>
                                 <div class="result-display">
                                     <span id="xe-min-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="xe-max-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Root Diameter (d<sub>f</sub>)</label>
                                 <div class="result-display">
                                     <span id="df-min-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="df-max-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -1742,14 +1728,14 @@
                                 <label>Active Root Dia. (d<sub>Nf</sub>)</label>
                                 <div class="result-display">
                                     <span id="dnf-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Root Form Dia. (d<sub>Ff</sub>)</label>
                                 <div class="result-display">
                                     <span id="dff-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1757,18 +1743,18 @@
                                     title="Radial involute reserve: (dNf - dFf)/2 for external gears, (dFf - dNf)/2 for internal gears">Reserve</label>
                                 <div class="result-display">
                                     <span id="reserve-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Tip Diameter (d<sub>a</sub>)</label>
                                 <div class="result-display">
                                     <span id="da-min-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="da-max-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -1776,11 +1762,11 @@
                                 <label>Trans. Tooth Thickness (s<sub>t</sub>)</label>
                                 <div class="result-display">
                                     <span id="st-min-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="st-max-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -1788,50 +1774,35 @@
                                 <label>Normal Tooth Thickness (s<sub>n</sub>)</label>
                                 <div class="result-display">
                                     <span id="sn-min-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="sn-max-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
-                                </div>
-                            </div>
-                            <div class="input-group">
-                                <label>Measuring Ball Diameter (d<sub>M</sub>)</label>
-                                <div class="result-display">
-                                    <span id="dm-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="length"
-                                        style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label id="md-2-label">Dimension Over Balls (M<sub>dK</sub>)</label>
                                 <div class="result-display">
                                     <span id="md-min-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="md-max-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
-                                </div>
-                            </div>
-                            <div class="input-group">
-                                <label>Number of Teeth Spanned (k)</label>
-                                <div class="result-display">
-                                    <span id="k-spanned-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label id="wk-2-label">Span Measurement (W<sub>k</sub>)</label>
                                 <div class="result-display">
                                     <span id="wk-min-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="wk-max-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -1839,7 +1810,7 @@
                                 <label>V-Circle at Maximum Tooth Thickness</label>
                                 <div class="result-display">
                                     <span id="dv-max-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="length"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="length"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -1848,7 +1819,7 @@
                                     title="Highest Point of Single Tooth Contact (min / mean / max). Switches to HPDTC if transverse contact ratio > 2.0.">HPSTC</label>
                                 <div class="result-display">
                                     <span id="hpstc-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1856,7 +1827,7 @@
                                     title="Lowest Point of Single Tooth Contact (min / mean / max). Switches to LPDTC if transverse contact ratio > 2.0.">LPSTC</label>
                                 <div class="result-display">
                                     <span id="lpstc-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1865,7 +1836,7 @@
                                     (&epsilon;<sub>&alpha;</sub>)</label>
                                 <div class="result-display">
                                     <span id="eps-alpha-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1874,7 +1845,7 @@
                                     Ratio (&epsilon;<sub>&beta;</sub>)</label>
                                 <div class="result-display">
                                     <span id="eps-beta-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1883,7 +1854,7 @@
                                     (&epsilon;<sub>&gamma;</sub>)</label>
                                 <div class="result-display">
                                     <span id="eps-gamma-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1892,7 +1863,7 @@
                                     Mesh Center Distance</label>
                                 <div class="result-display">
                                     <span id="aw-tight-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1900,7 +1871,7 @@
                                     Mesh Active Root Dia.</label>
                                 <div class="result-display">
                                     <span id="dnf-tight-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1909,7 +1880,7 @@
                                     Mesh Reserve</label>
                                 <div class="result-display">
                                     <span id="reserve-tight-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group" style="position: relative;">
@@ -1922,7 +1893,7 @@
                                 </label>
                                 <div class="result-display">
                                     <span id="max-sliding-2-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                         </div>
@@ -1934,22 +1905,22 @@
                                 <label>Gen. Profile Shift (x<sub>E</sub>)</label>
                                 <div class="result-display">
                                     <span id="xe-min-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="xe-max-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Root Diameter (d<sub>f</sub>)</label>
                                 <div class="result-display">
                                     <span id="df-min-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="df-max-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -1957,14 +1928,14 @@
                                 <label>Active Root Dia. (d<sub>Nf</sub>)</label>
                                 <div class="result-display">
                                     <span id="dnf-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Root Form Dia. (d<sub>Ff</sub>)</label>
                                 <div class="result-display">
                                     <span id="dff-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -1972,18 +1943,18 @@
                                     title="Radial involute reserve: (dNf - dFf)/2 for external gears, (dFf - dNf)/2 for internal gears">Reserve</label>
                                 <div class="result-display">
                                     <span id="reserve-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Tip Diameter (d<sub>a</sub>)</label>
                                 <div class="result-display">
                                     <span id="da-min-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="da-max-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -1991,11 +1962,11 @@
                                 <label>Trans. Tooth Thickness (s<sub>t</sub>)</label>
                                 <div class="result-display">
                                     <span id="st-min-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="st-max-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -2003,50 +1974,35 @@
                                 <label>Normal Tooth Thickness (s<sub>n</sub>)</label>
                                 <div class="result-display">
                                     <span id="sn-min-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="sn-max-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
-                                </div>
-                            </div>
-                            <div class="input-group">
-                                <label>Measuring Ball Diameter (d<sub>M</sub>)</label>
-                                <div class="result-display">
-                                    <span id="dm-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="length"
-                                        style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label id="md-3-label">Dimension Over Balls (M<sub>dK</sub>)</label>
                                 <div class="result-display">
                                     <span id="md-min-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="md-max-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
-                                </div>
-                            </div>
-                            <div class="input-group">
-                                <label>Number of Teeth Spanned (k)</label>
-                                <div class="result-display">
-                                    <span id="k-spanned-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label id="wk-3-label">Span Measurement (W<sub>k</sub>)</label>
                                 <div class="result-display">
                                     <span id="wk-min-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="wk-max-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -2054,7 +2010,7 @@
                                 <label>V-Circle at Maximum Tooth Thickness</label>
                                 <div class="result-display">
                                     <span id="dv-max-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="length"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="length"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -2063,7 +2019,7 @@
                                     title="Highest Point of Single Tooth Contact (min / mean / max). Switches to HPDTC if transverse contact ratio > 2.0.">HPSTC</label>
                                 <div class="result-display">
                                     <span id="hpstc-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2071,7 +2027,7 @@
                                     title="Lowest Point of Single Tooth Contact (min / mean / max). Switches to LPDTC if transverse contact ratio > 2.0.">LPSTC</label>
                                 <div class="result-display">
                                     <span id="lpstc-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2080,7 +2036,7 @@
                                     (&epsilon;<sub>&alpha;</sub>)</label>
                                 <div class="result-display">
                                     <span id="eps-alpha-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2089,7 +2045,7 @@
                                     Ratio (&epsilon;<sub>&beta;</sub>)</label>
                                 <div class="result-display">
                                     <span id="eps-beta-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2098,7 +2054,7 @@
                                     (&epsilon;<sub>&gamma;</sub>)</label>
                                 <div class="result-display">
                                     <span id="eps-gamma-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2107,7 +2063,7 @@
                                     Mesh Center Distance</label>
                                 <div class="result-display">
                                     <span id="aw-tight-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2115,7 +2071,7 @@
                                     Mesh Active Root Dia.</label>
                                 <div class="result-display">
                                     <span id="dnf-tight-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2124,7 +2080,7 @@
                                     Mesh Reserve</label>
                                 <div class="result-display">
                                     <span id="reserve-tight-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group" style="position: relative;">
@@ -2137,7 +2093,7 @@
                                 </label>
                                 <div class="result-display">
                                     <span id="max-sliding-3-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                         </div>
@@ -2149,22 +2105,22 @@
                                 <label>Gen. Profile Shift (x<sub>E</sub>)</label>
                                 <div class="result-display">
                                     <span id="xe-min-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="xe-max-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Root Diameter (d<sub>f</sub>)</label>
                                 <div class="result-display">
                                     <span id="df-min-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="df-max-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -2172,14 +2128,14 @@
                                 <label>Active Root Dia. (d<sub>Nf</sub>)</label>
                                 <div class="result-display">
                                     <span id="dnf-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Root Form Dia. (d<sub>Ff</sub>)</label>
                                 <div class="result-display">
                                     <span id="dff-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2187,18 +2143,18 @@
                                     title="Radial involute reserve: (dNf - dFf)/2 for external gears, (dFf - dNf)/2 for internal gears">Reserve</label>
                                 <div class="result-display">
                                     <span id="reserve-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label>Tip Diameter (d<sub>a</sub>)</label>
                                 <div class="result-display">
                                     <span id="da-min-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="da-max-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -2206,11 +2162,11 @@
                                 <label>Trans. Tooth Thickness (s<sub>t</sub>)</label>
                                 <div class="result-display">
                                     <span id="st-min-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="st-max-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -2218,50 +2174,35 @@
                                 <label>Normal Tooth Thickness (s<sub>n</sub>)</label>
                                 <div class="result-display">
                                     <span id="sn-min-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="sn-max-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
-                                </div>
-                            </div>
-                            <div class="input-group">
-                                <label>Measuring Ball Diameter (d<sub>M</sub>)</label>
-                                <div class="result-display">
-                                    <span id="dm-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="length"
-                                        style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label id="md-4-label">Dimension Over Balls (M<sub>dK</sub>)</label>
                                 <div class="result-display">
                                     <span id="md-min-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="md-max-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
-                                </div>
-                            </div>
-                            <div class="input-group">
-                                <label>Number of Teeth Spanned (k)</label>
-                                <div class="result-display">
-                                    <span id="k-spanned-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
                                 <label id="wk-4-label">Span Measurement (W<sub>k</sub>)</label>
                                 <div class="result-display">
                                     <span id="wk-min-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d; margin: 0 8px;">/</span>
                                     <span id="wk-max-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                     <span data-unit="length" style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -2269,7 +2210,7 @@
                                 <label>V-Circle at Maximum Tooth Thickness</label>
                                 <div class="result-display">
                                     <span id="dv-max-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span><span data-unit="length"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span><span data-unit="length"
                                         style="font-size: 0.9rem; color: #6c757d; margin-left: 5px;">mm</span>
                                 </div>
                             </div>
@@ -2278,7 +2219,7 @@
                                     title="Highest Point of Single Tooth Contact (min / mean / max). Switches to HPDTC if transverse contact ratio > 2.0.">HPSTC</label>
                                 <div class="result-display">
                                     <span id="hpstc-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2286,7 +2227,7 @@
                                     title="Lowest Point of Single Tooth Contact (min / mean / max). Switches to LPDTC if transverse contact ratio > 2.0.">LPSTC</label>
                                 <div class="result-display">
                                     <span id="lpstc-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2295,7 +2236,7 @@
                                     (&epsilon;<sub>&alpha;</sub>)</label>
                                 <div class="result-display">
                                     <span id="eps-alpha-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2304,7 +2245,7 @@
                                     Ratio (&epsilon;<sub>&beta;</sub>)</label>
                                 <div class="result-display">
                                     <span id="eps-beta-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2313,7 +2254,7 @@
                                     (&epsilon;<sub>&gamma;</sub>)</label>
                                 <div class="result-display">
                                     <span id="eps-gamma-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2322,7 +2263,7 @@
                                     Mesh Center Distance</label>
                                 <div class="result-display">
                                     <span id="aw-tight-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2330,7 +2271,7 @@
                                     Mesh Active Root Dia.</label>
                                 <div class="result-display">
                                     <span id="dnf-tight-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group">
@@ -2339,7 +2280,7 @@
                                     Mesh Reserve</label>
                                 <div class="result-display">
                                     <span id="reserve-tight-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                             <div class="input-group" style="position: relative;">
@@ -2352,7 +2293,7 @@
                                 </label>
                                 <div class="result-display">
                                     <span id="max-sliding-4-out"
-                                        style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
                         </div>
@@ -4316,6 +4257,262 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="gear-properties-section" style="margin-top: 20px;">
+                    <h3 class="section-title">Semi-Finishing Rollout (Protuberance Tool)</h3>
+                    <div class="gear-grid-container" id="mfg-rollout-container">
+                        <div class="gear-column" id="mfg-rollout-col-1">
+                            <h4 class="gear-title" id="mfg-rollout-title-1">Gear 1</h4>
+                            <div class="rollout-controls">
+                                <div class="rollout-inputs" id="rollout-inputs-1">
+                                    <div class="input-group">
+                                        <label for="rollout-offset-1" title="Normal protuberance offset per flank. Default: 0.08 + 0.015 × m_n (mm)">Protuberance Offset (<span data-unit="length">mm</span>)</label>
+                                        <input type="number" id="rollout-offset-1" min="0" step="0.005" placeholder="Default: 0.08 + 0.015·mn">
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="rollout-alpha-pr-1" title="Protuberance flank pressure angle at the junction with the regular cutter profile. Default: regular cutter pressure angle − 10°. Values below 10° can reduce tool life.">Protuberance Pressure Angle (&deg;)</label>
+                                        <input type="number" id="rollout-alpha-pr-1" min="1" max="45" step="0.5" placeholder="Default: α_reg − 10°">
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="rollout-residual-1" title="Target residual undercut remaining after finishing (normal to profile per flank). Stock removal = Protuberance Offset − Residual Undercut.">Residual Undercut (<span data-unit="length">mm</span>)</label>
+                                        <input type="number" id="rollout-residual-1" min="0" step="0.005" value="0.02">
+                                    </div>
+                                    <div id="rollout-summary-1" class="rollout-summary"></div>
+                                    <div id="rollout-warn-1" class="rollout-warn hidden"></div>
+                                </div>
+                            </div>
+                            <div id="mfg-rollout-wrap-1" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-rollout-dxf-1" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-rollout-png-1" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                        <div class="gear-column" id="mfg-rollout-col-2">
+                            <h4 class="gear-title" id="mfg-rollout-title-2">Gear 2</h4>
+                            <div class="rollout-controls">
+                                <div class="rollout-inputs" id="rollout-inputs-2">
+                                    <div class="input-group">
+                                        <label for="rollout-offset-2" title="Normal protuberance offset per flank. Default: 0.08 + 0.015 × m_n (mm)">Protuberance Offset (<span data-unit="length">mm</span>)</label>
+                                        <input type="number" id="rollout-offset-2" min="0" step="0.005" placeholder="Default: 0.08 + 0.015·mn">
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="rollout-alpha-pr-2" title="Protuberance flank pressure angle at the junction with the regular cutter profile. Default: regular cutter pressure angle − 10°. Values below 10° can reduce tool life.">Protuberance Pressure Angle (&deg;)</label>
+                                        <input type="number" id="rollout-alpha-pr-2" min="1" max="45" step="0.5" placeholder="Default: α_reg − 10°">
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="rollout-residual-2" title="Target residual undercut remaining after finishing (normal to profile per flank). Stock removal = Protuberance Offset − Residual Undercut.">Residual Undercut (<span data-unit="length">mm</span>)</label>
+                                        <input type="number" id="rollout-residual-2" min="0" step="0.005" value="0.02">
+                                    </div>
+                                    <div id="rollout-summary-2" class="rollout-summary"></div>
+                                    <div id="rollout-warn-2" class="rollout-warn hidden"></div>
+                                </div>
+                            </div>
+                            <div id="mfg-rollout-wrap-2" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-rollout-dxf-2" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-rollout-png-2" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                        <div class="gear-column hidden" id="mfg-rollout-col-3">
+                            <h4 class="gear-title" id="mfg-rollout-title-3">Gear 3</h4>
+                            <div class="rollout-controls">
+                                <div class="rollout-inputs" id="rollout-inputs-3">
+                                    <div class="input-group">
+                                        <label for="rollout-offset-3" title="Normal protuberance offset per flank. Default: 0.08 + 0.015 × m_n (mm)">Protuberance Offset (<span data-unit="length">mm</span>)</label>
+                                        <input type="number" id="rollout-offset-3" min="0" step="0.005" placeholder="Default: 0.08 + 0.015·mn">
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="rollout-alpha-pr-3" title="Protuberance flank pressure angle at the junction with the regular cutter profile. Default: regular cutter pressure angle − 10°. Values below 10° can reduce tool life.">Protuberance Pressure Angle (&deg;)</label>
+                                        <input type="number" id="rollout-alpha-pr-3" min="1" max="45" step="0.5" placeholder="Default: α_reg − 10°">
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="rollout-residual-3" title="Target residual undercut remaining after finishing (normal to profile per flank). Stock removal = Protuberance Offset − Residual Undercut.">Residual Undercut (<span data-unit="length">mm</span>)</label>
+                                        <input type="number" id="rollout-residual-3" min="0" step="0.005" value="0.02">
+                                    </div>
+                                    <div id="rollout-summary-3" class="rollout-summary"></div>
+                                    <div id="rollout-warn-3" class="rollout-warn hidden"></div>
+                                </div>
+                            </div>
+                            <div id="mfg-rollout-wrap-3" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-rollout-dxf-3" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-rollout-png-3" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                        <div class="gear-column hidden" id="mfg-rollout-col-4">
+                            <h4 class="gear-title" id="mfg-rollout-title-4">Gear 4</h4>
+                            <div class="rollout-controls">
+                                <div class="rollout-inputs" id="rollout-inputs-4">
+                                    <div class="input-group">
+                                        <label for="rollout-offset-4" title="Normal protuberance offset per flank. Default: 0.08 + 0.015 × m_n (mm)">Protuberance Offset (<span data-unit="length">mm</span>)</label>
+                                        <input type="number" id="rollout-offset-4" min="0" step="0.005" placeholder="Default: 0.08 + 0.015·mn">
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="rollout-alpha-pr-4" title="Protuberance flank pressure angle at the junction with the regular cutter profile. Default: regular cutter pressure angle − 10°. Values below 10° can reduce tool life.">Protuberance Pressure Angle (&deg;)</label>
+                                        <input type="number" id="rollout-alpha-pr-4" min="1" max="45" step="0.5" placeholder="Default: α_reg − 10°">
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="rollout-residual-4" title="Target residual undercut remaining after finishing (normal to profile per flank). Stock removal = Protuberance Offset − Residual Undercut.">Residual Undercut (<span data-unit="length">mm</span>)</label>
+                                        <input type="number" id="rollout-residual-4" min="0" step="0.005" value="0.02">
+                                    </div>
+                                    <div id="rollout-summary-4" class="rollout-summary"></div>
+                                    <div id="rollout-warn-4" class="rollout-warn hidden"></div>
+                                </div>
+                            </div>
+                            <div id="mfg-rollout-wrap-4" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-rollout-dxf-4" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-rollout-png-4" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gear-properties-section" style="margin-top: 20px;">
+                    <h3 class="section-title">2D Tooth Profile Rollout</h3>
+                    <div class="gear-grid-container" id="mfg-rollout2d-container">
+                        <div class="gear-column" id="mfg-rollout2d-col-1">
+                            <h4 class="gear-title" id="mfg-rollout2d-title-1">Gear 1</h4>
+                            <div id="mfg-rollout2d-wrap-1" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-rollout2d-dxf-1" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-rollout2d-png-1" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                        <div class="gear-column" id="mfg-rollout2d-col-2">
+                            <h4 class="gear-title" id="mfg-rollout2d-title-2">Gear 2</h4>
+                            <div id="mfg-rollout2d-wrap-2" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-rollout2d-dxf-2" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-rollout2d-png-2" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                        <div class="gear-column hidden" id="mfg-rollout2d-col-3">
+                            <h4 class="gear-title" id="mfg-rollout2d-title-3">Gear 3</h4>
+                            <div id="mfg-rollout2d-wrap-3" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-rollout2d-dxf-3" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-rollout2d-png-3" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                        <div class="gear-column hidden" id="mfg-rollout2d-col-4">
+                            <h4 class="gear-title" id="mfg-rollout2d-title-4">Gear 4</h4>
+                            <div id="mfg-rollout2d-wrap-4" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-rollout2d-dxf-4" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-rollout2d-png-4" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gear-properties-section" style="margin-top: 20px;">
+                    <h3 class="section-title">Cutting Tool Normal Cross Section</h3>
+                    <div class="gear-grid-container" id="mfg-cutter-container">
+                        <div class="gear-column" id="mfg-cutter-col-1">
+                            <h4 class="gear-title" id="mfg-cutter-title-1">Gear 1</h4>
+                            <div id="mfg-cutter-wrap-1" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-cutter-dxf-1" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-cutter-png-1" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                        <div class="gear-column" id="mfg-cutter-col-2">
+                            <h4 class="gear-title" id="mfg-cutter-title-2">Gear 2</h4>
+                            <div id="mfg-cutter-wrap-2" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-cutter-dxf-2" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-cutter-png-2" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                        <div class="gear-column hidden" id="mfg-cutter-col-3">
+                            <h4 class="gear-title" id="mfg-cutter-title-3">Gear 3</h4>
+                            <div id="mfg-cutter-wrap-3" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-cutter-dxf-3" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-cutter-png-3" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                        <div class="gear-column hidden" id="mfg-cutter-col-4">
+                            <h4 class="gear-title" id="mfg-cutter-title-4">Gear 4</h4>
+                            <div id="mfg-cutter-wrap-4" class="mfg-chart-wrap"><span style="color: #8b949e; font-style: italic;">No chart generated yet.</span></div>
+                            <div class="mfg-chart-actions" style="justify-content: center;">
+                                <button type="button" id="mfg-export-cutter-dxf-4" class="action-btn">Export DXF</button>
+                                <button type="button" id="mfg-export-cutter-png-4" class="action-btn">Export PNG</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inspection Tab -->
+            <div class="tab-content" id="inspection">
+                <div class="gear-properties-section" style="margin-top: 0;">
+                    <h3 class="section-title">Gear Inspection Trace Reconstruction (Profile, Helix, Pitch &amp; Runout)</h3>
+                    <div id="insp-status-banner" class="mod-status-banner">
+                        Run <strong>Calculate All</strong> to populate default evaluation ranges and ISO 1328 tolerances. Adjust wavelength &amp; phase to match CMM / gear analyser printouts; scroll to zoom, drag to pan, double-click to reset on any figure. Use <strong>Run TE Analysis</strong> below for hunting-cycle transmission error.
+                    </div>
+
+                    <div class="insp-gear-grid" id="insp-gears-container"></div>
+                </div>
+
+                <!-- As-Inspected Transmission Error Section -->
+                <div class="gear-properties-section" id="insp-te-section" style="margin-top: 20px;">
+                    <h3 class="section-title">As-Inspected Transmission Error (Loaded &amp; Unloaded)</h3>
+                    <div class="insp-global-bar">
+                        <div class="input-group" style="margin-bottom:0;min-width:190px;">
+                            <label for="insp-g1-drive-flank">Gear 1 Driving Flank</label>
+                            <select id="insp-g1-drive-flank">
+                                <option value="R" selected>Right Flank (R)</option>
+                                <option value="L">Left Flank (L)</option>
+                            </select>
+                        </div>
+                        <div class="input-group" style="margin-bottom:0;min-width:165px;">
+                            <label for="insp-steps-per-mesh">TE Steps / Mesh</label>
+                            <select id="insp-steps-per-mesh">
+                                <option value="24">24 (Fast)</option>
+                                <option value="32" selected>32 (Default)</option>
+                                <option value="48">48 (Fine)</option>
+                                <option value="64">64 (Very Fine)</option>
+                            </select>
+                        </div>
+                        <label class="insp-check-label" title="When checked, ISO 6336 fma manufacturing misalignment is set to 0 during as-inspected TE so measured fHbeta is not double-counted.">
+                            <input type="checkbox" id="insp-replace-fma" checked>
+                            <span>Replace ISO f<sub>ma</sub> with measured f<sub>H&beta;</sub></span>
+                        </label>
+                        <label class="insp-check-label" title="Also compute transmission error for reverse (coast) torque direction using the opposite flanks.">
+                            <input type="checkbox" id="insp-reverse-check">
+                            <span>Also compute reverse (coast) TE</span>
+                        </label>
+                    </div>
+                    <div class="insp-te-toolbar">
+                        <div class="input-group" style="margin-bottom:0;min-width:220px;">
+                            <label for="insp-te-mesh-select">Active Mesh</label>
+                            <select id="insp-te-mesh-select">
+                                <option value="1">Mesh 1</option>
+                            </select>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+                            <button type="button" id="insp-run-te-btn" class="calc-btn" style="margin-top:0;padding:0.65rem 1.3rem;">Run TE Analysis</button>
+                            <button type="button" id="insp-cancel-te-btn" class="action-btn hidden" style="margin-top:0;padding:0.65rem 1rem;border-color:#f85149;color:#f85149;">Cancel</button>
+                        </div>
+                    </div>
+
+                    <div id="insp-te-progress-wrap" class="insp-progress-wrap hidden">
+                        <div class="insp-progress-track">
+                            <div id="insp-te-progress-bar" class="insp-progress-fill" style="width:0%;"></div>
+                        </div>
+                        <span id="insp-te-progress-text" class="insp-progress-text">0%</span>
+                    </div>
+
+                    <div id="insp-te-stale-banner" class="mod-status-banner stale hidden" style="margin-top:10px;">
+                        Inspection or gear inputs have changed since the last TE run. Click <strong>Run TE Analysis</strong> to update.
+                    </div>
+
+                    <div id="insp-te-results-wrap" style="margin-top:12px;">
+                        <p style="color:#8b949e;font-style:italic;margin:0;">Click <strong>Run TE Analysis</strong> to compute hunting-cycle loaded and unloaded transmission error from the reconstructed inspection data.</p>
+                    </div>
+                </div>
             </div>
         </main>
     </div>
@@ -4364,7 +4561,9 @@
     <script src="graphics2D.js"></script>
     <script src="graphics3D.js"></script>
     <script src="modifications.js"></script>
+    <script src="rollout.js"></script>
     <script src="manufacturing.js"></script>
+    <script src="inspection.js"></script>
     <script src="main.js"></script>
 </body>
 
