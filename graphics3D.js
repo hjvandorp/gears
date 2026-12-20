@@ -47,8 +47,9 @@ function _drawGear3D(canvas, points, geom, b, beta, di, holePattern) {
         state.gearMesh.material.dispose();
     }
 
-    // Create Gear Geometry
-    const geometry = _generateGearGeometry(points, b, beta, geom, di, holePattern);
+    // Create Gear Geometry (display quality for interactive viewport; full STL quality generated on demand)
+    state.gearSource = { points, b, beta, geom, di, holePattern };
+    const geometry = _generateGearGeometry(points, b, beta, geom, di, holePattern, { quality: 'display' });
     const material = new THREE.MeshPhongMaterial({
         color: 0x95a5a6, // Metallic gray
         specular: 0x111111,
@@ -91,7 +92,8 @@ function _init3DScene(canvas) {
     const camera = new THREE.PerspectiveCamera(45, canvas.width / canvas.height, 0.1, 10000);
 
     const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const maxDpr = (id === 'canvas-assembly-3d') ? 1.25 : 2;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     
     const width = canvas.width;
     const height = canvas.height;
@@ -149,6 +151,12 @@ function _init3DScene(canvas) {
             canvas3DStates[id].requestRender();
         }
     }, { capture: true, passive: false });
+
+    // Double-click to reset 3D view
+    canvas.addEventListener('dblclick', (event) => {
+        event.preventDefault();
+        reset3DView(id);
+    });
 
     // Lighting
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
@@ -222,11 +230,71 @@ window._renderAllVisible3DScenes = function () {
 };
 
 /**
- * Generates the 3D BufferGeometry for a gear by extruding and twisting a 2D profile
+ * Iterative Ramer-Douglas-Peucker simplification for a closed 2D polygon loop.
+ * Preserves sharp corners while removing redundant near-colinear samples for fast 3D display.
  */
-function _generateGearGeometry(points, b, beta, geom, di, holePattern) {
+function _decimateClosedLoop(points, tol) {
+    const n = points.length;
+    if (!tol || tol <= 0 || n < 12) return points;
+    const tolSq = tol * tol;
+    const keep = new Uint8Array(n);
+    const mid = Math.floor(n / 2);
+    keep[0] = 1;
+    keep[mid] = 1;
+
+    const stack = [[0, mid], [mid, n]];
+    while (stack.length > 0) {
+        const [start, end] = stack.pop();
+        if (end - start <= 1) continue;
+        const a = points[start];
+        const b = points[end % n];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const lenSq = dx * dx + dy * dy;
+
+        let maxDistSq = -1;
+        let maxIdx = -1;
+        for (let i = start + 1; i < end; i++) {
+            const p = points[i];
+            let distSq;
+            if (lenSq < 1e-16) {
+                const ex = p.x - a.x, ey = p.y - a.y;
+                distSq = ex * ex + ey * ey;
+            } else {
+                let t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / lenSq;
+                if (t < 0) t = 0; else if (t > 1) t = 1;
+                const px = a.x + t * dx;
+                const py = a.y + t * dy;
+                const ex = p.x - px, ey = p.y - py;
+                distSq = ex * ex + ey * ey;
+            }
+            if (distSq > maxDistSq) {
+                maxDistSq = distSq;
+                maxIdx = i;
+            }
+        }
+        if (maxDistSq > tolSq && maxIdx !== -1) {
+            keep[maxIdx] = 1;
+            stack.push([start, maxIdx], [maxIdx, end]);
+        }
+    }
+
+    const out = [];
+    for (let i = 0; i < n; i++) {
+        if (keep[i]) out.push(points[i]);
+    }
+    return out.length >= 3 ? out : points;
+}
+
+/**
+ * Generates the 3D BufferGeometry for a gear by extruding and twisting a 2D profile.
+ * @param {Object} [options] - { quality: 'assembly' | 'display' | 'stl' }
+ */
+function _generateGearGeometry(points, b, beta, geom, di, holePattern, options = {}) {
+    const quality = options.quality || 'display';
+
     // 0. Deduplicate points to avoid triangulation and geometry issues
-    const uniquePoints = [];
+    let uniquePoints = [];
     let lastP = null;
     for (const p of points) {
         if (!lastP || Math.hypot(p.x - lastP.x, p.y - lastP.y) > 1e-4) {
@@ -242,12 +310,24 @@ function _generateGearGeometry(points, b, beta, geom, di, holePattern) {
             uniquePoints.pop();
         }
     }
+
+    // Simplify 2D profile with quality-appropriate chordal tolerance:
+    // - 'stl': tight CAD-grade tolerance (~0.003*mn, >= 3 um) for compact, accurate STL files
+    // - 'display': smooth single-gear viewport (~0.008*mn)
+    // - 'assembly': fast multi-gear assembly viewport (~0.015*mn)
+    const mnRef = Math.abs(geom && geom.mn) || 2;
+    const decTol = (quality === 'stl')
+        ? Math.max(0.003, 0.003 * mnRef)
+        : ((quality === 'assembly')
+            ? Math.max(0.012, 0.015 * mnRef)
+            : Math.max(0.005, 0.008 * mnRef));
+    uniquePoints = _decimateClosedLoop(uniquePoints, decTol);
+
     const n = uniquePoints.length;
     if (n < 3) return new THREE.BufferGeometry();
 
-    // Adaptive slicing: spur gears (beta == 0) are straight Z-extrusions and need only 2 slices
-    // (100% geometrically identical, ~10-25x fewer side triangles). Helical gears slice to keep
-    // chordal radial error <= 0.002 mm (2 um) and twist per slice <= 1.5 deg.
+    // Adaptive slicing: spur gears (beta == 0) need only 2 slices.
+    // Helical gears use quality-tiered chordal tolerance & twist caps to keep STL and viewport sizes fast.
     const absB = Math.abs(b) || 1;
     const betaRad = beta * Math.PI / 180;
     const refDia = (geom.da + geom.dFf) / 2;
@@ -258,9 +338,11 @@ function _generateGearGeometry(points, b, beta, geom, di, holePattern) {
     if (!isSpur && isFinite(pz) && Math.abs(pz) > 1e-9) {
         const totalTwistRad = Math.abs((b / pz) * 2 * Math.PI);
         const rMax = Math.max(Math.abs(geom.da || refDia || 10), Math.abs(refDia || 10)) * 0.5;
-        const chordTolMm = 0.002;
-        const dThetaMax = Math.min(1.5 * Math.PI / 180, Math.sqrt(8 * chordTolMm / Math.max(1, rMax)));
-        numSlices = Math.max(4, Math.min(80, Math.ceil(totalTwistRad / dThetaMax) + 1));
+        const chordTolMm = (quality === 'stl') ? 0.01 : ((quality === 'assembly') ? 0.04 : 0.015);
+        const maxDeg = (quality === 'stl') ? 2.5 : ((quality === 'assembly') ? 4.0 : 2.5);
+        const maxSlices = (quality === 'stl') ? 28 : ((quality === 'assembly') ? 18 : 32);
+        const dThetaMax = Math.min(maxDeg * Math.PI / 180, Math.sqrt(8 * chordTolMm / Math.max(1, rMax)));
+        numSlices = Math.max(4, Math.min(maxSlices, Math.ceil(totalTwistRad / dThetaMax) + 1));
     }
     const zStep = b / (numSlices - 1);
 
@@ -273,7 +355,7 @@ function _generateGearGeometry(points, b, beta, geom, di, holePattern) {
     const holesPoints = []; // Array of arrays of points
 
     if (effectiveDi > 0) {
-        const numBorePts = 64;
+        const numBorePts = (quality === 'stl') ? 48 : ((quality === 'assembly') ? 36 : 48);
         const bPts = [];
         for (let i = 0; i < numBorePts; i++) {
             // If external, bore is a hole (CW). If internal, bore is outer rim (CCW).
@@ -289,7 +371,7 @@ function _generateGearGeometry(points, b, beta, geom, di, holePattern) {
         if (holeCircle > 0 && holeDiameter > 0 && numHoles > 0) {
             const r_hc = holeCircle / 2;
             const r_h = holeDiameter / 2;
-            const numHolePts = 32;
+            const numHolePts = (quality === 'stl') ? 24 : ((quality === 'assembly') ? 20 : 24);
             const angleStep = 2 * Math.PI / numHoles;
             for (let j = 0; j < numHoles; j++) {
                 const cx = r_hc * Math.cos(j * angleStep);
@@ -307,13 +389,13 @@ function _generateGearGeometry(points, b, beta, geom, di, holePattern) {
 
     const n_gear = gearPoints.length;
     const holeOffsets = [];
-    let n_total = n_gear;
+    let n_capTotal = n_gear;
     for (const hPts of holesPoints) {
-        holeOffsets.push(n_total);
-        n_total += hPts.length;
+        holeOffsets.push(n_capTotal);
+        n_capTotal += hPts.length;
     }
 
-    // 2. Generate Vertices for all slices (Side Walls)
+    // 2. Generate Vertices for Gear Profile Side Walls (helically twisted across numSlices)
     for (let s = 0; s < numSlices; s++) {
         const z = s * zStep;
         const theta = (pz === Infinity) ? 0 : (z / pz) * 2 * Math.PI;
@@ -323,10 +405,28 @@ function _generateGearGeometry(points, b, beta, geom, di, holePattern) {
         for (const p of gearPoints) {
             vertices.push(p.x * cosT - p.y * sinT, p.x * sinT + p.y * cosT, z);
         }
-        for (const hPts of holesPoints) {
-            for (const p of hPts) {
-                vertices.push(p.x * cosT - p.y * sinT, p.x * sinT + p.y * cosT, z);
-            }
+    }
+
+    // 2b. Generate Vertices & Indices for Straight-Through Holes / Bore / Outer Rim (unrotated, 2 rings: z = 0 and z = b)
+    for (let k = 0; k < holesPoints.length; k++) {
+        const hPts = holesPoints[k];
+        const hLen = hPts.length;
+        const ring0 = vertices.length / 3;
+        for (const p of hPts) {
+            vertices.push(p.x, p.y, 0);
+        }
+        const ring1 = vertices.length / 3;
+        for (const p of hPts) {
+            vertices.push(p.x, p.y, b);
+        }
+        for (let i = 0; i < hLen; i++) {
+            const next = (i + 1) % hLen;
+            const v1 = ring0 + i;
+            const v2 = ring0 + next;
+            const v3 = ring1 + next;
+            const v4 = ring1 + i;
+            indices.push(v1, v2, v3);
+            indices.push(v1, v3, v4);
         }
     }
 
@@ -341,25 +441,29 @@ function _generateGearGeometry(points, b, beta, geom, di, holePattern) {
         }
     }
 
-    // Add separate vertices for Back Cap (z = b)
+    // Add separate vertices for Back Cap (z = b): gear teeth twisted by thetaBack, holes stay straight-through (unrotated)
     const backCapOffset = vertices.length / 3;
     const zBack = b;
     const thetaBack = (pz === Infinity) ? 0 : (zBack / pz) * 2 * Math.PI;
     const cosTBack = Math.cos(thetaBack);
     const sinTBack = Math.sin(thetaBack);
+    const gearPointsBack = [];
     for (const p of gearPoints) {
-        vertices.push(p.x * cosTBack - p.y * sinTBack, p.x * sinTBack + p.y * cosTBack, zBack);
+        const bx = p.x * cosTBack - p.y * sinTBack;
+        const by = p.x * sinTBack + p.y * cosTBack;
+        gearPointsBack.push({ x: bx, y: by });
+        vertices.push(bx, by, zBack);
     }
     for (const hPts of holesPoints) {
         for (const p of hPts) {
-            vertices.push(p.x * cosTBack - p.y * sinTBack, p.x * sinTBack + p.y * cosTBack, zBack);
+            vertices.push(p.x, p.y, zBack);
         }
     }
 
-    // 3. Generate Indices for Side Faces (Quads)
+    // 3. Generate Indices for Gear Profile Side Faces (Quads)
     for (let s = 0; s < numSlices - 1; s++) {
-        const offset1 = s * n_total;
-        const offset2 = (s + 1) * n_total;
+        const offset1 = s * n_gear;
+        const offset2 = (s + 1) * n_gear;
 
         // Gear Profile Walls (Main gear teeth)
         // Note: gearPoints is always generated in CCW order.
@@ -369,9 +473,9 @@ function _generateGearGeometry(points, b, beta, geom, di, holePattern) {
             const v2 = offset1 + next;
             const v3 = offset2 + next;
             const v4 = offset2 + i;
-            
+
             if (!isInternal) {
-                // External gear: solid is inside, empty is outside. 
+                // External gear: solid is inside, empty is outside.
                 // CCW path gives normal pointing away from origin (outward).
                 indices.push(v1, v2, v3);
                 indices.push(v1, v3, v4);
@@ -383,94 +487,84 @@ function _generateGearGeometry(points, b, beta, geom, di, holePattern) {
                 indices.push(v1, v4, v3);
             }
         }
-
-        // Holes / Rim Walls
-        for (let k = 0; k < holesPoints.length; k++) {
-            const hPts = holesPoints[k];
-            const startIdx = holeOffsets[k];
-            const hLen = hPts.length;
-
-            for (let i = 0; i < hLen; i++) {
-                const next = (i + 1) % hLen;
-                const v1 = offset1 + startIdx + i;
-                const v2 = offset1 + startIdx + next;
-                const v3 = offset2 + startIdx + next;
-                const v4 = offset2 + startIdx + i;
-                
-                indices.push(v1, v2, v3);
-                indices.push(v1, v3, v4);
-            }
-        }
     }
 
-    const gPoints2 = gearPoints.map(p => new THREE.Vector2(p.x, p.y));
-    
-    let contourPoints;
-    const holeArrays = [];
-    const indexMap = [];
+    // 4. Triangulate Front Cap (z = 0) and Back Cap (z = b) independently when helical + holes are present
+    const holesVec2 = holesPoints.map(hPts => hPts.map(p => new THREE.Vector2(p.x, p.y)));
+    const triangulateCap = (gPts) => {
+        const gVec2 = gPts.map(p => new THREE.Vector2(p.x, p.y));
+        let contourPoints;
+        const holeArrays = [];
+        const indexMap = [];
 
-    if (!isInternal) {
-        contourPoints = gPoints2;
-        for (let i = 0; i < n_gear; i++) indexMap.push(i);
-        
-        for (let k = 0; k < holesPoints.length; k++) {
-            holeArrays.push(holesPoints[k].map(p => new THREE.Vector2(p.x, p.y)));
-            const start = holeOffsets[k];
-            for (let i = 0; i < holesPoints[k].length; i++) {
-                indexMap.push(start + i);
-            }
-        }
-    } else {
-        if (effectiveDi > 0 && holesPoints.length > 0) {
-            contourPoints = holesPoints[0].map(p => new THREE.Vector2(p.x, p.y));
-            const rimStart = holeOffsets[0];
-            for (let i = 0; i < holesPoints[0].length; i++) {
-                indexMap.push(rimStart + i);
-            }
-            
-            holeArrays.push(gPoints2);
+        if (!isInternal) {
+            contourPoints = gVec2;
             for (let i = 0; i < n_gear; i++) indexMap.push(i);
-            
-            for (let k = 1; k < holesPoints.length; k++) {
-                holeArrays.push(holesPoints[k].map(p => new THREE.Vector2(p.x, p.y)));
+
+            for (let k = 0; k < holesPoints.length; k++) {
+                holeArrays.push(holesVec2[k]);
                 const start = holeOffsets[k];
                 for (let i = 0; i < holesPoints[k].length; i++) {
                     indexMap.push(start + i);
                 }
             }
         } else {
-            contourPoints = [];
-        }
-    }
+            if (effectiveDi > 0 && holesPoints.length > 0) {
+                contourPoints = holesVec2[0];
+                const rimStart = holeOffsets[0];
+                for (let i = 0; i < holesPoints[0].length; i++) {
+                    indexMap.push(rimStart + i);
+                }
 
-    let triangles;
-    if (contourPoints && contourPoints.length >= 3) {
-        triangles = THREE.ShapeUtils.triangulateShape(contourPoints, holeArrays);
-        
-        // Remap indices to our global vertex indices
-        if (Array.isArray(triangles[0])) {
-            triangles = triangles.map(tri => tri.map(idx => indexMap[idx]));
+                holeArrays.push(gVec2);
+                for (let i = 0; i < n_gear; i++) indexMap.push(i);
+
+                for (let k = 1; k < holesPoints.length; k++) {
+                    holeArrays.push(holesVec2[k]);
+                    const start = holeOffsets[k];
+                    for (let i = 0; i < holesPoints[k].length; i++) {
+                        indexMap.push(start + i);
+                    }
+                }
+            } else {
+                contourPoints = [];
+            }
+        }
+
+        if (!contourPoints || contourPoints.length < 3) return [];
+        const rawTris = THREE.ShapeUtils.triangulateShape(contourPoints, holeArrays);
+        if (!rawTris || rawTris.length === 0) return [];
+        if (Array.isArray(rawTris[0])) {
+            return rawTris.map(tri => tri.map(idx => indexMap[idx]));
+        }
+        return rawTris.map(idx => indexMap[idx]);
+    };
+
+    const frontTriangles = triangulateCap(gearPoints);
+    const backTriangles = (!isSpur && Math.abs(thetaBack) > 1e-8 && holesPoints.length > 0)
+        ? triangulateCap(gearPointsBack)
+        : frontTriangles;
+
+    const pushCapTriangles = (tris, capOffset, flipWinding) => {
+        if (!tris || tris.length === 0) return;
+        const isFlat = !Array.isArray(tris[0]);
+        if (isFlat) {
+            for (let j = 0; j < tris.length; j += 3) {
+                const v1 = tris[j], v2 = tris[j + 1], v3 = tris[j + 2];
+                if (flipWinding) indices.push(capOffset + v1, capOffset + v3, capOffset + v2);
+                else indices.push(capOffset + v1, capOffset + v2, capOffset + v3);
+            }
         } else {
-            triangles = triangles.map(idx => indexMap[idx]);
+            for (const tri of tris) {
+                const v1 = tri[0], v2 = tri[1], v3 = tri[2];
+                if (flipWinding) indices.push(capOffset + v1, capOffset + v3, capOffset + v2);
+                else indices.push(capOffset + v1, capOffset + v2, capOffset + v3);
+            }
         }
-    } else {
-        triangles = [];
-    }
+    };
 
-    const isFlat = !Array.isArray(triangles[0]);
-    if (isFlat) {
-        for (let j = 0; j < triangles.length; j += 3) {
-            const v1 = triangles[j], v2 = triangles[j+1], v3 = triangles[j+2];
-            indices.push(frontCapOffset + v1, frontCapOffset + v3, frontCapOffset + v2); 
-            indices.push(backCapOffset + v1, backCapOffset + v2, backCapOffset + v3);
-        }
-    } else {
-        for (const tri of triangles) {
-            const v1 = tri[0], v2 = tri[1], v3 = tri[2];
-            indices.push(frontCapOffset + v1, frontCapOffset + v3, frontCapOffset + v2); 
-            indices.push(backCapOffset + v1, backCapOffset + v2, backCapOffset + v3);
-        }
-    }
+    pushCapTriangles(frontTriangles, frontCapOffset, true);
+    pushCapTriangles(backTriangles, backCapOffset, false);
 
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
@@ -481,7 +575,18 @@ function _generateGearGeometry(points, b, beta, geom, di, holePattern) {
 }
 
 /**
- * Exports the current 3D mesh to an STL file
+ * Helper: Write an 80-byte binary STL header (must not start with "solid ").
+ */
+function _writeBinaryStlHeader(view, triCount, label) {
+    const header = (label || 'Binary STL - Cylindrical Involute Gear').slice(0, 79);
+    for (let i = 0; i < header.length; i++) {
+        view.setUint8(i, header.charCodeAt(i) & 0x7f);
+    }
+    view.setUint32(80, triCount, true);
+}
+
+/**
+ * Exports the current 3D mesh to a compact Binary STL file
  * @param {string} canvasId - The ID of the canvas whose gear to export
  * @param {string} filename - Desired filename
  */
@@ -492,56 +597,71 @@ function _exportGearSTL(canvasId, filename) {
         return;
     }
 
-    const geometry = state.gearMesh.geometry;
+    // Generate CAD-grade STL geometry on demand so interactive viewport stays lightweight
+    let tempStlGeom = null;
+    if (state.gearSource) {
+        const src = state.gearSource;
+        tempStlGeom = _generateGearGeometry(src.points, src.b, src.beta, src.geom, src.di, src.holePattern, { quality: 'stl' });
+    }
+    const geometry = tempStlGeom || state.gearMesh.geometry;
     const position = geometry.attributes.position;
     const index = geometry.index;
 
     if (!index) {
+        if (tempStlGeom) tempStlGeom.dispose();
         alert("Geometry is not indexed; cannot export STL.");
         return;
     }
 
     const isUSStl = (typeof Units !== 'undefined' && Units && Units.isUS());
     const stlScale = isUSStl ? (1 / 25.4) : 1;
+    const triCount = Math.floor(index.count / 3);
+    const buffer = new ArrayBuffer(84 + triCount * 50);
+    const view = new DataView(buffer);
+    _writeBinaryStlHeader(view, triCount, `Binary STL (${isUSStl ? 'in' : 'mm'})`);
 
-    let stl = "solid gear\n";
-
-    for (let i = 0; i < index.count; i += 3) {
+    let offset = 84;
+    for (let i = 0; i < triCount * 3; i += 3) {
         const i1 = index.getX(i);
         const i2 = index.getX(i + 1);
         const i3 = index.getX(i + 2);
 
-        const v1 = { x: position.getX(i1) * stlScale, y: position.getY(i1) * stlScale, z: position.getZ(i1) * stlScale };
-        const v2 = { x: position.getX(i2) * stlScale, y: position.getY(i2) * stlScale, z: position.getZ(i2) * stlScale };
-        const v3 = { x: position.getX(i3) * stlScale, y: position.getY(i3) * stlScale, z: position.getZ(i3) * stlScale };
+        const x1 = position.getX(i1) * stlScale, y1 = position.getY(i1) * stlScale, z1 = position.getZ(i1) * stlScale;
+        const x2 = position.getX(i2) * stlScale, y2 = position.getY(i2) * stlScale, z2 = position.getZ(i2) * stlScale;
+        const x3 = position.getX(i3) * stlScale, y3 = position.getY(i3) * stlScale, z3 = position.getZ(i3) * stlScale;
 
-        // Calculate normal
-        const cb = { x: v3.x - v2.x, y: v3.y - v2.y, z: v3.z - v2.z };
-        const ab = { x: v1.x - v2.x, y: v1.y - v2.y, z: v1.z - v2.z };
-        const n = {
-            x: cb.y * ab.z - cb.z * ab.y,
-            y: cb.z * ab.x - cb.x * ab.z,
-            z: cb.x * ab.y - cb.y * ab.x
-        };
-        const len = Math.hypot(n.x, n.y, n.z);
-        if (len > 0) { n.x /= len; n.y /= len; n.z /= len; }
+        const cbx = x3 - x2, cby = y3 - y2, cbz = z3 - z2;
+        const abx = x1 - x2, aby = y1 - y2, abz = z1 - z2;
+        let nx = cby * abz - cbz * aby;
+        let ny = cbz * abx - cbx * abz;
+        let nz = cbx * aby - cby * abx;
+        const len = Math.hypot(nx, ny, nz);
+        if (len > 0) { nx /= len; ny /= len; nz /= len; }
 
-        stl += `  facet normal ${n.x.toExponential(6)} ${n.y.toExponential(6)} ${n.z.toExponential(6)}\n`;
-        stl += "    outer loop\n";
-        stl += `      vertex ${v1.x.toExponential(6)} ${v1.y.toExponential(6)} ${v1.z.toExponential(6)}\n`;
-        stl += `      vertex ${v2.x.toExponential(6)} ${v2.y.toExponential(6)} ${v2.z.toExponential(6)}\n`;
-        stl += `      vertex ${v3.x.toExponential(6)} ${v3.y.toExponential(6)} ${v3.z.toExponential(6)}\n`;
-        stl += "    endloop\n";
-        stl += "  endfacet\n";
+        view.setFloat32(offset, nx, true); offset += 4;
+        view.setFloat32(offset, ny, true); offset += 4;
+        view.setFloat32(offset, nz, true); offset += 4;
+        view.setFloat32(offset, x1, true); offset += 4;
+        view.setFloat32(offset, y1, true); offset += 4;
+        view.setFloat32(offset, z1, true); offset += 4;
+        view.setFloat32(offset, x2, true); offset += 4;
+        view.setFloat32(offset, y2, true); offset += 4;
+        view.setFloat32(offset, z2, true); offset += 4;
+        view.setFloat32(offset, x3, true); offset += 4;
+        view.setFloat32(offset, y3, true); offset += 4;
+        view.setFloat32(offset, z3, true); offset += 4;
+        view.setUint16(offset, 0, true); offset += 2;
     }
 
-    stl += "endsolid gear\n";
+    if (tempStlGeom) tempStlGeom.dispose();
 
-    const blob = new Blob([stl], { type: 'text/plain' });
+    const blob = new Blob([buffer], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
+    link.href = url;
     link.download = filename || "gear.stl";
     link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /**
@@ -595,8 +715,9 @@ function _drawFullAssembly3D(canvas) {
 
     const assemblyGroup = new THREE.Group();
 
-    // Cache geometries by gear index so shared gears (e.g. planets in planetary gears) reuse geometry
+    // Cache lightweight assembly geometries by gear index so shared gears (e.g. planets) reuse one BufferGeometry
     const geomCacheByIndex = {};
+    state.assemblyGearSources = {};
 
     const colorMap = {
         1: 0x3498db, // Steel Blue
@@ -612,16 +733,12 @@ function _drawFullAssembly3D(canvas) {
 
         let geom = geomCacheByIndex[idx];
         if (!geom) {
-            const singleState = canvas3DStates['canvas-3d-' + idx];
-            if (singleState && singleState.gearMesh && singleState.gearMesh.geometry) {
-                geom = singleState.gearMesh.geometry.clone();
-            } else {
-                const b = d.b || ((typeof Units !== 'undefined' && typeof Units.readInputMetric === 'function') ? Units.readInputMetric('b' + idx, 'length') : parseFloat(document.getElementById('b' + idx)?.value)) || 10;
-                const beta = d.beta ?? 0;
-                const di = d.di ?? (d.cache?.di || 0);
-                const holePattern = d.holePattern ?? d.cache?.holePattern;
-                geom = _generateGearGeometry(d.points, b, beta, d.geom, di, holePattern);
-            }
+            const b = d.b || ((typeof Units !== 'undefined' && typeof Units.readInputMetric === 'function') ? Units.readInputMetric('b' + idx, 'length') : parseFloat(document.getElementById('b' + idx)?.value)) || 10;
+            const beta = d.beta ?? 0;
+            const di = d.di ?? (d.cache?.di || 0);
+            const holePattern = d.holePattern ?? d.cache?.holePattern;
+            state.assemblyGearSources[idx] = { points: d.points, b, beta, geom: d.geom, di, holePattern };
+            geom = _generateGearGeometry(d.points, b, beta, d.geom, di, holePattern, { quality: 'assembly' });
             geomCacheByIndex[idx] = geom;
         }
 
@@ -708,7 +825,7 @@ function _syncAssemblyTo2D(rollPhase) {
 window._syncAssemblyTo2D = _syncAssemblyTo2D;
 
 /**
- * Exports all gears in the 3D assembly to a unified STL file
+ * Exports all gears in the 3D assembly to a compact unified Binary STL file
  */
 function _exportAssemblySTL(canvasId, filename) {
     const state = canvas3DStates[canvasId];
@@ -720,7 +837,6 @@ function _exportAssemblySTL(canvasId, filename) {
     const isUSStl = (typeof Units !== 'undefined' && Units && Units.isUS());
     const stlScale = isUSStl ? (1 / 25.4) : 1;
 
-    const parts = ["solid gear_assembly\n"];
     const v1 = new THREE.Vector3();
     const v2 = new THREE.Vector3();
     const v3 = new THREE.Vector3();
@@ -731,75 +847,111 @@ function _exportAssemblySTL(canvasId, filename) {
     // Ensure world matrices are completely updated
     state.scene.updateMatrixWorld(true);
 
+    // Build CAD-grade STL geometries on demand (cached per gear index) and dispose after export
+    const stlGeomCache = {};
+    const getStlGeometry = (mesh) => {
+        const idx = mesh.userData && mesh.userData.idx;
+        if (idx && state.assemblyGearSources && state.assemblyGearSources[idx]) {
+            if (!stlGeomCache[idx]) {
+                const src = state.assemblyGearSources[idx];
+                stlGeomCache[idx] = _generateGearGeometry(src.points, src.b, src.beta, src.geom, src.di, src.holePattern, { quality: 'stl' });
+            }
+            return stlGeomCache[idx];
+        }
+        return mesh.geometry;
+    };
+
+    // Pass 1: count total triangles so we can allocate one flat ArrayBuffer (zero string allocations)
+    const meshGeoms = [];
+    let totalTriangles = 0;
     state.assemblyMeshes.forEach(mesh => {
-        const geometry = mesh.geometry;
-        if (!geometry) return;
-        const position = geometry.attributes.position;
-        const index = geometry.index;
-        if (!position) return;
-
-        const matrix = mesh.matrixWorld;
-
-        if (index) {
-            for (let i = 0; i < index.count; i += 3) {
-                const i1 = index.getX(i);
-                const i2 = index.getX(i + 1);
-                const i3 = index.getX(i + 2);
-
-                v1.set(position.getX(i1), position.getY(i1), position.getZ(i1)).applyMatrix4(matrix).multiplyScalar(stlScale);
-                v2.set(position.getX(i2), position.getY(i2), position.getZ(i2)).applyMatrix4(matrix).multiplyScalar(stlScale);
-                v3.set(position.getX(i3), position.getY(i3), position.getZ(i3)).applyMatrix4(matrix).multiplyScalar(stlScale);
-
-                cb.subVectors(v3, v2);
-                ab.subVectors(v1, v2);
-                n.crossVectors(cb, ab);
-                const len = n.length();
-                if (len > 0) n.divideScalar(len);
-
-                parts.push(
-                    `  facet normal ${n.x.toExponential(6)} ${n.y.toExponential(6)} ${n.z.toExponential(6)}\n`,
-                    "    outer loop\n",
-                    `      vertex ${v1.x.toExponential(6)} ${v1.y.toExponential(6)} ${v1.z.toExponential(6)}\n`,
-                    `      vertex ${v2.x.toExponential(6)} ${v2.y.toExponential(6)} ${v2.z.toExponential(6)}\n`,
-                    `      vertex ${v3.x.toExponential(6)} ${v3.y.toExponential(6)} ${v3.z.toExponential(6)}\n`,
-                    "    endloop\n",
-                    "  endfacet\n"
-                );
-            }
-        } else {
-            for (let i = 0; i < position.count; i += 3) {
-                v1.set(position.getX(i), position.getY(i), position.getZ(i)).applyMatrix4(matrix).multiplyScalar(stlScale);
-                v2.set(position.getX(i + 1), position.getY(i + 1), position.getZ(i + 1)).applyMatrix4(matrix).multiplyScalar(stlScale);
-                v3.set(position.getX(i + 2), position.getY(i + 2), position.getZ(i + 2)).applyMatrix4(matrix).multiplyScalar(stlScale);
-
-                cb.subVectors(v3, v2);
-                ab.subVectors(v1, v2);
-                n.crossVectors(cb, ab);
-                const len = n.length();
-                if (len > 0) n.divideScalar(len);
-
-                parts.push(
-                    `  facet normal ${n.x.toExponential(6)} ${n.y.toExponential(6)} ${n.z.toExponential(6)}\n`,
-                    "    outer loop\n",
-                    `      vertex ${v1.x.toExponential(6)} ${v1.y.toExponential(6)} ${v1.z.toExponential(6)}\n`,
-                    `      vertex ${v2.x.toExponential(6)} ${v2.y.toExponential(6)} ${v2.z.toExponential(6)}\n`,
-                    `      vertex ${v3.x.toExponential(6)} ${v3.y.toExponential(6)} ${v3.z.toExponential(6)}\n`,
-                    "    endloop\n",
-                    "  endfacet\n"
-                );
-            }
+        const geometry = getStlGeometry(mesh);
+        if (!geometry || !geometry.attributes.position) return;
+        const count = geometry.index ? Math.floor(geometry.index.count / 3) : Math.floor(geometry.attributes.position.count / 3);
+        if (count > 0) {
+            meshGeoms.push({ mesh, geometry, count });
+            totalTriangles += count;
         }
     });
 
-    parts.push("endsolid gear_assembly\n");
+    const buffer = new ArrayBuffer(84 + totalTriangles * 50);
+    const view = new DataView(buffer);
+    _writeBinaryStlHeader(view, totalTriangles, `Binary STL Assembly (${isUSStl ? 'in' : 'mm'})`);
 
-    const blob = new Blob([parts.join('')], { type: 'text/plain' });
+    // Pass 2: write binary facets directly into ArrayBuffer
+    let offset = 84;
+    meshGeoms.forEach(({ mesh, geometry, count }) => {
+        const position = geometry.attributes.position;
+        const index = geometry.index;
+        const matrix = mesh.matrixWorld;
+
+        for (let t = 0; t < count; t++) {
+            const i = t * 3;
+            const i1 = index ? index.getX(i) : i;
+            const i2 = index ? index.getX(i + 1) : (i + 1);
+            const i3 = index ? index.getX(i + 2) : (i + 2);
+
+            v1.set(position.getX(i1), position.getY(i1), position.getZ(i1)).applyMatrix4(matrix).multiplyScalar(stlScale);
+            v2.set(position.getX(i2), position.getY(i2), position.getZ(i2)).applyMatrix4(matrix).multiplyScalar(stlScale);
+            v3.set(position.getX(i3), position.getY(i3), position.getZ(i3)).applyMatrix4(matrix).multiplyScalar(stlScale);
+
+            cb.subVectors(v3, v2);
+            ab.subVectors(v1, v2);
+            n.crossVectors(cb, ab);
+            const len = n.length();
+            if (len > 0) n.divideScalar(len);
+
+            view.setFloat32(offset, n.x, true); offset += 4;
+            view.setFloat32(offset, n.y, true); offset += 4;
+            view.setFloat32(offset, n.z, true); offset += 4;
+            view.setFloat32(offset, v1.x, true); offset += 4;
+            view.setFloat32(offset, v1.y, true); offset += 4;
+            view.setFloat32(offset, v1.z, true); offset += 4;
+            view.setFloat32(offset, v2.x, true); offset += 4;
+            view.setFloat32(offset, v2.y, true); offset += 4;
+            view.setFloat32(offset, v2.z, true); offset += 4;
+            view.setFloat32(offset, v3.x, true); offset += 4;
+            view.setFloat32(offset, v3.y, true); offset += 4;
+            view.setFloat32(offset, v3.z, true); offset += 4;
+            view.setUint16(offset, 0, true); offset += 2;
+        }
+    });
+
+    Object.values(stlGeomCache).forEach(g => { if (g && g.dispose) g.dispose(); });
+
+    const blob = new Blob([buffer], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
+    link.href = url;
     link.download = filename || "gear_assembly.stl";
     link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 window._exportAssemblySTL = _exportAssemblySTL;
+
+/**
+ * Resets the camera (and assembly roll phase for canvas-assembly-3d) of a 3D canvas.
+ * @param {string} canvasId
+ */
+function reset3DView(canvasId) {
+    const state = canvas3DStates[canvasId];
+    if (!state) return;
+    if (state.resetPos && state.resetTarget) {
+        state.camera.position.copy(state.resetPos);
+        state.controls.target.copy(state.resetTarget);
+        state.controls.update();
+    }
+    if (canvasId === 'canvas-assembly-3d') {
+        const sliderAssembly3D = document.getElementById('roll-slider-assembly-3d');
+        state.rollPhase = 0;
+        if (sliderAssembly3D) sliderAssembly3D.value = 0;
+        _updateAssembly3DRotation(state);
+        _syncAssemblyTo2D(0);
+    } else if (state.requestRender) {
+        state.requestRender();
+    }
+}
+window.reset3DView = reset3DView;
 
 /**
  * Initializes global handlers for 3D graphics (Reset View, STL Export, Assembly Animation, etc.)
@@ -808,15 +960,8 @@ function initGraphics3DHandlers() {
     const resetButtons = document.querySelectorAll('button[id^="reset-3d-"]');
     resetButtons.forEach(btn => {
         btn.addEventListener('click', () => {
-            const id = btn.id;
-            const canvasId = id.replace('reset-3d-', 'canvas-3d-');
-            const state = canvas3DStates[canvasId];
-            if (state && state.resetPos && state.resetTarget) {
-                state.camera.position.copy(state.resetPos);
-                state.controls.target.copy(state.resetTarget);
-                state.controls.update();
-                if (state.requestRender) state.requestRender();
-            }
+            const canvasId = btn.id.replace('reset-3d-', 'canvas-3d-');
+            reset3DView(canvasId);
         });
     });
 
@@ -830,18 +975,7 @@ function initGraphics3DHandlers() {
 
     if (resetAssembly3DBtn) {
         resetAssembly3DBtn.addEventListener('click', () => {
-            const state = canvas3DStates['canvas-assembly-3d'];
-            if (state) {
-                if (state.resetPos && state.resetTarget) {
-                    state.camera.position.copy(state.resetPos);
-                    state.controls.target.copy(state.resetTarget);
-                    state.controls.update();
-                }
-                state.rollPhase = 0;
-                if (sliderAssembly3D) sliderAssembly3D.value = 0;
-                _updateAssembly3DRotation(state);
-                _syncAssemblyTo2D(0);
-            }
+            reset3DView('canvas-assembly-3d');
         });
     }
 

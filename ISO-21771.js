@@ -1083,7 +1083,7 @@ function calculateRootFormDiameterPinionCutter(z, mn, alpha_n, beta, d, db, sn, 
     // rhoaP_max   â†’  maximum possible fillet radius on the standard cutter (mm)
     // The same proportion is applied to the generating cutter's maximum fillet.
     const rhoPercent = (rhoaP_max > 0)
-        ? (rhoaP_coeff * mn) / rhoaP_max
+        ? Math.min(1, (rhoaP_coeff * mn) / rhoaP_max)
         : 0;
     const actual_gen_fillet = rhoPercent * gen_rhoaP_max;   // mm
 
@@ -1487,17 +1487,28 @@ function equivalentGearAlphaN0(z, mn, alpha_n, beta, d, db, sn, dF, dA, alpha_P0
     // Cutter transverse tooth thickness at the cutter tip diameter
     const st_a0 = da0 * (st0 / d0 + inv(alphaTRad) - inv(alpha_at0));
 
-    // Iterative calculation for maximum basic rack tip radius
-    let rhoaP_max = 0.5 * st_a0;
-    let dFa0 = da0 - 2 * rhoaP_max * (1 - Math.sin(alphaTRad));
+    // Normal-plane virtual cutter geometry for maximum basic rack / cutter tip radius
+    // (rhoaP_coeff is defined in the normal plane relative to mn)
+    const cosBeta = Math.cos(betaRad);
+    const zv0 = (z0 > 1000) ? z0 : (z0 / Math.pow(cosBeta, 3));
+    const dn0 = zv0 * mn;
+    const dbn0 = dn0 * Math.cos(alphaNRad);
+    const dan0 = dn0 + mn * 2 * std_haP0_coeff;
+    const alpha_an0 = safeAcos(dbn0 / dan0);
+    const sn0 = Math.PI * mn - sn;
+    const sn_a0 = dan0 * (sn0 / dn0 + inv(alphaNRad) - inv(alpha_an0));
+
+    // Iterative calculation for maximum basic rack / cutter tip radius in the normal plane
+    let rhoaP_max = 0.5 * sn_a0;
+    let dFan0 = dan0 - 2 * rhoaP_max * (1 - Math.sin(alphaNRad));
     let std_rho_iterations = 0;
     while (std_rho_iterations < 100) {
-        if (dFa0 < db0) break;
-        const alpha_Fat0 = safeAcos(db0 / dFa0);
-        const st_Fat0 = dFa0 * (st0 / d0 + inv(alphaTRad) - inv(alpha_Fat0));
-        const HalfToothAngle = st_Fat0 / dFa0;
-        const next_rho = 0.5 * st_Fat0 / Math.cos(alpha_Fat0 + HalfToothAngle);
-        dFa0 = da0 - 2 * next_rho * (1 - Math.sin(alpha_Fat0 + HalfToothAngle));
+        if (dFan0 < dbn0) break;
+        const alpha_Fan0 = safeAcos(dbn0 / dFan0);
+        const sn_Fan0 = dFan0 * (sn0 / dn0 + inv(alphaNRad) - inv(alpha_Fan0));
+        const HalfToothAngle = sn_Fan0 / dFan0;
+        const next_rho = 0.5 * sn_Fan0 / Math.cos(alpha_Fan0 + HalfToothAngle);
+        dFan0 = dan0 - 2 * next_rho * (1 - Math.sin(alpha_Fan0 + HalfToothAngle));
 
         if (Math.abs(next_rho - rhoaP_max) < 1e-6) {
             rhoaP_max = next_rho;
@@ -1556,12 +1567,12 @@ function equivalentGearAlphaN0(z, mn, alpha_n, beta, d, db, sn, dF, dA, alpha_P0
         gen_beta = (beta === 0 || !isFinite(pz)) ? 0 : Math.atan(gen_d * Math.PI / pz);
         gen_mn = gen_mt * Math.cos(gen_beta);
 
-        gen_st = gen_d * (st / d + inv(alphaTRad) - inv(gen_alpha_t));
-        // Cutter tooth thickness at generating pitch circle via involute transfer from its own reference circle.
-        // Using the meshing identity (π*gen_mt - gen_st) is only valid when x0 = 0;
-        // when x0 > 0 the cutter reference and generating pitch circles differ, so we must transfer explicitly.
-        const st0_shifted = st0 + 2 * shaper_x0 * mn * Math.tan(alphaNRad) / Math.cos(betaRad);
-        gen_st0 = gen_d0 * (st0_shifted / d0 + inv(alphaTRad) - inv(gen_alpha_t));
+        // Signed involute transfer from reference circle d to generating pitch circle gen_d:
+        // External (sign = +1): tooth thins as diameter grows; Internal (sign = -1): tooth thickens as diameter grows.
+        gen_st = gen_d * (st / d + sign * (inv(alphaTRad) - inv(gen_alpha_t)));
+        // Exact zero-backlash meshing identity at the generating pitch circles (gen_d, gen_d0):
+        // The cutter tooth fills the gear space width at gen_d for all shaper_x0 and both external/internal gears.
+        gen_st0 = Math.PI * gen_mt - gen_st;
 
         gen_xE = (gen_st / gen_mt - Math.PI / 2) / (2 * Math.tan(gen_alpha_t));
         gen_haP0_coeff = sign * (gen_d - Math.abs(dF)) / (2 * gen_mn);
@@ -1605,7 +1616,7 @@ function equivalentGearAlphaN0(z, mn, alpha_n, beta, d, db, sn, dF, dA, alpha_P0
         }
         gen_mn = gen_mt * Math.cos(gen_beta);
 
-        gen_st = gen_d * (st / d + inv(alphaTRad) - inv(gen_alpha_t));
+        gen_st = gen_d * (st / d + sign * (inv(alphaTRad) - inv(gen_alpha_t)));
         gen_xE = (gen_st / gen_mt - Math.PI / 2) / (2 * Math.tan(gen_alpha_t));
 
         gen_haP0_coeff = sign * (gen_d - Math.abs(dF)) / (2 * gen_mn);

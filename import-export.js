@@ -270,6 +270,140 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Snapshot initial post-init DOM defaults once so presets and rough sizing can cleanly reset missing fields
+    let initialFieldDefaults = null;
+    function captureInitialDefaults() {
+        if (initialFieldDefaults) return;
+        initialFieldDefaults = {};
+        fields.forEach(f => {
+            const input = document.getElementById(f);
+            if (!input) return;
+            if (input.type === 'checkbox') {
+                initialFieldDefaults[f] = { type: 'checkbox', checked: input.checked };
+            } else if (input.tagName === 'SELECT') {
+                initialFieldDefaults[f] = {
+                    type: 'select',
+                    value: input.value,
+                    selectedIndex: input.selectedIndex >= 0 ? input.selectedIndex : 0
+                };
+            } else {
+                initialFieldDefaults[f] = { type: 'input', value: input.value };
+            }
+        });
+    }
+    // Capture after main.js finishes initializing dynamic dropdowns (like materials)
+    setTimeout(captureInitialDefaults, 0);
+
+    function resetCalculatorDefaults() {
+        captureInitialDefaults();
+        fields.forEach(f => {
+            const input = document.getElementById(f);
+            if (!input) return;
+            const def = initialFieldDefaults && initialFieldDefaults[f];
+            if (input.type === 'checkbox') {
+                input.checked = def ? def.checked : (
+                    f.startsWith('mod-tip-en-') ||
+                    f.startsWith('mod-root-en-') ||
+                    f.startsWith('insp-same-flank-') ||
+                    f === 'insp-replace-fma' ||
+                    f.startsWith('insp-pr-hEn-1-')
+                );
+            } else if (input.tagName === 'SELECT') {
+                if (def && def.value !== '' && Array.from(input.options).some(o => o.value === def.value)) {
+                    input.value = def.value;
+                } else if (input.options.length > 0) {
+                    input.selectedIndex = (def && def.selectedIndex >= 0 && def.selectedIndex < input.options.length)
+                        ? def.selectedIndex : 0;
+                }
+            } else {
+                input.value = def ? def.value : '';
+                if (typeof Units !== 'undefined' && typeof Units.clearInputCache === 'function') {
+                    Units.clearInputCache(input);
+                }
+            }
+        });
+        if (typeof window.setLoadSpectrumBins === 'function') {
+            window.setLoadSpectrumBins([{ frequency: 1.0, torqueFactor: 1.0, speedFactor: 1.0 }]);
+        }
+        if (typeof window.syncSpectrumToggleUI === 'function') {
+            window.syncSpectrumToggleUI();
+        }
+    }
+
+    function importCsvText(text, options = {}) {
+        const lines = text.split(/\r?\n/);
+
+        // Detect unit-system first (defaults to 'metric' for CSVs without one)
+        let csvUnitSystem = 'metric';
+        for (const rawLine of lines) {
+            const cols = rawLine.split(',');
+            if (cols.length >= 2 && cols[0].trim() === 'unit-system') {
+                csvUnitSystem = cols[1].trim() || 'metric';
+                break;
+            }
+        }
+        if (typeof Units !== 'undefined' && typeof Units.setSystem === 'function') {
+            Units.setSystem(csvUnitSystem, { convertInputs: false, recalculate: false, persist: true });
+        }
+
+        // Reset all fields to their clean defaults before applying CSV values
+        resetCalculatorDefaults();
+
+        lines.forEach(line => {
+            const cols = line.split(',');
+            if (cols.length >= 2) {
+                const id = cols[0].trim();
+                const val = cols[1].trim();
+                if (id === 'load-spectrum-bins' && val) {
+                    const parsed = val.split('|').map(item => {
+                        const p = item.split(';');
+                        if (p.length >= 3) {
+                            const f = parseFloat(p[0]);
+                            const t = parseFloat(p[1]);
+                            const s = parseFloat(p[2]);
+                            if (!isNaN(f) && !isNaN(t) && !isNaN(s)) {
+                                return { frequency: f, torqueFactor: t, speedFactor: s };
+                            }
+                        }
+                        return null;
+                    }).filter(Boolean);
+                    if (parsed.length > 0 && typeof window.setLoadSpectrumBins === 'function') {
+                        window.setLoadSpectrumBins(parsed);
+                    }
+                } else if (fields.includes(id) && document.getElementById(id)) {
+                    const input = document.getElementById(id);
+                    if (input.type === 'checkbox') {
+                        input.checked = (val === 'true' || val === '1');
+                    } else if (id.startsWith('mod-type-') && (val === 'tip' || val === 'root' || val === 'tip-root')) {
+                        const gNum = id.replace('mod-type-', '');
+                        input.value = 'tip-root-linear';
+                        const tipEn = document.getElementById('mod-tip-en-' + gNum);
+                        const rootEn = document.getElementById('mod-root-en-' + gNum);
+                        if (tipEn) { tipEn.checked = (val !== 'root'); tipEn.dispatchEvent(new Event('change')); }
+                        if (rootEn) { rootEn.checked = (val !== 'tip'); rootEn.dispatchEvent(new Event('change')); }
+                    } else if (input.tagName === 'SELECT') {
+                        if (val !== '' && Array.from(input.options).some(o => o.value === val)) {
+                            input.value = val;
+                        }
+                    } else {
+                        input.value = val;
+                    }
+                    input.dispatchEvent(new Event('change'));
+                }
+            }
+        });
+        if (typeof window.syncSpectrumToggleUI === 'function') {
+            window.syncSpectrumToggleUI();
+        }
+        if (gearConfig) gearConfig.dispatchEvent(new Event('change'));
+        if (options.recalculate !== false && calcAllBtn) {
+            calcAllBtn.click();
+        }
+    }
+
+    window.resetCalculatorDefaults = resetCalculatorDefaults;
+    window.importCsvText = importCsvText;
+
     function handleFile(file) {
         if (!file.name.endsWith('.csv')) {
             alert('Please upload a valid CSV file.');
@@ -277,111 +411,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const reader = new FileReader();
         reader.onload = (e) => {
-            const text = e.target.result;
-            const lines = text.split(/\r?\n/);
-
-            // Detect unit-system first (defaults to 'metric' for legacy CSVs)
-            let csvUnitSystem = 'metric';
-            for (const rawLine of lines) {
-                const cols = rawLine.split(',');
-                if (cols.length >= 2 && cols[0].trim() === 'unit-system') {
-                    csvUnitSystem = cols[1].trim() || 'metric';
-                    break;
-                }
-            }
-            if (typeof Units !== 'undefined' && typeof Units.setSystem === 'function') {
-                Units.setSystem(csvUnitSystem, { convertInputs: false, recalculate: false, persist: true });
-            }
-
-            // Clear previous fields before importing
-            fields.forEach(f => {
-                const input = document.getElementById(f);
-                if (input) {
-                    if (input.type === 'checkbox') {
-                        // Preserve sensible defaults for older CSVs lacking newer checkbox fields
-                        input.checked = (
-                            f.startsWith('mod-tip-en-') ||
-                            f.startsWith('mod-root-en-') ||
-                            f.startsWith('insp-same-flank-') ||
-                            f === 'insp-replace-fma' ||
-                            f.startsWith('insp-pr-hEn-1-')
-                        );
-                    } else if (f.startsWith('insp-')) {
-                        // Preserve default dropdown/numeric values for inspection inputs if not present in legacy CSV
-                        if (input.tagName === 'SELECT') {
-                            input.selectedIndex = 0;
-                        } else if (f.startsWith('insp-pr-hAmp-1-')) {
-                            input.value = '100';
-                        } else if (f.startsWith('insp-pr-seed-')) {
-                            input.value = String(100 + parseInt(f.split('-').pop(), 10));
-                        } else if (f.includes('-vord-')) {
-                            input.value = '1';
-                        } else if (f.includes('-lam-')) {
-                            input.value = f.includes('-prof-') ? '4' : '10';
-                        } else if (f.includes('-dstart-') || f.includes('-dend-') || f.includes('-ystart-') || f.includes('-yend-') || f.includes('-hel-cb-')) {
-                            input.value = '';
-                        } else {
-                            input.value = '0';
-                        }
-                    } else {
-                        input.value = '';
-                        if (typeof Units !== 'undefined' && typeof Units.clearInputCache === 'function') {
-                            Units.clearInputCache(input);
-                        }
-                    }
-                }
-            });
-            if (typeof window.setLoadSpectrumBins === 'function') {
-                window.setLoadSpectrumBins([{ frequency: 1.0, torqueFactor: 1.0, speedFactor: 1.0 }]);
-            }
-
-            lines.forEach(line => {
-                const cols = line.split(',');
-                if (cols.length >= 2) {
-                    const id = cols[0].trim();
-                    const val = cols[1].trim();
-                    if (id === 'load-spectrum-bins' && val) {
-                        const parsed = val.split('|').map(item => {
-                            const p = item.split(';');
-                            if (p.length >= 3) {
-                                const f = parseFloat(p[0]);
-                                const t = parseFloat(p[1]);
-                                const s = parseFloat(p[2]);
-                                if (!isNaN(f) && !isNaN(t) && !isNaN(s)) {
-                                    return { frequency: f, torqueFactor: t, speedFactor: s };
-                                }
-                            }
-                            return null;
-                        }).filter(Boolean);
-                        if (parsed.length > 0 && typeof window.setLoadSpectrumBins === 'function') {
-                            window.setLoadSpectrumBins(parsed);
-                        }
-                    } else if (fields.includes(id) && document.getElementById(id)) {
-                        const input = document.getElementById(id);
-                        if (input.type === 'checkbox') {
-                            input.checked = (val === 'true' || val === '1');
-                        } else if (id.startsWith('mod-type-') && (val === 'tip' || val === 'root' || val === 'tip-root')) {
-                            // Map legacy CSV modification types to new linear type + checkboxes
-                            const gNum = id.replace('mod-type-', '');
-                            input.value = 'tip-root-linear';
-                            const tipEn = document.getElementById('mod-tip-en-' + gNum);
-                            const rootEn = document.getElementById('mod-root-en-' + gNum);
-                            if (tipEn) { tipEn.checked = (val !== 'root'); tipEn.dispatchEvent(new Event('change')); }
-                            if (rootEn) { rootEn.checked = (val !== 'tip'); rootEn.dispatchEvent(new Event('change')); }
-                        } else {
-                            input.value = val;
-                        }
-                        input.dispatchEvent(new Event('change'));
-                    }
-                }
-            });
-            if (typeof window.syncSpectrumToggleUI === 'function') {
-                window.syncSpectrumToggleUI();
-            }
-            // Automatically update UI based on loaded config
-            if (gearConfig) gearConfig.dispatchEvent(new Event('change'));
-            // Automatically calculate all after importing
-            if (calcAllBtn) calcAllBtn.click();
+            importCsvText(e.target.result);
         };
         reader.readAsText(file);
     }

@@ -21,37 +21,48 @@
 <body>
     <div class="container">
 
-        <!-- New Top Controls Container -->
+        <!-- Top Control Bar -->
         <section class="top-controls-card">
-            <div class="drop-zone" id="csv-drop-zone">
-                <span class="drop-zone-text">Drag & Drop CSV</span>
-                <input type="file" id="csv-file-input" accept=".csv" style="display: none;"
-                    title="placeholder mouseover text for Csv file input">
-            </div>
-            <div class="controls-actions">
-                <div class="unit-toggle-group" role="group" aria-label="Unit System">
-                    <button type="button" id="unit-metric-btn" class="unit-toggle-btn active" aria-pressed="true"
-                        title="Metric units (mm, module, µm, Nm, kW, MPa)">Metric</button>
-                    <button type="button" id="unit-us-btn" class="unit-toggle-btn" aria-pressed="false"
-                        title="US Customary units (in, diametral pitch, mil, lbf-ft, hp, ksi)">US Customary</button>
+            <div class="top-controls-row">
+                <div class="drop-zone" id="csv-drop-zone" title="Drop a gear design .csv project file or click to browse">
+                    <span class="drop-zone-text">Drop Project <strong>.csv</strong> here or click to load</span>
+                    <input type="file" id="csv-file-input" accept=".csv" style="display: none;"
+                        title="placeholder mouseover text for Csv file input">
                 </div>
-                <button id="export-csv-btn" class="action-btn">Export</button>
-                <button id="calc-all-btn" class="action-btn primary-btn">Calculate All</button>
-                <button id="report-btn" class="action-btn">Report</button>
+                <div class="controls-actions">
+                    <div class="unit-toggle-group" role="group" aria-label="Unit System">
+                        <button type="button" id="unit-metric-btn" class="unit-toggle-btn active" aria-pressed="true"
+                            title="Metric units (mm, module, µm, Nm, kW, MPa)">Metric (SI)</button>
+                        <button type="button" id="unit-us-btn" class="unit-toggle-btn" aria-pressed="false"
+                            title="US Customary units (in, diametral pitch, mil, lbf-ft, hp, ksi)">US Customary</button>
+                    </div>
+                    <button type="button" id="export-csv-btn" class="action-btn">Export CSV</button>
+                    <button type="button" id="calc-all-btn" class="action-btn primary-btn">Calculate All</button>
+                    <button type="button" id="report-btn" class="action-btn">Report (PDF)</button>
+                </div>
+            </div>
+            <div class="preset-bar">
+                <label class="preset-label" for="preset-select">Load Standard Preset:</label>
+                <select id="preset-select" class="preset-select" aria-label="Load Standard Preset">
+                    <option value="">-- Select a Preset --</option>
+                </select>
+                <span class="preset-divider" aria-hidden="true"></span>
+                <button type="button" id="open-rough-sizing-btn" class="action-btn small-btn"
+                    title="Estimate gear macrogeometry and module for target ratio, speed, and load">Rough Sizing…</button>
             </div>
         </section>
 
         <!-- Main Workspace -->
         <main class="calculator-card">
             <div class="tabs">
-                <button class="tab-btn active" data-tab="basic-data">Basic Data</button>
-                <button class="tab-btn" data-tab="profile">Profile</button>
-                <button class="tab-btn" data-tab="tolerances">Tolerances</button>
-                <button class="tab-btn" data-tab="rating">Rating</button>
-                <button class="tab-btn" data-tab="modifications">Modifications</button>
-                <button class="tab-btn" data-tab="manufacturing">Manufacturing</button>
-                <button class="tab-btn" data-tab="inspection">Inspection</button>
-                <button class="tab-btn" data-tab="graphics">Graphics</button>
+                <button class="tab-btn active" data-tab="basic-data">1. Basic Data</button>
+                <button class="tab-btn" data-tab="profile">2. Profile</button>
+                <button class="tab-btn" data-tab="tolerances">3. Tolerances</button>
+                <button class="tab-btn" data-tab="rating">4. Rating</button>
+                <button class="tab-btn" data-tab="modifications">5. Modifications</button>
+                <button class="tab-btn" data-tab="manufacturing">6. Manufacturing</button>
+                <button class="tab-btn" data-tab="inspection">7. Inspection</button>
+                <button class="tab-btn" data-tab="graphics">8. Graphics</button>
             </div>
 
             <div class="tab-content active" id="basic-data">
@@ -109,6 +120,13 @@
                             <label>Options (Equally Spaced)</label>
                             <div class="result-display" style="padding-top: 10px;">
                                 <span id="planet-options-out"
+                                    style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label title="Mesh phasing classification for equally-spaced planets based on k_φ = |z₃| mod N (first harmonic).">Phasing</label>
+                            <div class="result-display" style="padding-top: 10px;">
+                                <span id="planet-phasing-out"
                                     style="font-size: 1.1rem; font-weight: 600; color: #0056b3;">--</span>
                             </div>
                         </div>
@@ -848,7 +866,7 @@
                             <div class="input-group">
                                 <label for="tip-alteration-1" data-label-metric="Tip Alteration (k&amp;middot;m&lt;sub&gt;n&lt;/sub&gt;, mm)" data-label-us="Tip Alteration (k/P&lt;sub&gt;nd&lt;/sub&gt;, in)">Tip Alteration (k&middot;m<sub>n</sub>, mm)</label>
                                 <input type="number" id="tip-alteration-1" step="0.01" placeholder="0.00"
-                                    title="Negative values of the tip alteration reduce the tip diameter (on radius) in mm.">
+                                    title="Negative values of the tip alteration increase the root clearance at the mating gear.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
                                     Tip Alteration Coefficient (k): <span id="tip-alteration-coeff-1"
                                         style="font-weight: 500;">0.000</span>
@@ -929,7 +947,7 @@
                             <div class="input-group">
                                 <label for="tip-alteration-2" data-label-metric="Tip Alteration (k&amp;middot;m&lt;sub&gt;n&lt;/sub&gt;, mm)" data-label-us="Tip Alteration (k/P&lt;sub&gt;nd&lt;/sub&gt;, in)">Tip Alteration (k&middot;m<sub>n</sub>, mm)</label>
                                 <input type="number" id="tip-alteration-2" step="0.01" placeholder="0.00"
-                                    title="Negative values of the tip alteration reduce the tip diameter (on radius) in mm.">
+                                    title="Negative values of the tip alteration increase the root clearance at the mating gear.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
                                     Tip Alteration Coefficient (k): <span id="tip-alteration-coeff-2"
                                         style="font-weight: 500;">0.000</span>
@@ -1010,7 +1028,7 @@
                             <div class="input-group">
                                 <label for="tip-alteration-3" data-label-metric="Tip Alteration (k&amp;middot;m&lt;sub&gt;n&lt;/sub&gt;, mm)" data-label-us="Tip Alteration (k/P&lt;sub&gt;nd&lt;/sub&gt;, in)">Tip Alteration (k&middot;m<sub>n</sub>, mm)</label>
                                 <input type="number" id="tip-alteration-3" step="0.01" placeholder="0.00"
-                                    title="Negative values of the tip alteration reduce the tip diameter (on radius) in mm.">
+                                    title="Negative values of the tip alteration increase the root clearance at the mating gear.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
                                     Tip Alteration Coefficient (k): <span id="tip-alteration-coeff-3"
                                         style="font-weight: 500;">0.000</span>
@@ -1091,7 +1109,7 @@
                             <div class="input-group">
                                 <label for="tip-alteration-4" data-label-metric="Tip Alteration (k&amp;middot;m&lt;sub&gt;n&lt;/sub&gt;, mm)" data-label-us="Tip Alteration (k/P&lt;sub&gt;nd&lt;/sub&gt;, in)">Tip Alteration (k&middot;m<sub>n</sub>, mm)</label>
                                 <input type="number" id="tip-alteration-4" step="0.01" placeholder="0.00"
-                                    title="Negative values of the tip alteration reduce the tip diameter (on radius) in mm.">
+                                    title="Negative values of the tip alteration increase the root clearance at the mating gear.">
                                 <div class="result-display" style="font-size: 0.85em; margin-top: 4px; color: #6c757d;">
                                     Tip Alteration Coefficient (k): <span id="tip-alteration-coeff-4"
                                         style="font-weight: 500;">0.000</span>
@@ -1166,9 +1184,13 @@
                     </div>
                 </div>
 
-                <div class="calculated-geometry-section" id="calculated-tolerances-section" style="margin-top: 20px;">
-                    <h3 class="section-title">Calculated Manufacturing Tolerances</h3>
-                    <div class="gear-grid-container">
+                <details class="calculated-geometry-section rating-drawer" id="calculated-tolerances-section" open
+                    style="margin-top: 20px; background: rgba(1, 4, 9, 0.4); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px 16px;">
+                    <summary class="section-title"
+                        style="margin-bottom: 0; font-weight: 600; cursor: pointer; color: var(--primary-color); outline: none; list-style-position: inside;">
+                        Calculated Manufacturing Tolerances
+                    </summary>
+                    <div class="gear-grid-container" style="margin-top: 14px;">
                         <!-- Gear 1 Tolerances -->
                         <div class="gear-column" id="tol-calc-col-1">
                             <h4 class="gear-title" id="tol-calc-title-1">Gear 1</h4>
@@ -1493,11 +1515,15 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </details>
 
-                <div class="calculated-geometry-section" id="manufacturing-results-section" style="margin-top: 20px;">
-                    <h3 class="section-title">Calculated Manufacturing Results</h3>
-                    <div class="gear-grid-container">
+                <details class="calculated-geometry-section rating-drawer" id="manufacturing-results-section" open
+                    style="margin-top: 20px; background: rgba(1, 4, 9, 0.4); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px 16px;">
+                    <summary class="section-title"
+                        style="margin-bottom: 0; font-weight: 600; cursor: pointer; color: var(--primary-color); outline: none; list-style-position: inside;">
+                        Calculated Manufacturing Results
+                    </summary>
+                    <div class="gear-grid-container" style="margin-top: 14px;">
                         <!-- Gear 1 Manufacturing Results -->
                         <div class="gear-column" id="mfg-res-col-1">
                             <h4 class="gear-title" id="mfg-res-title-1">Gear 1</h4>
@@ -1543,6 +1569,15 @@
                                     title="Radial involute reserve: (dNf - dFf)/2 for external gears, (dFf - dNf)/2 for internal gears">Reserve</label>
                                 <div class="result-display">
                                     <span id="reserve-1-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label
+                                    title="Worst-case (minimum) radial root clearance at this gear's root under operating center distance and diameter tolerances">Root
+                                    Clearance</label>
+                                <div class="result-display">
+                                    <span id="root-clearance-1-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
@@ -1683,6 +1718,15 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
+                            <div class="input-group">
+                                <label
+                                    title="Worst-case (minimum) radial root clearance at this gear's root evaluated at the tight mesh center distance">Tight
+                                    Mesh Root Clearance</label>
+                                <div class="result-display">
+                                    <span id="root-clearance-tight-1-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
+                                </div>
+                            </div>
                             <div class="input-group" style="position: relative;">
                                 <label id="max-sliding-1-label" style="display: flex; align-items: center; gap: 5px;"
                                     title="Maximum absolute specific sliding ratio |ζ|max at nominal geometry (ISO 21771:2007 Section 5.6.3). Click the info icon for plots.">
@@ -1743,6 +1787,15 @@
                                     title="Radial involute reserve: (dNf - dFf)/2 for external gears, (dFf - dNf)/2 for internal gears">Reserve</label>
                                 <div class="result-display">
                                     <span id="reserve-2-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label
+                                    title="Worst-case (minimum) radial root clearance at this gear's root under operating center distance and diameter tolerances">Root
+                                    Clearance</label>
+                                <div class="result-display">
+                                    <span id="root-clearance-2-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
@@ -1883,6 +1936,15 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
+                            <div class="input-group">
+                                <label
+                                    title="Worst-case (minimum) radial root clearance at this gear's root evaluated at the tight mesh center distance">Tight
+                                    Mesh Root Clearance</label>
+                                <div class="result-display">
+                                    <span id="root-clearance-tight-2-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
+                                </div>
+                            </div>
                             <div class="input-group" style="position: relative;">
                                 <label id="max-sliding-2-label" style="display: flex; align-items: center; gap: 5px;"
                                     title="Maximum absolute specific sliding ratio |ζ|max at nominal geometry (ISO 21771:2007 Section 5.6.3). Click the info icon for plots.">
@@ -1943,6 +2005,15 @@
                                     title="Radial involute reserve: (dNf - dFf)/2 for external gears, (dFf - dNf)/2 for internal gears">Reserve</label>
                                 <div class="result-display">
                                     <span id="reserve-3-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label
+                                    title="Worst-case (minimum) radial root clearance at this gear's root under operating center distance and diameter tolerances">Root
+                                    Clearance</label>
+                                <div class="result-display">
+                                    <span id="root-clearance-3-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
@@ -2083,6 +2154,15 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
+                            <div class="input-group">
+                                <label
+                                    title="Worst-case (minimum) radial root clearance at this gear's root evaluated at the tight mesh center distance">Tight
+                                    Mesh Root Clearance</label>
+                                <div class="result-display">
+                                    <span id="root-clearance-tight-3-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
+                                </div>
+                            </div>
                             <div class="input-group" style="position: relative;">
                                 <label id="max-sliding-3-label" style="display: flex; align-items: center; gap: 5px;"
                                     title="Maximum absolute specific sliding ratio |ζ|max at nominal geometry (ISO 21771:2007 Section 5.6.3). Click the info icon for plots.">
@@ -2143,6 +2223,15 @@
                                     title="Radial involute reserve: (dNf - dFf)/2 for external gears, (dFf - dNf)/2 for internal gears">Reserve</label>
                                 <div class="result-display">
                                     <span id="reserve-4-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label
+                                    title="Worst-case (minimum) radial root clearance at this gear's root under operating center distance and diameter tolerances">Root
+                                    Clearance</label>
+                                <div class="result-display">
+                                    <span id="root-clearance-4-out"
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
@@ -2283,6 +2372,15 @@
                                         style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
                                 </div>
                             </div>
+                            <div class="input-group">
+                                <label
+                                    title="Worst-case (minimum) radial root clearance at this gear's root evaluated at the tight mesh center distance">Tight
+                                    Mesh Root Clearance</label>
+                                <div class="result-display">
+                                    <span id="root-clearance-tight-4-out"
+                                        style="font-size: 1.1rem; font-weight: 600; color: #6c757d;">--</span>
+                                </div>
+                            </div>
                             <div class="input-group" style="position: relative;">
                                 <label id="max-sliding-4-label" style="display: flex; align-items: center; gap: 5px;"
                                     title="Maximum absolute specific sliding ratio |ζ|max at nominal geometry (ISO 21771:2007 Section 5.6.3). Click the info icon for plots.">
@@ -2298,29 +2396,7 @@
                             </div>
                         </div>
                     </div>
-                </div>
-
-                <div class="calculated-geometry-section" id="dff-debug-section" style="margin-top: 20px;">
-                    <h3 class="section-title">Root Form Diameter (d<sub>Ff</sub>) Calculation Steps</h3>
-                    <div class="gear-grid-container" id="dff-debug-grid">
-                        <div class="gear-column" id="dff-debug-col-1">
-                            <h4 class="gear-title" id="dff-debug-title-1">Gear 1</h4>
-                            <div id="dff-steps-1" class="debug-steps-container"></div>
-                        </div>
-                        <div class="gear-column" id="dff-debug-col-2">
-                            <h4 class="gear-title" id="dff-debug-title-2">Gear 2</h4>
-                            <div id="dff-steps-2" class="debug-steps-container"></div>
-                        </div>
-                        <div class="gear-column hidden" id="dff-debug-col-3">
-                            <h4 class="gear-title" id="dff-debug-title-3">Gear 3</h4>
-                            <div id="dff-steps-3" class="debug-steps-container"></div>
-                        </div>
-                        <div class="gear-column hidden" id="dff-debug-col-4">
-                            <h4 class="gear-title" id="dff-debug-title-4">Gear 4</h4>
-                            <div id="dff-steps-4" class="debug-steps-container"></div>
-                        </div>
-                    </div>
-                </div>
+                </details>
 
             </div>
 
@@ -4544,6 +4620,91 @@
         <div id="sliding-popover-body"></div>
     </div>
 
+    <!-- Rough Sizing Modal -->
+    <div id="rough-sizing-modal" class="rs-modal-overlay" role="dialog" aria-modal="true"
+        aria-labelledby="rs-modal-title" hidden>
+        <div class="rs-modal-card">
+            <div class="rs-modal-header">
+                <div>
+                    <h2 id="rs-modal-title">Rough Sizing</h2>
+                    <p class="rs-modal-subtitle">Auto-size macrogeometry &amp; module (Eh/MQ, 20,000 hr, S<sub>H</sub> &ge; 1.2, S<sub>F</sub> &ge; 1.4)</p>
+                </div>
+                <button type="button" id="rs-close-btn" class="rs-close-btn" aria-label="Close">&times;</button>
+            </div>
+            <form id="rough-sizing-form" class="rs-modal-body" novalidate>
+                <div class="rs-grid">
+                    <div class="input-group">
+                        <label for="rs-config">Configuration</label>
+                        <select id="rs-config">
+                            <option value="pair">Gear Pair (2-Gear)</option>
+                            <option value="3-train">3-Gear Train</option>
+                            <option value="4-train">4-Gear Train</option>
+                            <option value="planetary">Planetary Gear Train</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="rs-type">Type</label>
+                        <select id="rs-type">
+                            <option value="std-spur">Standard Spur</option>
+                            <option value="hcr-spur">HCR Spur</option>
+                            <option value="std-helical">Standard Helical</option>
+                            <option value="hcr-helical">HCR Helical</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="rs-ratio">Ratio (u)</label>
+                        <input type="number" id="rs-ratio" min="1" step="0.1" value="3.5" placeholder="e.g., 3.5">
+                        <small id="rs-ratio-hint" class="rs-field-hint">Gear train speed ratio (u &ge; 1)</small>
+                    </div>
+                    <div class="input-group">
+                        <label for="rs-speed">Input Speed (rpm)</label>
+                        <input type="number" id="rs-speed" min="1" step="10" value="1500" placeholder="e.g., 1500">
+                    </div>
+                </div>
+
+                <div class="rs-load-box">
+                    <div class="rs-radio-row" role="radiogroup" aria-label="Load Input Mode">
+                        <span class="rs-radio-title">Input Load By:</span>
+                        <label class="rs-radio-option">
+                            <input type="radio" name="rs-load-mode" id="rs-mode-power" value="power" checked>
+                            <span>Power</span>
+                        </label>
+                        <label class="rs-radio-option">
+                            <input type="radio" name="rs-load-mode" id="rs-mode-torque" value="torque">
+                            <span>Torque</span>
+                        </label>
+                    </div>
+                    <div class="rs-grid">
+                        <div class="input-group">
+                            <label for="rs-power" id="rs-power-label">Power (kW)</label>
+                            <input type="number" id="rs-power" min="0.001" step="any" value="50" placeholder="e.g., 50">
+                        </div>
+                        <div class="input-group">
+                            <label for="rs-torque" id="rs-torque-label">Torque (Nm)</label>
+                            <input type="number" id="rs-torque" min="0.001" step="any" placeholder="Auto-calculated" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="rs-opt">Width &amp; Center Distance Optimization</label>
+                    <select id="rs-opt">
+                        <option value="min-width">Minimize Width (b = 4·mₙ)</option>
+                        <option value="balance" selected>Balance (b = 12·mₙ)</option>
+                        <option value="min-cd">Minimize Center Distance (b = 22·mₙ)</option>
+                    </select>
+                </div>
+
+                <div id="rs-error-msg" class="rs-error-msg" hidden></div>
+
+                <div class="rs-modal-footer">
+                    <button type="button" id="rs-cancel-btn" class="action-btn">Cancel</button>
+                    <button type="submit" id="rs-apply-btn" class="primary-btn">Size &amp; Apply</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script src="units.js"></script>
     <script src="ISO-21771.js"></script>
     <script src="ISO-1328.js"></script>
@@ -4565,6 +4726,8 @@
     <script src="manufacturing.js"></script>
     <script src="inspection.js"></script>
     <script src="main.js"></script>
+    <script src="presets.js"></script>
+    <script src="rough-sizing.js"></script>
 </body>
 
 </html>

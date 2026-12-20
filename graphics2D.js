@@ -101,7 +101,7 @@ function calculateRootTrochoid(eqResult, mn, rhoaP_coeff, z, nPts = 200) {
     const isInternal = (z < 0);
     const absZ = Math.abs(z);
 
-    const rhoPercent = (p.rhoaP_max > 0) ? (rhoaP_coeff * mn) / p.rhoaP_max : 0;
+    const rhoPercent = (p.rhoaP_max > 0) ? Math.min(1, (rhoaP_coeff * mn) / p.rhoaP_max) : 0;
     const rho = rhoPercent * p.gen_rhoaP_max;
 
     const phi_gap = Math.PI / 2 - Math.PI / absZ;
@@ -1813,6 +1813,7 @@ function _setAssemblyAlignment(mode) {
                     mesh.rotation.z = inst.rot;
                 }
             });
+            if (state3D.requestRender) state3D.requestRender();
         }
     }
 }
@@ -2084,6 +2085,12 @@ function initGraphicsHandlers() {
         });
 
         canvas.style.cursor = 'grab';
+
+        // Double-click to reset view
+        canvas.addEventListener('dblclick', (e) => {
+            e.preventDefault();
+            resetGearView(id);
+        });
 
         // Reset Button Handler
         const type = id === 'canvas-assembly' ? 'assembly' : id.split('-')[1]; // '2d', 'tool', 'inmesh', or 'assembly'

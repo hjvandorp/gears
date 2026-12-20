@@ -49,7 +49,7 @@
     // CUTTER PROFILE CONSTRUCTION
     // -----------------------------------------------------------------------
     function cutterRho(p, mn, rhoaP_coeff) {
-        const rhoPercent = (p.rhoaP_max > 0) ? (rhoaP_coeff * mn) / p.rhoaP_max : 0;
+        const rhoPercent = (p.rhoaP_max > 0) ? Math.min(1, (rhoaP_coeff * mn) / p.rhoaP_max) : 0;
         return rhoPercent * p.gen_rhoaP_max;
     }
 
@@ -532,8 +532,23 @@
         const rho = cutterRho(p, mn, gc.rhoaP_coeff);
         const z0 = Math.abs(p.gen_d0 / p.gen_mt);
         const isRack = z0 > 1000;
+
+        // User inputs (offset, residual, alphaPrDeg) are specified in the normal plane;
+        // convert to the transverse cutter plane for geometry generation.
+        const cosB = Math.cos(p.gen_beta || 0);
+        const genAlphaNRad = Math.atan(Math.tan(p.gen_alpha_t) * cosB);
+        const offsetScale = isRack
+            ? ((Math.cos(genAlphaNRad) / Math.cos(p.gen_alpha_t)) * cosB)
+            : cosB;
+        const safeScale = Math.max(1e-6, offsetScale);
+        const offsetT = offset / safeScale;
+        const stockT = Math.max(0, stock) / safeScale;
+        const alphaPrDegT = (prm.alphaPrDeg != null && isFinite(prm.alphaPrDeg))
+            ? (Math.atan(Math.tan(prm.alphaPrDeg * D2R) / Math.max(1e-6, cosB)) / D2R)
+            : null;
+
         const c = {
-            p, mn, rho, stock: Math.max(0, stock), offset, alphaPrDeg: prm.alphaPrDeg,
+            p, mn, rho, stock: stockT, offset: offsetT, alphaPrDeg: alphaPrDegT,
             decrementDeg: (prm.decrementDeg != null ? prm.decrementDeg : 10), noProt, isInternal, dA: gc.da
         };
         const cut = isRack ? buildCutterRack(c) : buildCutterPinion(c);
@@ -548,19 +563,27 @@
         });
 
         const rb = Math.abs(gc.db) / 2;
-        const an = analyze(conj, { rb, rTip: Math.abs(gc.da) / 2, stock: Math.max(0, stock), isInternal });
+        const an = analyze(conj, { rb, rTip: Math.abs(gc.da) / 2, stock: stockT, isInternal });
         if (!an.success) return an;
 
         const warnings = [];
         if (!noProt) {
-            if (cut.info.minLocalAlphaPrDeg < 10) warnings.push('Protuberance pressure angle falls below 10\u00b0 (' + cut.info.minLocalAlphaPrDeg.toFixed(1) + '\u00b0): very small flank clearance angles reduce tool life.');
+            const minLocalAlphaPrN = Math.atan(Math.tan(cut.info.minLocalAlphaPrDeg * D2R) * cosB) / D2R;
+            if (minLocalAlphaPrN < 10) warnings.push('Protuberance pressure angle falls below 10\u00b0 (' + minLocalAlphaPrN.toFixed(1) + '\u00b0): very small flank clearance angles reduce tool life.');
             if (!an.finishedCrossesNotch) warnings.push('Stock removal \u2265 protuberance offset: no residual undercut remains.');
         }
         if (isFinite(dNf) && dNf > 0) {
-            const bad = isInternal ? (an.dFinForm < dNf - 1e-6) : (an.dFinForm > dNf + 1e-6);
-            if (bad) warnings.push('Finished root form diameter (\u00d8 ' + an.dFinForm.toFixed(3) + ' mm) lies inside the active profile: it must not extend beyond the minimum active root diameter \u00d8Nf (' + dNf.toFixed(3) + ' mm).');
+            const badFin = isInternal ? (an.dFinForm < dNf - 1e-6) : (an.dFinForm > dNf + 1e-6);
+            if (badFin) warnings.push('Finished root form diameter (\u00d8 ' + an.dFinForm.toFixed(3) + ' mm) lies inside the active profile: it must not extend beyond the minimum active root diameter \u00d8Nf (' + dNf.toFixed(3) + ' mm).');
+            if (isFinite(an.dSFForm)) {
+                const badSF = isInternal ? (an.dSFForm < dNf - 1e-6) : (an.dSFForm > dNf + 1e-6);
+                if (badSF) warnings.push('Semi-finished root form diameter (\u00d8 ' + an.dSFForm.toFixed(3) + ' mm) lies inside the active profile (\u00d8Nf ' + dNf.toFixed(3) + ' mm): reduction in transverse contact ratio may occur due to stock removal variations.');
+            }
         }
-        const cutterNormal = buildCutterNormalSection(p, cut, { isRack, isInternal, offset, rho, noProt, z0 });
+        const hWorkGear = (isFinite(gc.da) && isFinite(gc.df))
+            ? Math.abs(Math.abs(gc.da) - Math.abs(gc.df)) / 2
+            : ((isFinite(an.dTip) && isFinite(an.dRoot)) ? Math.abs(an.dTip - an.dRoot) / 2 : null);
+        const cutterNormal = buildCutterNormalSection(p, cut, { isRack, isInternal, offset: offsetT, rho, noProt, z0, alphaN: gc.alphaN || 20, hWork: hWorkGear });
         return Object.assign({
             z, absZ, mn, db: Math.abs(gc.db), d: Math.abs(gc.d),
             isInternal, isRack, offset, stock, residual, dNf,
@@ -572,7 +595,7 @@
     // NORMAL CROSS SECTION OF THE CUTTING TOOL
     // -----------------------------------------------------------------------
     function buildCutterNormalSection(p, cut, meta) {
-        const { isRack, isInternal, offset, rho, noProt, z0 } = meta;
+        const { isRack, isInternal, offset, rho, noProt, z0, alphaN, hWork: hWorkIn } = meta;
         const cosB = Math.cos(p.gen_beta || 0);
         const pieces = cut.pieces;
         let h0, yPitch, rightFlank = [], regExtLine = [], junctionPt = null, tipArcCenter = null;
@@ -659,12 +682,30 @@
         const yTip = rightFlank.length > 0 ? Math.max(h0, rightFlank[0].y) : h0;
         const yRoot = rightFlank.length > 0 ? Math.min(0, rightFlank[rightFlank.length - 1].y) : 0;
 
+        const genAlphaN = Math.atan(Math.tan(p.gen_alpha_t) * cosB) / D2R;
+        let da0 = null, x0 = null;
+        if (!isRack && isFinite(p.gen_da0)) {
+            da0 = p.gen_da0;
+            if (isFinite(p.d0) && isFinite(p.gen_d0) && p.gen_d0 > 0 && isFinite(p.gen_st0) && isFinite(p.mt) && p.mt > 0) {
+                const st0Ref = p.d0 * (p.gen_st0 / p.gen_d0 + inv(p.gen_alpha_t) - inv(p.alphaTRad));
+                const tanAN = Math.tan((alphaN || 20) * D2R);
+                if (tanAN > 1e-9) {
+                    x0 = (st0Ref / p.mt - Math.PI / 2) / (2 * tanAN);
+                }
+            }
+        }
+
+        const totalH0 = yTip - yRoot;
+        const hWork = (isFinite(hWorkIn) && hWorkIn > 0) ? Math.min(totalH0, hWorkIn) : null;
+        const yWork = (hWork != null) ? (yTip - hWork) : null;
+
         return {
             isRack, z0: Math.round(z0), noProt,
-            h0: yTip - yRoot, yTip, yRoot, yPitch,
+            h0: totalH0, hWork, yWork, yTip, yRoot, yPitch,
             yMid, hChord: yTip - yMid, xMid: xMid || 0, sChord,
             rightFlank, regExtLine, junctionPt, tipArcCenter,
-            alphaRegN, alphaPrN, offsetN, rhoN, hPr
+            genAlphaN, alphaRegN, alphaPrN, offsetN, rhoN, hPr,
+            da0, x0
         };
     }
 
@@ -1041,8 +1082,8 @@
         if (!cn || !cn.rightFlank || cn.rightFlank.length < 2) {
             return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480"><text x="320" y="240" text-anchor="middle" font-size="12" fill="#64748b">No cutter cross section available.</text></svg>';
         }
-        const W = 760, H = 500;
-        const pad = { top: 44, right: 215, bottom: 52, left: 48 };
+        const W = 790, H = 500;
+        const pad = { top: 44, right: 215, bottom: 52, left: 32 };
         const pw = W - pad.left - pad.right, ph = H - pad.top - pad.bottom;
         const isUS = (typeof Units !== 'undefined' && Units && Units.isUS && Units.isUS());
         const lenUnit = isUS ? 'in' : 'mm';
@@ -1065,7 +1106,7 @@
             { x: xRootR + stub, y: cn.yRoot - 0.14 * cn.h0 }
         ];
 
-        const xHalf = (xRootR + stub) * 2.05;
+        const xHalf = (xRootR + stub) * 2.65;
         const yBot = cn.yRoot - 0.24 * cn.h0;
         const yTop = cn.yTip + 0.22 * cn.h0;
         const scale = Math.min(pw / (2 * xHalf), ph / (yTop - yBot));
@@ -1081,7 +1122,7 @@
             </marker>
         </defs>`;
 
-        const vDim = (xPx, y1W, y2W, label, align = 'end', xExtW = null) => {
+        const vDim = (xPx, y1W, y2W, label, align = 'end', xExtW = null, color = dimColor) => {
             const y1 = sy(y1W), y2 = sy(y2W), ym = 0.5 * (y1 + y2);
             let s = '';
             if (xExtW != null) {
@@ -1090,20 +1131,20 @@
                 s += `<line x1="${xe.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(xPx + dx).toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#94a3b8" stroke-width="0.9"/>`;
                 s += `<line x1="${xe.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${(xPx + dx).toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#94a3b8" stroke-width="0.9"/>`;
             }
-            s += `<line x1="${xPx.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${xPx.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${dimColor}" stroke-width="1.1" marker-start="url(#arrE)" marker-end="url(#arrE)"/>`;
+            s += `<line x1="${xPx.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${xPx.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${color}" stroke-width="1.1" marker-start="url(#arrE)" marker-end="url(#arrE)"/>`;
             const tx = align === 'end' ? xPx - 6 : xPx + 6;
-            s += `<text x="${tx.toFixed(1)}" y="${(ym + 3).toFixed(1)}" text-anchor="${align}" font-size="8.8" font-weight="600" fill="${dimColor}">${label}</text>`;
+            s += `<text x="${tx.toFixed(1)}" y="${(ym + 3).toFixed(1)}" text-anchor="${align}" font-size="8.6" font-weight="600" fill="${color}" paint-order="stroke" stroke="#ffffff" stroke-width="3">${label}</text>`;
             return s;
         };
 
         let dims = '';
-        // 1. Whole tooth height h0 (far left)
-        const xDimH0 = sx(-(xRootR + stub)) - 26;
-        dims += vDim(xDimH0, cn.yRoot, cn.yTip, `h\u2080 = ${fmtLen(cn.h0, 3)}`, 'end', -(xRootR + stub));
-
-        // 2. Chordal measurement height from tip (inner left, tip -> yMid)
-        const xDimHc = sx(-cn.xMid) - 22;
+        // 1. Chordal measurement height from tip (inner left, tip -> yMid)
+        const xDimHc = Math.min(sx(-cn.xMid) - 18, sx(-xRootR) - 10);
         dims += vDim(xDimHc, cn.yMid, cn.yTip, `h_c = ${fmtLen(cn.hChord, 3)}`, 'end', -cn.xMid);
+
+        // 2. Whole tooth height h0 (outer left, guaranteed >= 72 px clear of h_c)
+        const xDimH0 = Math.max(pad.left + 64, Math.min(sx(-(xRootR + stub)) - 22, xDimHc - 72));
+        dims += vDim(xDimH0, cn.yRoot, cn.yTip, `h\u2080 = ${fmtLen(cn.h0, 3)}`, 'end', -(xRootR + stub));
 
         // 3. Chordal tooth thickness at mid-height (horizontal across tooth at yMid)
         const yMidPx = sy(cn.yMid);
@@ -1113,11 +1154,23 @@
         dims += `<circle cx="${xMR.toFixed(1)}" cy="${yMidPx.toFixed(1)}" r="2.4" fill="#0f766e"/>`;
         dims += `<text x="${sx(0).toFixed(1)}" y="${(yMidPx - 6).toFixed(1)}" text-anchor="middle" font-size="9.2" font-weight="700" fill="#0f766e" paint-order="stroke" stroke="#ffffff" stroke-width="3">s_cn = ${fmtLen(cn.sChord, 3)} ${lenUnit}</text>`;
 
-        // 4. Protuberance height h_pr (right side, tip -> junction J)
-        if (!cn.noProt && cn.junctionPt && cn.hPr > 1e-4) {
-            const xDimPr = sx(xRootR + stub) + 22;
+        // 4. Protuberance height h_pr (inner right, tip -> junction J)
+        const hasProtDim = (!cn.noProt && cn.junctionPt && cn.hPr > 1e-4);
+        const xDimPr = sx(xRootR + stub) + 18;
+        if (hasProtDim) {
             dims += vDim(xDimPr, cn.junctionPt.y, cn.yTip, `h_pr = ${fmtLen(cn.hPr, 3)}`, 'start', cn.junctionPt.x);
             dims += `<circle cx="${sx(cn.junctionPt.x).toFixed(1)}" cy="${sy(cn.junctionPt.y).toFixed(1)}" r="2.5" fill="#dc2626"/>`;
+        }
+
+        // 5. Working depth h_w (right side, tip -> gear tip engagement depth yWork)
+        let workLine = '';
+        if (cn.hWork != null && isFinite(cn.hWork) && cn.hWork > 1e-4 && cn.yWork != null) {
+            const yWorkPx = sy(cn.yWork);
+            workLine = `<line x1="${sx(-(xRootR + stub * 0.9)).toFixed(1)}" y1="${yWorkPx.toFixed(1)}" x2="${sx(xRootR + stub * 0.9).toFixed(1)}" y2="${yWorkPx.toFixed(1)}" stroke="#0284c7" stroke-width="1.0" stroke-dasharray="4,3"/>`;
+            const xDimHw = hasProtDim
+                ? Math.min(pad.left + pw - 68, xDimPr + 72)
+                : (sx(xRootR + stub) + 18);
+            dims += vDim(xDimHw, cn.yWork, cn.yTip, `h_w = ${fmtLen(cn.hWork, 3)}`, 'start', xRootR + stub * 0.9, '#0284c7');
         }
 
         // 5. Regular flank extension (dashed red) to visually highlight the protuberance offset
@@ -1144,17 +1197,72 @@
                <text x="${(sx(xRootR + stub * 0.9) + 4).toFixed(1)}" y="${(yPitchPx + 3).toFixed(1)}" font-size="8" fill="#7c3aed">Pitch</text>`
             : '';
 
+        // 7. Generating pressure angle callout on the right flank at the pitch line
+        let angleCallout = '';
+        const genAlphaDeg = isFinite(cn.genAlphaN) ? cn.genAlphaN : cn.alphaRegN;
+        if (isFinite(genAlphaDeg) && genAlphaDeg > 0 && genAlphaDeg < 60) {
+            const yRef = (cn.yPitch >= cn.yRoot && cn.yPitch <= cn.yTip) ? cn.yPitch : cn.yMid;
+            let xRef = null;
+            for (let i = 0; i < rf.length - 1; i++) {
+                const a = rf[i], b = rf[i + 1];
+                if ((a.y >= yRef && b.y <= yRef) || (a.y <= yRef && b.y >= yRef)) {
+                    const dy = b.y - a.y;
+                    const t = Math.abs(dy) < 1e-12 ? 0.5 : (yRef - a.y) / dy;
+                    xRef = a.x + (b.x - a.x) * t;
+                    break;
+                }
+            }
+            if (xRef != null && isFinite(xRef)) {
+                const vx = sx(xRef), vy = sy(yRef);
+                const aRad = genAlphaDeg * D2R;
+                const rayLen = 44;
+                const arcR = 30;
+                // Vertical reference line straight up from (vx, vy)
+                const vEndX = vx, vEndY = vy - rayLen;
+                // Flank tangent line going up-left at genAlphaDeg from vertical
+                const fEndX = vx - rayLen * Math.sin(aRad);
+                const fEndY = vy - rayLen * Math.cos(aRad);
+                // Arc from flank tangent to vertical ray (clockwise in SVG screen coords)
+                const arcStartX = vx - arcR * Math.sin(aRad);
+                const arcStartY = vy - arcR * Math.cos(aRad);
+                const arcEndX = vx;
+                const arcEndY = vy - arcR;
+                const midAng = 0.5 * aRad;
+                const lblR = arcR + 13;
+                const lblX = vx - lblR * Math.sin(midAng) + 18;
+                const lblY = vy - lblR * Math.cos(midAng) - 2;
+
+                angleCallout = `
+                    <line x1="${vx.toFixed(1)}" y1="${vy.toFixed(1)}" x2="${vEndX.toFixed(1)}" y2="${vEndY.toFixed(1)}" stroke="#7c3aed" stroke-width="1.0" stroke-dasharray="3,2"/>
+                    <line x1="${vx.toFixed(1)}" y1="${vy.toFixed(1)}" x2="${fEndX.toFixed(1)}" y2="${fEndY.toFixed(1)}" stroke="#7c3aed" stroke-width="1.0" stroke-dasharray="3,2"/>
+                    <path d="M ${arcStartX.toFixed(1)},${arcStartY.toFixed(1)} A ${arcR},${arcR} 0 0,1 ${arcEndX.toFixed(1)},${arcEndY.toFixed(1)}" fill="none" stroke="#7c3aed" stroke-width="1.25"/>
+                    <circle cx="${vx.toFixed(1)}" cy="${vy.toFixed(1)}" r="2.2" fill="#7c3aed"/>
+                    <text x="${lblX.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="start" font-size="8.6" font-weight="700" fill="#7c3aed" paint-order="stroke" stroke="#ffffff" stroke-width="3">\u03b1_n0 = ${genAlphaDeg.toFixed(2)}\u00b0</text>`;
+            }
+        }
+
         // Right-hand specification table
         const spX = pad.left + pw + 18;
         const rows = [
             ['Tool Type', cn.isRack ? 'Hob / Rack' : `Shaper (z\u2080 = ${cn.z0})`],
-            ['Section Plane', 'Normal (1:1)'],
-            ['Whole Height h\u2080', `${fmtLen(cn.h0, 3)} ${lenUnit}`],
+            ['Section Plane', 'Normal (1:1)']
+        ];
+        if (!cn.isRack) {
+            if (isFinite(cn.da0)) rows.push(['Tip Dia. d_a0', `${fmtLen(cn.da0, 3)} ${lenUnit}`]);
+            if (isFinite(cn.x0)) rows.push(['Profile Shift x\u2080', `${cn.x0 >= 0 ? '+' : ''}${cn.x0.toFixed(4)}`]);
+        }
+        rows.push(
+            ['Whole Height h\u2080', `${fmtLen(cn.h0, 3)} ${lenUnit}`]
+        );
+        if (cn.hWork != null && isFinite(cn.hWork)) {
+            rows.push(['Working Depth h_w', `${fmtLen(cn.hWork, 3)} ${lenUnit}`]);
+        }
+        rows.push(
             ['Chordal Thick. s_cn', `${fmtLen(cn.sChord, 3)} ${lenUnit}`],
             ['  at Depth h_c', `${fmtLen(cn.hChord, 3)} ${lenUnit} (mid-h)`],
             ['Tip Radius \u03c1_a0', `${fmtLen(cn.rhoN, 3)} ${lenUnit}`],
-            ['Reg. Angle \u03b1_n', `${cn.alphaRegN.toFixed(2)}\u00b0`]
-        ];
+            ['Gen. Press. Angle \u03b1_n0', `${genAlphaDeg.toFixed(2)}\u00b0`]
+        );
         if (!cn.noProt) {
             rows.push(
                 ['Protub. Angle \u03b1_pr', `${(cn.alphaPrN || 0).toFixed(2)}\u00b0`],
@@ -1163,10 +1271,11 @@
             );
         }
         let specSvg = `<text x="${spX}" y="${pad.top + 14}" font-size="9.8" font-weight="700" fill="#0f172a">Cutter Dimensions</text>`;
+        const rowStep = rows.length > 11 ? 22 : 24;
         rows.forEach(([k, v], idx) => {
-            const yy = pad.top + 34 + idx * 24;
-            specSvg += `<text x="${spX}" y="${yy}" font-size="8.4" fill="#64748b">${k}</text>`;
-            specSvg += `<text x="${spX}" y="${yy + 11}" font-size="9.0" font-weight="600" fill="#0f172a">${v}</text>`;
+            const yy = pad.top + 32 + idx * rowStep;
+            specSvg += `<text x="${spX}" y="${yy}" font-size="8.3" fill="#64748b">${k}</text>`;
+            specSvg += `<text x="${spX}" y="${yy + 10.5}" font-size="8.9" font-weight="600" fill="#0f172a">${v}</text>`;
         });
 
         return `
@@ -1177,9 +1286,11 @@
                 <line x1="${sx(0).toFixed(1)}" y1="${pad.top + 6}" x2="${sx(0).toFixed(1)}" y2="${pad.top + ph - 6}" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="8,3,2,3"/>
                 <path d="${pathOf(fillPoly)} Z" fill="#f1f5f9" stroke="none"/>
                 ${pitchLine}
+                ${workLine}
                 ${extSvg}
                 <path d="${pathOf(outline)}" fill="none" stroke="#0f172a" stroke-width="2.0" stroke-linejoin="round"/>
                 ${dims}
+                ${angleCallout}
                 ${tipLeader}
                 ${specSvg}
                 <text x="${pad.left + pw / 2}" y="${pad.top - 16}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">${ctx.title || 'Cutting Tool Normal Cross Section'}</text>

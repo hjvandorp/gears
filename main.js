@@ -1672,6 +1672,40 @@ document.addEventListener('DOMContentLoaded', () => {
                     planetOptionsOut.style.color = '#6c757d';
                 }
             }
+
+            // 1.10 Planetary Phasing (k_phi = |z3| mod N for equally-spaced planets)
+            const planetPhasingOut = document.getElementById('planet-phasing-out');
+            if (planetPhasingOut) {
+                const numPlanets = parseInt(document.getElementById('num-planets')?.value, 10);
+                if (!isNaN(z1) && !isNaN(z3) && !isNaN(numPlanets) && numPlanets >= 2) {
+                    const absZ3 = Math.abs(Math.round(z3));
+                    const isEquallySpaced = (Math.abs(Math.round(z1) - Math.round(z3)) % numPlanets === 0);
+                    if (!isEquallySpaced) {
+                        planetPhasingOut.textContent = 'Unequally Spaced';
+                        planetPhasingOut.style.color = '#d29922';
+                        planetPhasingOut.title = `(|z₁| + |z₃|) is not divisible by N = ${numPlanets}; phasing classification applies to equally-spaced planets.`;
+                    } else {
+                        const kPhi = absZ3 % numPlanets;
+                        if (kPhi === 0) {
+                            planetPhasingOut.textContent = 'In-Phase';
+                            planetPhasingOut.style.color = '#0056b3';
+                            planetPhasingOut.title = `k_φ = |z₃| mod N = ${absZ3} mod ${numPlanets} = 0: Reinforced torques and axial thrusts; cancelled radial forces.`;
+                        } else if (kPhi === 1 || kPhi === numPlanets - 1) {
+                            planetPhasingOut.textContent = 'Sequential-Phase';
+                            planetPhasingOut.style.color = '#0056b3';
+                            planetPhasingOut.title = `k_φ = |z₃| mod N = ${absZ3} mod ${numPlanets} = ${kPhi}: Cancelled torques and axial thrusts; reinforced radial forces.`;
+                        } else {
+                            planetPhasingOut.textContent = 'Counter-Phase';
+                            planetPhasingOut.style.color = '#0056b3';
+                            planetPhasingOut.title = `k_φ = |z₃| mod N = ${absZ3} mod ${numPlanets} = ${kPhi}: All summed gear mesh excitation components cancelled.`;
+                        }
+                    }
+                } else {
+                    planetPhasingOut.textContent = '--';
+                    planetPhasingOut.style.color = '#6c757d';
+                    planetPhasingOut.title = '';
+                }
+            }
         }
 
         // 3. Rating Data (Operating Parameters, Power & Material Strengths)
@@ -2860,6 +2894,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const epsGammaResults = [[], [], [], []];
         const awTightResults = [[], [], [], []];
         const dNfTightResults = [[], [], [], []];
+        const rootClearanceResults = [[], [], [], []];
+        const rootClearanceTightResults = [[], [], [], []];
         const maxSlidingResults = [[], [], [], []];
         window.slidingConditionsCache = { 1: [], 2: [], 3: [], 4: [] };
         const meshContactById = {};
@@ -2880,11 +2916,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const dbA = parseOut('db' + m.gA + '-out');
             const daMinA = parseOut('da-min-' + m.gA + '-out');
             const daMaxA = parseOut('da-max-' + m.gA + '-out');
+            const dfMinA = parseOut('df-min-' + m.gA + '-out');
+            const dfMaxA = parseOut('df-max-' + m.gA + '-out');
             const zA = parseFloat(document.getElementById('z' + m.gA) ? document.getElementById('z' + m.gA).value : NaN);
 
             const dbB = parseOut('db' + m.gB + '-out');
             const daMinB = parseOut('da-min-' + m.gB + '-out');
             const daMaxB = parseOut('da-max-' + m.gB + '-out');
+            const dfMinB = parseOut('df-min-' + m.gB + '-out');
+            const dfMaxB = parseOut('df-max-' + m.gB + '-out');
             const zB = parseFloat(document.getElementById('z' + m.gB) ? document.getElementById('z' + m.gB).value : NaN);
 
             if (isNaN(daMinA) || isNaN(daMaxA) || isNaN(dbA) || isNaN(zA) ||
@@ -2924,6 +2964,28 @@ document.addEventListener('DOMContentLoaded', () => {
             const valB = calcDeepest(awValues[0], awValues[1], dbB, dbA, daMinA, daMaxA, zB, zA);
             if (valB !== null) dNfResults[m.gB - 1].push({ mesh: `${m.gA}-${m.gB}`, val: valB });
 
+            // Worst-case (minimum) root clearance at gear Self's root vs mating gear Mate's tip
+            const calcWorstRootClearance = (awVal, dfMinSelf, dfMaxSelf, daMinMate, daMaxMate, zSelf, zMate) => {
+                if (isNaN(awVal) || isNaN(dfMinSelf) || isNaN(dfMaxSelf) || isNaN(daMinMate) || isNaN(daMaxMate)) return null;
+                if (zSelf > 0 && zMate > 0) {
+                    // External-External: aw_min - df_max_self/2 - da_max_mate/2
+                    return awVal - 0.5 * dfMaxSelf - 0.5 * daMaxMate;
+                } else if (zSelf > 0 && zMate < 0) {
+                    // External gear root vs Internal ring tip: da_min_int/2 - aw_max - df_max_ext/2
+                    return 0.5 * daMinMate - awVal - 0.5 * dfMaxSelf;
+                } else if (zSelf < 0 && zMate > 0) {
+                    // Internal ring root vs External gear tip: df_min_int/2 - aw_max - da_max_ext/2
+                    return 0.5 * dfMinSelf - awVal - 0.5 * daMaxMate;
+                }
+                return null;
+            };
+
+            const awWorstForClearance = (zA > 0 && zB > 0) ? awValues[0] : awValues[1];
+            const rcA = calcWorstRootClearance(awWorstForClearance, dfMinA, dfMaxA, daMinB, daMaxB, zA, zB);
+            if (rcA !== null) rootClearanceResults[m.gA - 1].push({ mesh: `${m.gA}-${m.gB}`, val: rcA });
+            const rcB = calcWorstRootClearance(awWorstForClearance, dfMinB, dfMaxB, daMinA, daMaxA, zB, zA);
+            if (rcB !== null) rootClearanceResults[m.gB - 1].push({ mesh: `${m.gA}-${m.gB}`, val: rcB });
+
             // Calculate Tight Mesh Center Distance and Tight Mesh Active Root Diameter (using minimum tooth thicknesses xE_min, dimensionless)
             const parseDimlessOut = (id) => {
                 const el = document.getElementById(id);
@@ -2952,6 +3014,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (dNfTightResB && dNfTightResB.success) {
                         dNfTightResults[m.gB - 1].push({ mesh: meshTag, val: dNfTightResB.value });
                     }
+
+                    const rcTightA = calcWorstRootClearance(awTight, dfMinA, dfMaxA, daMinB, daMaxB, zA, zB);
+                    if (rcTightA !== null) rootClearanceTightResults[m.gA - 1].push({ mesh: meshTag, val: rcTightA });
+                    const rcTightB = calcWorstRootClearance(awTight, dfMinB, dfMaxB, daMinA, daMaxA, zB, zA);
+                    if (rcTightB !== null) rootClearanceTightResults[m.gB - 1].push({ mesh: meshTag, val: rcTightB });
                 }
             }
 
@@ -3176,6 +3243,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
+            // Populate Root Clearance (worst-case operating)
+            const rootClearanceOut = document.getElementById('root-clearance-' + i + '-out');
+            if (rootClearanceOut) {
+                const rcArr = rootClearanceResults[i - 1];
+                if (rcArr.length > 0) {
+                    const anyNegative = rcArr.some(r => r.val < 0);
+                    if (rcArr.length === 1) {
+                        rootClearanceOut.innerHTML = Units.formatNum(rcArr[0].val, 'length', 3) + ` <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">${lenUnit}</span>`;
+                    } else {
+                        rootClearanceOut.innerHTML = rcArr.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px; color:${r.val < 0 ? '#dc3545' : '#0056b3'};">M${r.mesh}: ${Units.formatNum(r.val, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`).join('');
+                    }
+                    rootClearanceOut.style.color = anyNegative ? '#dc3545' : '#0056b3';
+                } else {
+                    rootClearanceOut.textContent = '--';
+                    rootClearanceOut.style.color = isActive ? '#dc3545' : '#6c757d';
+                }
+            }
+
             // Populate HPSTC / HPDTC
             const hpstcOut = document.getElementById('hpstc-' + i + '-out');
             const hpstcLabel = document.getElementById('hpstc-' + i + '-label');
@@ -3391,6 +3476,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else {
                     reserveTightOut.textContent = '--';
                     reserveTightOut.style.color = isActive ? '#dc3545' : '#6c757d';
+                }
+            }
+
+            // Populate Tight Mesh Root Clearance
+            const rootClearanceTightOut = document.getElementById('root-clearance-tight-' + i + '-out');
+            if (rootClearanceTightOut) {
+                const rcTightArr = rootClearanceTightResults[i - 1];
+                if (rcTightArr.length > 0) {
+                    const anyNegative = rcTightArr.some(r => r.val < 0);
+                    if (rcTightArr.length === 1) {
+                        rootClearanceTightOut.innerHTML = Units.formatNum(rcTightArr[0].val, 'length', 3) + ` <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">${lenUnit}</span>`;
+                    } else {
+                        rootClearanceTightOut.innerHTML = rcTightArr.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px; color:${r.val < 0 ? '#dc3545' : '#0056b3'};">M${r.mesh}: ${Units.formatNum(r.val, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`).join('');
+                    }
+                    rootClearanceTightOut.style.color = anyNegative ? '#dc3545' : '#0056b3';
+                } else {
+                    rootClearanceTightOut.textContent = '--';
+                    rootClearanceTightOut.style.color = isActive ? '#dc3545' : '#6c757d';
                 }
             }
 
