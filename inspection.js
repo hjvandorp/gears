@@ -1097,12 +1097,14 @@
             meanSvg = `<path d="${pathOf(evalSamples, 'meanLine')}" fill="none" stroke="#1d4ed8" stroke-width="1.3" stroke-dasharray="4,2"/>`;
         }
 
-        // Evaluation limit markers
+        // Evaluation limit markers (labels placed inside right edge of plot to stay clear of summary card & legend)
+        const yEndLbl = Math.max(pad.top + 11, yEvTop - 4);
+        const yStartLbl = Math.min(pad.top + ph - 4, yEvBot + 11);
         const evalLinesSvg = `
-            <line x1="${pad.left}" y1="${yEvTop.toFixed(1)}" x2="${pad.left + pw + 6}" y2="${yEvTop.toFixed(1)}" stroke="#dc2626" stroke-width="1.1" stroke-dasharray="4,2"/>
-            <line x1="${pad.left}" y1="${yEvBot.toFixed(1)}" x2="${pad.left + pw + 6}" y2="${yEvBot.toFixed(1)}" stroke="#0284c7" stroke-width="1.1" stroke-dasharray="4,2"/>
-            <text x="${pad.left + pw + 8}" y="${(yEvTop + 3).toFixed(1)}" font-size="8.6" font-weight="600" fill="#dc2626">End ${u.fmtLen(res.dEnd, 2)} (${diamToRollDeg(res.dEnd, gearData.db).toFixed(1)}\u00b0)</text>
-            <text x="${pad.left + pw + 8}" y="${(yEvBot + 3).toFixed(1)}" font-size="8.6" font-weight="600" fill="#0284c7">Start ${u.fmtLen(res.dStart, 2)} (${diamToRollDeg(res.dStart, gearData.db).toFixed(1)}\u00b0)</text>
+            <line x1="${pad.left}" y1="${yEvTop.toFixed(1)}" x2="${pad.left + pw}" y2="${yEvTop.toFixed(1)}" stroke="#dc2626" stroke-width="1.1" stroke-dasharray="4,2"/>
+            <line x1="${pad.left}" y1="${yEvBot.toFixed(1)}" x2="${pad.left + pw}" y2="${yEvBot.toFixed(1)}" stroke="#0284c7" stroke-width="1.1" stroke-dasharray="4,2"/>
+            <text x="${(pad.left + pw - 5).toFixed(1)}" y="${yEndLbl.toFixed(1)}" text-anchor="end" font-size="8.6" font-weight="600" fill="#dc2626" paint-order="stroke" stroke="#ffffff" stroke-width="3">End ${u.fmtLen(res.dEnd, 2)} (${diamToRollDeg(res.dEnd, gearData.db).toFixed(1)}\u00b0)</text>
+            <text x="${(pad.left + pw - 5).toFixed(1)}" y="${yStartLbl.toFixed(1)}" text-anchor="end" font-size="8.6" font-weight="600" fill="#0284c7" paint-order="stroke" stroke="#ffffff" stroke-width="3">Start ${u.fmtLen(res.dStart, 2)} (${diamToRollDeg(res.dStart, gearData.db).toFixed(1)}\u00b0)</text>
         `;
 
         // Scale bar at top
@@ -1243,11 +1245,13 @@
             meanSvg = `<path d="${pathOf(evalSamples, 'meanCurve')}" fill="none" stroke="#0f766e" stroke-width="1.3" stroke-dasharray="4,2"/>`;
         }
 
+        const yEndLbl = Math.max(pad.top + 11, yEvTop - 4);
+        const yStartLbl = Math.min(pad.top + ph - 4, yEvBot + 11);
         const evalLinesSvg = `
-            <line x1="${pad.left}" y1="${yEvTop.toFixed(1)}" x2="${pad.left + pw + 6}" y2="${yEvTop.toFixed(1)}" stroke="#dc2626" stroke-width="1.1" stroke-dasharray="4,2"/>
-            <line x1="${pad.left}" y1="${yEvBot.toFixed(1)}" x2="${pad.left + pw + 6}" y2="${yEvBot.toFixed(1)}" stroke="#0284c7" stroke-width="1.1" stroke-dasharray="4,2"/>
-            <text x="${pad.left + pw + 8}" y="${(yEvTop + 3).toFixed(1)}" font-size="8.6" font-weight="600" fill="#dc2626">End ${u.fmtLen(res.yEnd, 1)} (${((res.yEnd / res.b) * 100).toFixed(0)}%)</text>
-            <text x="${pad.left + pw + 8}" y="${(yEvBot + 3).toFixed(1)}" font-size="8.6" font-weight="600" fill="#0284c7">Start ${u.fmtLen(res.yStart, 1)} (${((res.yStart / res.b) * 100).toFixed(0)}%)</text>
+            <line x1="${pad.left}" y1="${yEvTop.toFixed(1)}" x2="${pad.left + pw}" y2="${yEvTop.toFixed(1)}" stroke="#dc2626" stroke-width="1.1" stroke-dasharray="4,2"/>
+            <line x1="${pad.left}" y1="${yEvBot.toFixed(1)}" x2="${pad.left + pw}" y2="${yEvBot.toFixed(1)}" stroke="#0284c7" stroke-width="1.1" stroke-dasharray="4,2"/>
+            <text x="${(pad.left + pw - 5).toFixed(1)}" y="${yEndLbl.toFixed(1)}" text-anchor="end" font-size="8.6" font-weight="600" fill="#dc2626" paint-order="stroke" stroke="#ffffff" stroke-width="3">End ${u.fmtLen(res.yEnd, 1)} (${((res.yEnd / res.b) * 100).toFixed(0)}%)</text>
+            <text x="${(pad.left + pw - 5).toFixed(1)}" y="${yStartLbl.toFixed(1)}" text-anchor="end" font-size="8.6" font-weight="600" fill="#0284c7" paint-order="stroke" stroke="#ffffff" stroke-width="3">Start ${u.fmtLen(res.yStart, 1)} (${((res.yStart / res.b) * 100).toFixed(0)}%)</text>
         `;
 
         const niceBarUm = xSpan > 40 ? 20 : (xSpan > 15 ? 10 : (xSpan > 6 ? 5 : 2));
@@ -1986,7 +1990,7 @@
                                         Type
                                         <span class="insp-infotip-trigger" tabindex="0">&#8505;
                                             <span class="insp-infotip-box">
-                                                <div style="font-weight:700;font-size:0.81rem;color:#58a6ff;margin-bottom:7px;border-bottom:1px solid #30363d;padding-bottom:4px;">
+                                                <div style="font-weight:700;font-size:0.81rem;color:#ff800d;margin-bottom:7px;border-bottom:1px solid #3a3e46;padding-bottom:4px;">
                                                     Harmonic Error Types
                                                 </div>
                                                 <div style="margin-bottom:6px;">

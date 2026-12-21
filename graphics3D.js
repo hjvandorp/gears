@@ -50,10 +50,20 @@ function _drawGear3D(canvas, points, geom, b, beta, di, holePattern) {
     // Create Gear Geometry (display quality for interactive viewport; full STL quality generated on demand)
     state.gearSource = { points, b, beta, geom, di, holePattern };
     const geometry = _generateGearGeometry(points, b, beta, geom, di, holePattern, { quality: 'display' });
+    const gearColorMap = {
+        1: 0x3498db, // Steel Blue (Gear 1)
+        2: 0xe67e22, // Orange / Bronze (Gear 2)
+        3: 0x9b59b6, // Purple (Gear 3)
+        4: 0x2ecc71  // Emerald Green (Gear 4)
+    };
+    const gearIdxMatch = id && id.match(/(\d+)$/);
+    const gearIdx = gearIdxMatch ? parseInt(gearIdxMatch[1], 10) : 0;
+    const gearColor = gearColorMap[gearIdx] || 0x95a5a6;
+
     const material = new THREE.MeshPhongMaterial({
-        color: 0x95a5a6, // Metallic gray
-        specular: 0x111111,
-        shininess: 30,
+        color: gearColor,
+        specular: 0x222222,
+        shininess: 35,
         side: THREE.DoubleSide,
         flatShading: false
     });
@@ -87,7 +97,7 @@ function _drawGear3D(canvas, points, geom, b, beta, di, holePattern) {
 function _init3DScene(canvas) {
     const id = canvas.id;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf4f4f9);
+    scene.background = new THREE.Color(0x1c1e22);
 
     const camera = new THREE.PerspectiveCamera(45, canvas.width / canvas.height, 0.1, 10000);
 
@@ -158,19 +168,19 @@ function _init3DScene(canvas) {
         reset3DView(id);
     });
 
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+    // Lighting (balanced for matte charcoal background)
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
     scene.add(ambientLight);
     
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.6);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x3a3e46, 0.65);
     hemiLight.position.set(0, 500, 0);
     scene.add(hemiLight);
 
-    const mainLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    const mainLight = new THREE.DirectionalLight(0xffffff, 0.85);
     mainLight.position.set(200, 300, 200);
     scene.add(mainLight);
 
-    const fillLight = new THREE.PointLight(0xffffff, 0.3);
+    const fillLight = new THREE.PointLight(0xffffff, 0.45);
     fillLight.position.set(-200, -100, 100);
     scene.add(fillLight);
 
@@ -212,12 +222,14 @@ function _init3DScene(canvas) {
     canvas3DStates[id] = { scene, camera, renderer, controls, gearMesh: null, initialized: false, requestRender };
     requestRender();
 
-    // Handle resize
+    // Handle resize (pass updateStyle=false to prevent box-sizing border shrink feedback loops)
     const resizeObserver = new ResizeObserver(() => {
-        if (canvas.clientWidth === 0 || canvas.clientHeight === 0) return;
-        camera.aspect = canvas.clientWidth / canvas.clientHeight;
+        const cw = canvas.clientWidth;
+        const ch = canvas.clientHeight;
+        if (cw === 0 || ch === 0) return;
+        camera.aspect = cw / ch;
         camera.updateProjectionMatrix();
-        renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+        renderer.setSize(cw, ch, false);
         requestRender();
     });
     resizeObserver.observe(canvas);
