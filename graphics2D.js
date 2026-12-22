@@ -575,7 +575,7 @@ function _drawGear2D(canvas, points, geom, di, holePattern) {
     // 0. Draw Polar Grid (Concentric Circles)
     if (state.showGrid && dia > 0) {
         ctx.lineWidth = 0.5 / currentScale;
-        ctx.strokeStyle = '#2a2d34';
+        ctx.strokeStyle = '#d2d7df';
 
         const maxDimMM = Math.max(W, H) / currentScale;
         // Target between 3 and 5 divisions across the largest dimension
@@ -721,12 +721,12 @@ function _drawGear2D(canvas, points, geom, di, holePattern) {
         ctx.closePath();
     }
 
-    ctx.fillStyle = '#5c6470'; // Matte metallic slate for crisp contrast on charcoal
+    ctx.fillStyle = '#8b95a1'; // Matte metallic gray for crisp contrast on drafting slate
     ctx.fill('evenodd');
 
     // Draw Outline (Strokes all boundaries in the current path)
     ctx.lineWidth = 1.5 / currentScale;
-    ctx.strokeStyle = '#d5dae2';
+    ctx.strokeStyle = '#2c3e50';
     ctx.stroke();
 
     // Add holes using destination-out so it doesn't mess with the evenodd winding of the self-intersecting gear profile
@@ -763,7 +763,7 @@ function _drawGear2D(canvas, points, geom, di, holePattern) {
                 ctx.arc(hx, hy, r_h, 0, 2 * Math.PI);
             }
             ctx.lineWidth = 1.5 / currentScale;
-            ctx.strokeStyle = '#d5dae2';
+            ctx.strokeStyle = '#2c3e50';
             ctx.stroke();
             ctx.restore();
         }
@@ -775,16 +775,16 @@ function _drawGear2D(canvas, points, geom, di, holePattern) {
         ctx.beginPath();
         const boreR = state.di > 0 ? state.di / 2 : maxR * 0.20;
         ctx.arc(0, 0, boreR, 0, 2 * Math.PI);
-        ctx.fillStyle = '#1c1e22';
+        ctx.fillStyle = '#d0d5dd';
         ctx.fill();
         ctx.lineWidth = 1 / currentScale;
-        ctx.strokeStyle = '#d5dae2';
+        ctx.strokeStyle = '#2c3e50';
         ctx.stroke();
     }
 
     // 3. Draw Graph Lines (Axes) - Now on top
     ctx.lineWidth = 0.5 / currentScale;
-    ctx.strokeStyle = '#3a3f4a';
+    ctx.strokeStyle = '#aeb6c2';
     ctx.beginPath();
     ctx.moveTo(-dia, 0); ctx.lineTo(dia, 0); // X axis
     ctx.moveTo(0, -dia); ctx.lineTo(0, dia); // Y axis
@@ -1314,10 +1314,10 @@ function _drawInMesh2D(canvas, gearPts, toolPts, gearCache, toolRes, rollPhase =
         }
     }
 
-    ctx.fillStyle = '#5c6470';
+    ctx.fillStyle = '#8b95a1';
     ctx.fill('evenodd');
     ctx.lineWidth = 1.5 / currentScale;
-    ctx.strokeStyle = '#d5dae2';
+    ctx.strokeStyle = '#2c3e50';
     ctx.stroke();
 
     // Gear Reference Circles in Meshing View
@@ -1636,7 +1636,7 @@ function _computeAssemblyLayout(rollPhase, alignMode) {
         k_rot: k_rot[1],
         rot: rot1_static + phi,
         data: g1,
-        col: '#3498db'
+        col: '#8b95a1'
     });
 
     // Gear 2 (Planet / Driven) - rotates by deltaTheta2 to take up backlash with Gear 1
@@ -1667,7 +1667,7 @@ function _computeAssemblyLayout(rollPhase, alignMode) {
                 k_rot: k_rot[2],
                 rot: rot2,
                 data: g2,
-                col: '#e67e22'
+                col: '#8b95a1'
             });
         }
     }
@@ -1695,7 +1695,7 @@ function _computeAssemblyLayout(rollPhase, alignMode) {
                 k_rot: k_rot[3],
                 rot: rot3,
                 data: g3,
-                col: '#9b59b6'
+                col: '#8b95a1'
             });
         } else {
             const g2_x = signedAw(z1_signed, z2_signed, aw1);
@@ -1714,7 +1714,7 @@ function _computeAssemblyLayout(rollPhase, alignMode) {
                 k_rot: k_rot[3],
                 rot: rot3,
                 data: g3,
-                col: '#9b59b6'
+                col: '#8b95a1'
             });
         }
     }
@@ -1738,7 +1738,7 @@ function _computeAssemblyLayout(rollPhase, alignMode) {
             k_rot: k_rot[4],
             rot: rot4,
             data: g4,
-            col: '#2ecc71'
+            col: '#8b95a1'
         });
     }
 

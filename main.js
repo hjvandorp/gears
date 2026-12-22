@@ -735,7 +735,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (resContact && resContact.success) {
                 const sUnit = Units.isUS() ? 'ksi' : 'N/mm\u00b2';
                 sigHOut.innerHTML = `${Units.formatNum(resContact.value, 'stress', 1)} <span style="font-size: 0.85rem; color: #6c757d;">${sUnit}</span>`;
-                sigHOut.style.color = '#ffa047';
+                sigHOut.style.color = '#1b1f26';
             } else {
                 sigHOut.textContent = '--';
                 sigHOut.style.color = '#6c757d';
@@ -744,7 +744,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (resBending && resBending.success) {
                 const sUnit = Units.isUS() ? 'ksi' : 'N/mm\u00b2';
                 sigFOut.innerHTML = `${Units.formatNum(resBending.value, 'stress', 1)} <span style="font-size: 0.85rem; color: #6c757d;">${sUnit}</span>`;
-                sigFOut.style.color = '#ffa047';
+                sigFOut.style.color = '#1b1f26';
             } else {
                 sigFOut.textContent = '--';
                 sigFOut.style.color = '#6c757d';
@@ -888,7 +888,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (slidingPopoverTitle) slidingPopoverTitle.textContent = `${gearName} — Sliding Conditions`;
             if (slidingPopoverSubtitle) slidingPopoverSubtitle.textContent = 'ISO 21771:2007 Section 5.6 (Nominal Geometry)';
             if (slidingPopoverTabs) slidingPopoverTabs.style.display = 'none';
-            slidingPopoverBody.innerHTML = '<div style="padding: 14px 4px; color: #8b949e; font-style: italic;">Run "Calculate All" to generate sliding speed, sliding factor, and specific sliding plots.</div>';
+            slidingPopoverBody.innerHTML = '<div style="padding: 14px 4px; color: #4b5563; font-style: italic;">Run "Calculate All" to generate sliding speed, sliding factor, and specific sliding plots.</div>';
             return;
         }
 
@@ -910,9 +910,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     const isActive = idx === safeIdx;
                     return `<button type="button" class="sliding-mesh-tab" data-idx="${idx}" style="
                         padding: 4px 10px; border-radius: 5px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
-                        border: 1px solid ${isActive ? '#ff800d' : '#3a3e46'};
-                        background: ${isActive ? 'rgba(255, 128, 13, 0.18)' : '#282b30'};
-                        color: ${isActive ? '#ff800d' : '#e4e7ec'};">Mesh ${e.meshTag} (${e.mateLabel})</button>`;
+                        border: 1px solid ${isActive ? '#ff800d' : '#aab2bd'};
+                        background: ${isActive ? '#ff800d' : '#d2d7df'};
+                        color: ${isActive ? '#141517' : '#1b1f26'};">Mesh ${e.meshTag} (${e.mateLabel})</button>`;
                 }).join('');
                 slidingPopoverTabs.querySelectorAll('.sliding-mesh-tab').forEach(btn => {
                     btn.addEventListener('click', () => {
@@ -925,7 +925,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (typeof buildSlidingPlotsHTML === 'function') {
-            slidingPopoverBody.innerHTML = buildSlidingPlotsHTML(entry, { theme: 'dark', width: 540 });
+            slidingPopoverBody.innerHTML = buildSlidingPlotsHTML(entry, { theme: 'drafting', width: 540 });
         }
     }
 
@@ -1032,12 +1032,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const isValid = rows.length > 0 && Math.abs(sum - 1.0) <= 1e-4;
         if (isValid) {
             freqSumEl.textContent = `Frequency Sum: ${sum.toFixed(4)} ✓`;
-            freqSumEl.style.background = 'rgba(63, 185, 80, 0.12)';
-            freqSumEl.style.color = '#3fb950';
+            freqSumEl.style.background = 'rgba(21, 128, 61, 0.12)';
+            freqSumEl.style.color = '#15803d';
         } else {
             freqSumEl.textContent = `Frequency Sum: ${sum.toFixed(4)} (must equal 1.0)`;
-            freqSumEl.style.background = 'rgba(248, 81, 73, 0.14)';
-            freqSumEl.style.color = '#f85149';
+            freqSumEl.style.background = 'rgba(185, 28, 28, 0.12)';
+            freqSumEl.style.color = '#b91c1c';
         }
     }
 
@@ -1045,10 +1045,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!spectrumTbody) return;
         const tr = document.createElement('tr');
         tr.style.borderBottom = '1px solid rgba(255, 255, 255, 0.06)';
-        const inputStyle = 'width: 100%; box-sizing: border-box; padding: 4px 8px; font-size: 0.84rem; background: #0d1117; border: 1px solid #30363d; color: #c9d1d9; border-radius: 4px;';
+        const inputStyle = 'width: 100%; box-sizing: border-box; padding: 4px 8px; font-size: 0.84rem; background: #d7dce2; border: 1px solid #aab2bd; color: #1b1f26; border-radius: 4px;';
 
         tr.innerHTML = `
-            <td class="spectrum-bin-num" style="padding: 5px 10px; color: #8b949e; font-weight: 500;"></td>
+            <td class="spectrum-bin-num" style="padding: 5px 10px; color: #4b5563; font-weight: 500;"></td>
             <td style="padding: 5px 8px;">
                 <input type="number" class="spectrum-freq" min="0" max="1" step="0.01" value="${freq}" placeholder="0.0 - 1.0" style="${inputStyle}">
             </td>
@@ -1060,7 +1060,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </td>
             <td style="padding: 5px 6px; text-align: center;">
                 <button type="button" class="spectrum-del-btn" title="Remove bin"
-                    style="background: transparent; border: none; color: #8b949e; cursor: pointer; font-size: 0.9rem; padding: 2px 6px; border-radius: 4px;">&#x2715;</button>
+                    style="background: transparent; border: none; color: #4b5563; cursor: pointer; font-size: 0.9rem; padding: 2px 6px; border-radius: 4px;">&#x2715;</button>
             </td>
         `;
 
@@ -1225,9 +1225,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 torqueInput.style.backgroundColor = (calcMode === 'torque') ? 'rgba(255, 255, 255, 0.05)' : '';
                 powerInput.style.backgroundColor = (calcMode === 'power') ? 'rgba(255, 255, 255, 0.05)' : '';
 
-                speedInput.style.color = (calcMode === 'speed') ? '#ffa047' : '';
-                torqueInput.style.color = (calcMode === 'torque') ? '#ffa047' : '';
-                powerInput.style.color = (calcMode === 'power') ? '#ffa047' : '';
+                speedInput.style.color = (calcMode === 'speed') ? '#1b1f26' : '';
+                torqueInput.style.color = (calcMode === 'torque') ? '#1b1f26' : '';
+                powerInput.style.color = (calcMode === 'power') ? '#1b1f26' : '';
             } else {
                 // Non-reference gears: filled by calculation, non-editable
                 speedInput.readOnly = true;
@@ -1238,9 +1238,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 torqueInput.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
                 powerInput.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
 
-                speedInput.style.color = '#ffa047';
-                torqueInput.style.color = '#ffa047';
-                powerInput.style.color = '#ffa047';
+                speedInput.style.color = '#1b1f26';
+                torqueInput.style.color = '#1b1f26';
+                powerInput.style.color = '#1b1f26';
             }
         }
     }
@@ -1367,13 +1367,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     handOut.style.color = '#6c757d';
                 } else if (b < 0) {
                     handOut.textContent = 'Left';
-                    handOut.style.color = '#ffa047';
+                    handOut.style.color = '#1b1f26';
                 } else if (b > 0) {
                     handOut.textContent = 'Right';
-                    handOut.style.color = '#ffa047';
+                    handOut.style.color = '#1b1f26';
                 } else {
                     handOut.textContent = 'Spur';
-                    handOut.style.color = '#ffa047';
+                    handOut.style.color = '#1b1f26';
                 }
             }
         });
@@ -1404,13 +1404,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (pdRes.success) {
                         const dVal = pdRes.value;
                         dOut.textContent = Units.format(dVal, 'length', 3);
-                        dOut.style.color = '#ffa047';
+                        dOut.style.color = '#1b1f26';
 
                         if (dbOut) {
                             const dbRes = calculateBaseDiameter(dVal, alphaT);
                             if (dbRes.success) {
                                 dbOut.textContent = Units.format(dbRes.value, 'length', 3);
-                                dbOut.style.color = '#ffa047';
+                                dbOut.style.color = '#1b1f26';
                             } else {
                                 dbOut.textContent = 'Error';
                                 dbOut.style.color = '#dc3545';
@@ -1446,11 +1446,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cdStd1 && awAlpha1) {
             const stdRes1 = calculateStandardCenterDistance(z1, z2, mn, beta);
             cdStd1.textContent = stdRes1.success ? Units.format(stdRes1.value, 'length', 3) : (stdRes1.error || '--');
-            cdStd1.style.color = stdRes1.success ? '#ffa047' : '#dc3545';
+            cdStd1.style.color = stdRes1.success ? '#1b1f26' : '#dc3545';
 
             awRes1 = calculateWorkingTransversePressureAngle(z1, z2, mn, alphaT, aw1, beta);
             awAlpha1.textContent = awRes1.success ? `${awRes1.value.toFixed(3)}°` : (awRes1.error || '--');
-            awAlpha1.style.color = awRes1.success ? '#ffa047' : '#dc3545';
+            awAlpha1.style.color = awRes1.success ? '#1b1f26' : '#dc3545';
 
             // Populate Expanded Results Grid
             const alphaTOut = document.getElementById('alpha-t-out');
@@ -1476,11 +1476,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (config === '3-train' || config === '4-train' || config === 'planetary') {
                 const stdRes2 = calculateStandardCenterDistance(z2, z3, mn, beta);
                 cdStd2.textContent = stdRes2.success ? Units.format(stdRes2.value, 'length', 3) : (stdRes2.error || '--');
-                cdStd2.style.color = stdRes2.success ? '#ffa047' : '#dc3545';
+                cdStd2.style.color = stdRes2.success ? '#1b1f26' : '#dc3545';
 
                 awRes2 = calculateWorkingTransversePressureAngle(z2, z3, mn, alphaT, aw2, beta);
                 awAlpha2.textContent = awRes2.success ? `${awRes2.value.toFixed(3)}°` : (awRes2.error || '--');
-                awAlpha2.style.color = awRes2.success ? '#ffa047' : '#dc3545';
+                awAlpha2.style.color = awRes2.success ? '#1b1f26' : '#dc3545';
             } else {
                 cdStd2.textContent = '--';
                 cdStd2.style.color = '#6c757d';
@@ -1493,11 +1493,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (config === '4-train') {
                 const stdRes3 = calculateStandardCenterDistance(z3, z4, mn, beta);
                 cdStd3.textContent = stdRes3.success ? Units.format(stdRes3.value, 'length', 3) : (stdRes3.error || '--');
-                cdStd3.style.color = stdRes3.success ? '#ffa047' : '#dc3545';
+                cdStd3.style.color = stdRes3.success ? '#1b1f26' : '#dc3545';
 
                 awRes3 = calculateWorkingTransversePressureAngle(z3, z4, mn, alphaT, aw3, beta);
                 awAlpha3.textContent = awRes3.success ? `${awRes3.value.toFixed(3)}°` : (awRes3.error || '--');
-                awAlpha3.style.color = awRes3.success ? '#ffa047' : '#dc3545';
+                awAlpha3.style.color = awRes3.success ? '#1b1f26' : '#dc3545';
             } else {
                 cdStd3.textContent = '--';
                 cdStd3.style.color = '#6c757d';
@@ -1540,12 +1540,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (entries.length === 1) {
                     dwOut.textContent = Units.format(entries[0].val, 'length', 3);
-                    dwOut.style.color = '#ffa047';
+                    dwOut.style.color = '#1b1f26';
                 } else if (entries.length > 1) {
                     dwOut.innerHTML = entries
                         .map(e => `<div style="font-size: 0.95rem; line-height: 1.3; margin-top: 2px;">M${e.tag}: ${Units.format(e.val, 'length', 3)}</div>`)
                         .join('');
-                    dwOut.style.color = '#ffa047';
+                    dwOut.style.color = '#1b1f26';
                 } else {
                     dwOut.textContent = '--';
                     dwOut.style.color = '#6c757d';
@@ -1565,7 +1565,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (x2Result.success) {
                 x2Val = x2Result.value;
                 x2Out.textContent = x2Val.toFixed(4);
-                x2Out.style.color = '#ffa047';
+                x2Out.style.color = '#1b1f26';
 
                 // Update Sum of Profile Shift
                 const sumXOut = document.getElementById('sum-x-out');
@@ -1587,7 +1587,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (x3Result.success) {
                 x3Val = x3Result.value;
                 x3Out.textContent = x3Val.toFixed(4);
-                x3Out.style.color = '#ffa047';
+                x3Out.style.color = '#1b1f26';
             } else {
                 x3Out.textContent = '--';
                 x3Out.style.color = '#dc3545';
@@ -1603,7 +1603,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (x4Result.success) {
                 x4Val = x4Result.value;
                 x4Out.textContent = x4Val.toFixed(4);
-                x4Out.style.color = '#ffa047';
+                x4Out.style.color = '#1b1f26';
             } else {
                 x4Out.textContent = '--';
                 x4Out.style.color = '#dc3545';
@@ -1654,7 +1654,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             }
                             if (validPlanets.length > 0) {
                                 planetOptionsOut.textContent = validPlanets.join(', ');
-                                planetOptionsOut.style.color = '#ffa047';
+                                planetOptionsOut.style.color = '#1b1f26';
                             } else {
                                 planetOptionsOut.textContent = 'None';
                                 planetOptionsOut.style.color = '#dc3545';
@@ -1688,15 +1688,15 @@ document.addEventListener('DOMContentLoaded', () => {
                         const kPhi = absZ3 % numPlanets;
                         if (kPhi === 0) {
                             planetPhasingOut.textContent = 'In-Phase';
-                            planetPhasingOut.style.color = '#ffa047';
+                            planetPhasingOut.style.color = '#1b1f26';
                             planetPhasingOut.title = `k_φ = |z₃| mod N = ${absZ3} mod ${numPlanets} = 0: Reinforced torques and axial thrusts; cancelled radial forces.`;
                         } else if (kPhi === 1 || kPhi === numPlanets - 1) {
                             planetPhasingOut.textContent = 'Sequential-Phase';
-                            planetPhasingOut.style.color = '#ffa047';
+                            planetPhasingOut.style.color = '#1b1f26';
                             planetPhasingOut.title = `k_φ = |z₃| mod N = ${absZ3} mod ${numPlanets} = ${kPhi}: Cancelled torques and axial thrusts; reinforced radial forces.`;
                         } else {
                             planetPhasingOut.textContent = 'Counter-Phase';
-                            planetPhasingOut.style.color = '#ffa047';
+                            planetPhasingOut.style.color = '#1b1f26';
                             planetPhasingOut.title = `k_φ = |z₃| mod N = ${absZ3} mod ${numPlanets} = ${kPhi}: All summed gear mesh excitation components cancelled.`;
                         }
                     }
@@ -1942,7 +1942,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             const fptRes = calculateSinglePitchTolerance(d, mn, aVal);
                             if (fptRes.success) {
                                 fpTOut.textContent = Units.formatNum(fptRes.value, 'micro', 1);
-                                fpTOut.style.color = '#ffa047';
+                                fpTOut.style.color = '#1b1f26';
                             } else {
                                 fpTOut.textContent = 'Error';
                                 fpTOut.style.color = '#dc3545';
@@ -1954,7 +1954,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             if (FptRes.success) {
                                 FpTVal = FptRes.value;
                                 bigFpTOut.textContent = Units.formatNum(FpTVal, 'micro', 1);
-                                bigFpTOut.style.color = '#ffa047';
+                                bigFpTOut.style.color = '#1b1f26';
                             } else {
                                 bigFpTOut.textContent = 'Error';
                                 bigFpTOut.style.color = '#dc3545';
@@ -1967,7 +1967,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 if (FrtRes.success) {
                                     const frtVal = FrtRes.value;
                                     bigFrtOut.textContent = Units.formatNum(frtVal, 'micro', 1);
-                                    bigFrtOut.style.color = '#ffa047';
+                                    bigFrtOut.style.color = '#1b1f26';
                                     frtValues[i - 1] = frtVal;
                                 } else {
                                     bigFrtOut.textContent = 'Error';
@@ -1985,7 +1985,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 fHalphaT_unrounded = fHalphaRes.value;
                                 if (fHalphaOut) {
                                     fHalphaOut.textContent = Units.formatNum(fHalphaT_unrounded, 'micro', 1);
-                                    fHalphaOut.style.color = '#ffa047';
+                                    fHalphaOut.style.color = '#1b1f26';
                                 }
                             } else {
                                 if (fHalphaOut) { fHalphaOut.textContent = 'Error'; fHalphaOut.style.color = '#dc3545'; }
@@ -1998,7 +1998,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 ffalphaT_unrounded = ffalphaRes.value;
                                 if (ffalphaOut) {
                                     ffalphaOut.textContent = Units.formatNum(ffalphaT_unrounded, 'micro', 1);
-                                    ffalphaOut.style.color = '#ffa047';
+                                    ffalphaOut.style.color = '#1b1f26';
                                 }
                             } else {
                                 if (ffalphaOut) { ffalphaOut.textContent = 'Error'; ffalphaOut.style.color = '#dc3545'; }
@@ -2010,7 +2010,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 const FalphaRes = calculateTotalProfileTolerance(fHalphaT_unrounded, ffalphaT_unrounded);
                                 if (FalphaRes.success) {
                                     FalphaOut.textContent = Units.formatNum(FalphaRes.value, 'micro', 1);
-                                    FalphaOut.style.color = '#ffa047';
+                                    FalphaOut.style.color = '#1b1f26';
                                 } else {
                                     FalphaOut.textContent = 'Error';
                                     FalphaOut.style.color = '#dc3545';
@@ -2028,7 +2028,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                     fHbetaT_unrounded = fHbetaRes.value;
                                     if (fHbetaOut) {
                                         fHbetaOut.textContent = Units.formatNum(fHbetaT_unrounded, 'micro', 1);
-                                        fHbetaOut.style.color = '#ffa047';
+                                        fHbetaOut.style.color = '#1b1f26';
                                     }
                                 } else {
                                     if (fHbetaOut) { fHbetaOut.textContent = 'Error'; fHbetaOut.style.color = '#dc3545'; }
@@ -2041,7 +2041,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                     ffbetaT_unrounded = ffbetaRes.value;
                                     if (ffbetaOut) {
                                         ffbetaOut.textContent = Units.formatNum(ffbetaT_unrounded, 'micro', 1);
-                                        ffbetaOut.style.color = '#ffa047';
+                                        ffbetaOut.style.color = '#1b1f26';
                                     }
                                 } else {
                                     if (ffbetaOut) { ffbetaOut.textContent = 'Error'; ffbetaOut.style.color = '#dc3545'; }
@@ -2053,7 +2053,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                     const FbetaRes = calculateTotalHelixTolerance(fHbetaT_unrounded, ffbetaT_unrounded);
                                     if (FbetaRes.success) {
                                         FbetaOut.textContent = Units.formatNum(FbetaRes.value, 'micro', 1);
-                                        FbetaOut.style.color = '#ffa047';
+                                        FbetaOut.style.color = '#1b1f26';
                                     } else {
                                         FbetaOut.textContent = 'Error';
                                         FbetaOut.style.color = '#dc3545';
@@ -2093,8 +2093,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!isNaN(awVal) && !isNaN(tol)) {
                     awMaxSpan.textContent = Units.format(awVal + tol, 'length', 3);
                     awMinSpan.textContent = Units.format(awVal - tol, 'length', 3);
-                    awMaxSpan.style.color = '#ffa047';
-                    awMinSpan.style.color = '#ffa047';
+                    awMaxSpan.style.color = '#1b1f26';
+                    awMinSpan.style.color = '#1b1f26';
                 } else {
                     awMaxSpan.textContent = '--';
                     awMinSpan.textContent = '--';
@@ -2256,8 +2256,8 @@ document.addEventListener('DOMContentLoaded', () => {
                                 //the next two lines add the additional root diameter tolerance to the theoretical generated root diameters.
                                 dfMaxDisplay.textContent = Units.formatNum(baseMax + 0.5 * dfAllowance, 'length', 3);
                                 dfMinDisplay.textContent = Units.formatNum(baseMin - 0.5 * dfAllowance, 'length', 3);
-                                dfMaxDisplay.style.color = '#ffa047';
-                                dfMinDisplay.style.color = '#ffa047';
+                                dfMaxDisplay.style.color = '#1b1f26';
+                                dfMinDisplay.style.color = '#1b1f26';
                             } else {
                                 dfMaxDisplay.textContent = '--';
                                 dfMinDisplay.textContent = '--';
@@ -2313,8 +2313,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
                                 daMaxDisplay.textContent = Units.formatNum(daMax, 'length', 3);
                                 daMinDisplay.textContent = Units.formatNum(daMin, 'length', 3);
-                                daMaxDisplay.style.color = '#ffa047';
-                                daMinDisplay.style.color = '#ffa047';
+                                daMaxDisplay.style.color = '#1b1f26';
+                                daMinDisplay.style.color = '#1b1f26';
                             } else {
                                 daMaxDisplay.textContent = '--';
                                 daMinDisplay.textContent = '--';
@@ -2386,8 +2386,8 @@ document.addEventListener('DOMContentLoaded', () => {
                                     const v2 = dffRes2.value;
                                     const maxDff = Math.max(v1, v2);
                                     currentDff = maxDff;
-                                    dffDisplay.textContent = Units.formatNum(maxDff, 'length', 3);
-                                    dffDisplay.style.color = '#ffa047';
+                                    dffDisplay.innerHTML = Units.formatNum(maxDff, 'length', 3) + ` <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">${Units.label('length')}</span>`;
+                                    dffDisplay.style.color = '#1b1f26';
 
                                     const stepsContainer = document.getElementById('dff-steps-' + i);
                                     if (stepsContainer && dffRes1.steps) {
@@ -2571,7 +2571,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     if (resMax.success) {
                         xeMaxDisplay.textContent = resMax.value.toFixed(4);
-                        xeMaxDisplay.style.color = '#ffa047';
+                        xeMaxDisplay.style.color = '#1b1f26';
                     } else {
                         xeMaxDisplay.textContent = '--';
                         xeMaxDisplay.style.color = '#dc3545';
@@ -2579,7 +2579,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     if (resMin.success) {
                         xeMinDisplay.textContent = resMin.value.toFixed(4);
-                        xeMinDisplay.style.color = '#ffa047';
+                        xeMinDisplay.style.color = '#1b1f26';
                     } else {
                         xeMinDisplay.textContent = '--';
                         xeMinDisplay.style.color = '#dc3545';
@@ -2594,13 +2594,13 @@ document.addEventListener('DOMContentLoaded', () => {
                             if (stMaxRes.success) {
                                 stMaxDisplay.textContent = Units.formatNum(stMaxRes.value, 'length', 3);
                                 stMaxDisplay.dataset.metricVal = String(stMaxRes.value);
-                                stMaxDisplay.style.color = '#ffa047';
+                                stMaxDisplay.style.color = '#1b1f26';
                                 // sn = st * cos(beta)
                                 if (snMaxDisplay) {
                                     const snMaxVal = stMaxRes.value * cosBeta;
                                     snMaxDisplay.textContent = Units.formatNum(snMaxVal, 'length', 3);
                                     snMaxDisplay.dataset.metricVal = String(snMaxVal);
-                                    snMaxDisplay.style.color = '#ffa047';
+                                    snMaxDisplay.style.color = '#1b1f26';
                                 }
                             } else {
                                 stMaxDisplay.textContent = '--';
@@ -2615,7 +2615,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 if (dvRes.success) {
                                     dvMaxDisplay.textContent = Units.formatNum(dvRes.value, 'length', 3);
                                     dvMaxDisplay.dataset.metricVal = String(dvRes.value);
-                                    dvMaxDisplay.style.color = '#ffa047';
+                                    dvMaxDisplay.style.color = '#1b1f26';
                                 } else {
                                     dvMaxDisplay.textContent = '--';
                                     dvMaxDisplay.style.color = '#dc3545';
@@ -2633,13 +2633,13 @@ document.addEventListener('DOMContentLoaded', () => {
                             if (stMinRes.success) {
                                 stMinDisplay.textContent = Units.formatNum(stMinRes.value, 'length', 3);
                                 stMinDisplay.dataset.metricVal = String(stMinRes.value);
-                                stMinDisplay.style.color = '#ffa047';
+                                stMinDisplay.style.color = '#1b1f26';
                                 // sn = st * cos(beta)
                                 if (snMinDisplay) {
                                     const snMinVal = stMinRes.value * cosBeta;
                                     snMinDisplay.textContent = Units.formatNum(snMinVal, 'length', 3);
                                     snMinDisplay.dataset.metricVal = String(snMinVal);
-                                    snMinDisplay.style.color = '#ffa047';
+                                    snMinDisplay.style.color = '#1b1f26';
                                 }
                             } else {
                                 stMinDisplay.textContent = '--';
@@ -2687,7 +2687,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                             if (mdMaxResult.success) {
                                 mdMaxDisplay.textContent = Units.formatNum(mdMaxResult.value, 'length', 3);
-                                mdMaxDisplay.style.color = '#ffa047';
+                                mdMaxDisplay.style.color = '#1b1f26';
                             } else {
                                 mdMaxDisplay.textContent = '--';
                                 mdMaxDisplay.style.color = '#dc3545';
@@ -2695,7 +2695,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                             if (mdMinResult.success) {
                                 mdMinDisplay.textContent = Units.formatNum(mdMinResult.value, 'length', 3);
-                                mdMinDisplay.style.color = '#ffa047';
+                                mdMinDisplay.style.color = '#1b1f26';
                             } else {
                                 mdMinDisplay.textContent = '--';
                                 mdMinDisplay.style.color = '#dc3545';
@@ -2764,8 +2764,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
                                     wkMinDisplay.textContent = Units.formatNum(wkMin, 'length', 3);
                                     wkMaxDisplay.textContent = Units.formatNum(wkMax, 'length', 3);
-                                    wkMinDisplay.style.color = '#ffa047';
-                                    wkMaxDisplay.style.color = '#ffa047';
+                                    wkMinDisplay.style.color = '#1b1f26';
+                                    wkMaxDisplay.style.color = '#1b1f26';
 
                                     const Wkm = (wkMax + wkMin) / 2;
                                     const dMSpanRes = calculateSpanMeasurementDiameter(currentDb, Wkm, Math.abs(beta), alphaT);
@@ -2868,20 +2868,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 bMaxValues[i - 1] = bMax;
                 if (bMinOut) {
                     bMinOut.textContent = Units.formatNum(bMin, 'length', 3);
-                    bMinOut.style.color = '#ffa047';
+                    bMinOut.style.color = '';
                 }
                 if (bMaxOut) {
                     bMaxOut.textContent = Units.format(bMax, 'length', 3);
-                    bMaxOut.style.color = '#ffa047';
+                    bMaxOut.style.color = '';
                 }
             } else {
                 if (bMinOut) {
                     bMinOut.textContent = '--';
-                    bMinOut.style.color = '#6c757d';
+                    bMinOut.style.color = '';
                 }
                 if (bMaxOut) {
                     bMaxOut.textContent = '--';
-                    bMaxOut.style.color = '#6c757d';
+                    bMaxOut.style.color = '';
                 }
             }
         });
@@ -3041,6 +3041,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     hpstcResults[m.gA - 1].push({
                         mesh: meshTag,
                         min: contactRes.gear1.hpstcMin,
+                        nom: contactRes.gear1.hpstcNom ?? contactRes.gear1.hpstcMean,
                         mean: contactRes.gear1.hpstcMean,
                         max: contactRes.gear1.hpstcMax,
                         isDoubleTooth: contactRes.isDoubleToothContact
@@ -3048,6 +3049,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     lpstcResults[m.gA - 1].push({
                         mesh: meshTag,
                         min: contactRes.gear1.lpstcMin,
+                        nom: contactRes.gear1.lpstcNom ?? contactRes.gear1.lpstcMean,
                         mean: contactRes.gear1.lpstcMean,
                         max: contactRes.gear1.lpstcMax,
                         isDoubleTooth: contactRes.isDoubleToothContact
@@ -3076,6 +3078,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     hpstcResults[m.gB - 1].push({
                         mesh: meshTag,
                         min: contactRes.gear2.hpstcMin,
+                        nom: contactRes.gear2.hpstcNom ?? contactRes.gear2.hpstcMean,
                         mean: contactRes.gear2.hpstcMean,
                         max: contactRes.gear2.hpstcMax,
                         isDoubleTooth: contactRes.isDoubleToothContact
@@ -3083,6 +3086,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     lpstcResults[m.gB - 1].push({
                         mesh: meshTag,
                         min: contactRes.gear2.lpstcMin,
+                        nom: contactRes.gear2.lpstcNom ?? contactRes.gear2.lpstcMean,
                         mean: contactRes.gear2.lpstcMean,
                         max: contactRes.gear2.lpstcMax,
                         isDoubleTooth: contactRes.isDoubleToothContact
@@ -3200,7 +3204,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else {
                         out.innerHTML = resArray.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}: ${Units.formatNum(r.val, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`).join('');
                     }
-                    out.style.color = '#ffa047';
+                    out.style.color = '#1b1f26';
                 } else {
                     out.textContent = '--';
                     out.style.color = isActive ? '#dc3545' : '#6c757d';
@@ -3234,9 +3238,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (reserves.length === 1) {
                         reserveOut.innerHTML = Units.formatNum(reserves[0].val, 'length', 3) + ` <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">${lenUnit}</span>`;
                     } else {
-                        reserveOut.innerHTML = reserves.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px; color:${r.val < 0 ? '#dc3545' : '#ffa047'};">M${r.mesh}: ${Units.formatNum(r.val, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`).join('');
+                        reserveOut.innerHTML = reserves.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px; color:${r.val < 0 ? '#dc3545' : '#1b1f26'};">M${r.mesh}: ${Units.formatNum(r.val, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`).join('');
                     }
-                    reserveOut.style.color = anyNegative ? '#dc3545' : '#ffa047';
+                    reserveOut.style.color = anyNegative ? '#dc3545' : '#1b1f26';
                 } else {
                     reserveOut.textContent = '--';
                     reserveOut.style.color = isActive ? '#dc3545' : '#6c757d';
@@ -3252,9 +3256,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (rcArr.length === 1) {
                         rootClearanceOut.innerHTML = Units.formatNum(rcArr[0].val, 'length', 3) + ` <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">${lenUnit}</span>`;
                     } else {
-                        rootClearanceOut.innerHTML = rcArr.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px; color:${r.val < 0 ? '#dc3545' : '#ffa047'};">M${r.mesh}: ${Units.formatNum(r.val, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`).join('');
+                        rootClearanceOut.innerHTML = rcArr.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px; color:${r.val < 0 ? '#dc3545' : '#1b1f26'};">M${r.mesh}: ${Units.formatNum(r.val, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`).join('');
                     }
-                    rootClearanceOut.style.color = anyNegative ? '#dc3545' : '#ffa047';
+                    rootClearanceOut.style.color = anyNegative ? '#dc3545' : '#1b1f26';
                 } else {
                     rootClearanceOut.textContent = '--';
                     rootClearanceOut.style.color = isActive ? '#dc3545' : '#6c757d';
@@ -3272,30 +3276,30 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (hpstcLabel) {
                         if (allDouble) {
                             hpstcLabel.textContent = 'HPDTC';
-                            hpstcLabel.title = 'Highest Point of Double Tooth Contact (min / mean / max)';
+                            hpstcLabel.title = 'Highest Point of Double Tooth Contact (nominal)';
                         } else if (anyDouble) {
                             hpstcLabel.textContent = 'HPSTC / HPDTC';
-                            hpstcLabel.title = 'Highest Point of Single / Double Tooth Contact (min / mean / max)';
+                            hpstcLabel.title = 'Highest Point of Single / Double Tooth Contact (nominal)';
                         } else {
                             hpstcLabel.textContent = 'HPSTC';
-                            hpstcLabel.title = 'Highest Point of Single Tooth Contact (min / mean / max)';
+                            hpstcLabel.title = 'Highest Point of Single Tooth Contact (nominal)';
                         }
                     }
 
                     if (hpstcArr.length === 1) {
                         const r = hpstcArr[0];
-                        hpstcOut.innerHTML = `${Units.formatNum(r.min, 'length', 3)} <span style="color: #6c757d; margin: 0 5px;">/</span> ${Units.formatNum(r.mean, 'length', 3)} <span style="color: #6c757d; margin: 0 5px;">/</span> ${Units.formatNum(r.max, 'length', 3)} <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">${lenUnit}</span>`;
+                        hpstcOut.innerHTML = `${Units.formatNum(r.nom, 'length', 3)} <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">${lenUnit}</span>`;
                     } else {
                         hpstcOut.innerHTML = hpstcArr.map(r => {
                             const tag = (!allDouble && anyDouble) ? ` (${r.isDoubleTooth ? 'HPDTC' : 'HPSTC'})` : '';
-                            return `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}${tag}: ${Units.formatNum(r.min, 'length', 3)} <span style="color:#6c757d;">/</span> ${Units.formatNum(r.mean, 'length', 3)} <span style="color:#6c757d;">/</span> ${Units.formatNum(r.max, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`;
+                            return `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}${tag}: ${Units.formatNum(r.nom, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`;
                         }).join('');
                     }
-                    hpstcOut.style.color = '#ffa047';
+                    hpstcOut.style.color = '#1b1f26';
                 } else {
                     if (hpstcLabel) {
                         hpstcLabel.textContent = 'HPSTC';
-                        hpstcLabel.title = 'Highest Point of Single Tooth Contact (min / mean / max)';
+                        hpstcLabel.title = 'Highest Point of Single Tooth Contact (nominal)';
                     }
                     hpstcOut.textContent = '--';
                     hpstcOut.style.color = isActive ? '#dc3545' : '#6c757d';
@@ -3313,30 +3317,30 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (lpstcLabel) {
                         if (allDouble) {
                             lpstcLabel.textContent = 'LPDTC';
-                            lpstcLabel.title = 'Lowest Point of Double Tooth Contact (min / mean / max)';
+                            lpstcLabel.title = 'Lowest Point of Double Tooth Contact (nominal)';
                         } else if (anyDouble) {
                             lpstcLabel.textContent = 'LPSTC / LPDTC';
-                            lpstcLabel.title = 'Lowest Point of Single / Double Tooth Contact (min / mean / max)';
+                            lpstcLabel.title = 'Lowest Point of Single / Double Tooth Contact (nominal)';
                         } else {
                             lpstcLabel.textContent = 'LPSTC';
-                            lpstcLabel.title = 'Lowest Point of Single Tooth Contact (min / mean / max)';
+                            lpstcLabel.title = 'Lowest Point of Single Tooth Contact (nominal)';
                         }
                     }
 
                     if (lpstcArr.length === 1) {
                         const r = lpstcArr[0];
-                        lpstcOut.innerHTML = `${Units.formatNum(r.min, 'length', 3)} <span style="color: #6c757d; margin: 0 5px;">/</span> ${Units.formatNum(r.mean, 'length', 3)} <span style="color: #6c757d; margin: 0 5px;">/</span> ${Units.formatNum(r.max, 'length', 3)} <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">${lenUnit}</span>`;
+                        lpstcOut.innerHTML = `${Units.formatNum(r.nom, 'length', 3)} <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">${lenUnit}</span>`;
                     } else {
                         lpstcOut.innerHTML = lpstcArr.map(r => {
                             const tag = (!allDouble && anyDouble) ? ` (${r.isDoubleTooth ? 'LPDTC' : 'LPSTC'})` : '';
-                            return `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}${tag}: ${Units.formatNum(r.min, 'length', 3)} <span style="color:#6c757d;">/</span> ${Units.formatNum(r.mean, 'length', 3)} <span style="color:#6c757d;">/</span> ${Units.formatNum(r.max, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`;
+                            return `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}${tag}: ${Units.formatNum(r.nom, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`;
                         }).join('');
                     }
-                    lpstcOut.style.color = '#ffa047';
+                    lpstcOut.style.color = '#1b1f26';
                 } else {
                     if (lpstcLabel) {
                         lpstcLabel.textContent = 'LPSTC';
-                        lpstcLabel.title = 'Lowest Point of Single Tooth Contact (min / mean / max)';
+                        lpstcLabel.title = 'Lowest Point of Single Tooth Contact (nominal)';
                     }
                     lpstcOut.textContent = '--';
                     lpstcOut.style.color = isActive ? '#dc3545' : '#6c757d';
@@ -3362,7 +3366,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             return `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}: ${r.min.toFixed(3)} <span style="color:#6c757d;">/</span> ${r.max.toFixed(3)}${warnHTML}</div>`;
                         }).join('');
                     }
-                    epsOut.style.color = epsArr.some(r => r.isLow) ? '#dc3545' : '#ffa047';
+                    epsOut.style.color = epsArr.some(r => r.isLow) ? '#dc3545' : '#1b1f26';
                 } else {
                     epsOut.textContent = '--';
                     epsOut.style.color = isActive ? '#dc3545' : '#6c757d';
@@ -3382,7 +3386,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             return `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}: ${r.min.toFixed(3)} <span style="color:#6c757d;">/</span> ${r.max.toFixed(3)}</div>`;
                         }).join('');
                     }
-                    epsBetaOut.style.color = '#ffa047';
+                    epsBetaOut.style.color = '#1b1f26';
                 } else {
                     epsBetaOut.textContent = '--';
                     epsBetaOut.style.color = isActive ? '#dc3545' : '#6c757d';
@@ -3408,7 +3412,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             return `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}: ${r.min.toFixed(3)} <span style="color:#6c757d;">/</span> ${r.max.toFixed(3)}${warnHTML}</div>`;
                         }).join('');
                     }
-                    epsGammaOut.style.color = epsGammaArr.some(r => r.isLow) ? '#dc3545' : '#ffa047';
+                    epsGammaOut.style.color = epsGammaArr.some(r => r.isLow) ? '#dc3545' : '#1b1f26';
                 } else {
                     epsGammaOut.textContent = '--';
                     epsGammaOut.style.color = isActive ? '#dc3545' : '#6c757d';
@@ -3425,7 +3429,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else {
                         awTightOut.innerHTML = awTightArr.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}: ${Units.formatNum(r.val, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`).join('');
                     }
-                    awTightOut.style.color = '#ffa047';
+                    awTightOut.style.color = '#1b1f26';
                 } else {
                     awTightOut.textContent = '--';
                     awTightOut.style.color = isActive ? '#dc3545' : '#6c757d';
@@ -3451,7 +3455,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else {
                         dnfTightOut.innerHTML = dnfTightArr.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}: ${Units.formatNum(r.val, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`).join('');
                     }
-                    dnfTightOut.style.color = '#ffa047';
+                    dnfTightOut.style.color = '#1b1f26';
                 } else {
                     dnfTightOut.textContent = '--';
                     dnfTightOut.style.color = isActive ? '#dc3545' : '#6c757d';
@@ -3470,9 +3474,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (reservesTight.length === 1) {
                         reserveTightOut.innerHTML = Units.formatNum(reservesTight[0].val, 'length', 3) + ` <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">${lenUnit}</span>`;
                     } else {
-                        reserveTightOut.innerHTML = reservesTight.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px; color:${r.val < 0 ? '#dc3545' : '#ffa047'};">M${r.mesh}: ${Units.formatNum(r.val, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`).join('');
+                        reserveTightOut.innerHTML = reservesTight.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px; color:${r.val < 0 ? '#dc3545' : '#1b1f26'};">M${r.mesh}: ${Units.formatNum(r.val, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`).join('');
                     }
-                    reserveTightOut.style.color = anyNegative ? '#dc3545' : '#ffa047';
+                    reserveTightOut.style.color = anyNegative ? '#dc3545' : '#1b1f26';
                 } else {
                     reserveTightOut.textContent = '--';
                     reserveTightOut.style.color = isActive ? '#dc3545' : '#6c757d';
@@ -3488,9 +3492,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (rcTightArr.length === 1) {
                         rootClearanceTightOut.innerHTML = Units.formatNum(rcTightArr[0].val, 'length', 3) + ` <span style="font-size: 0.9rem; color: #6c757d; margin-left: 3px;">${lenUnit}</span>`;
                     } else {
-                        rootClearanceTightOut.innerHTML = rcTightArr.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px; color:${r.val < 0 ? '#dc3545' : '#ffa047'};">M${r.mesh}: ${Units.formatNum(r.val, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`).join('');
+                        rootClearanceTightOut.innerHTML = rcTightArr.map(r => `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px; color:${r.val < 0 ? '#dc3545' : '#1b1f26'};">M${r.mesh}: ${Units.formatNum(r.val, 'length', 3)} <span style="font-size: 0.85rem; color: #6c757d;">${lenUnit}</span></div>`).join('');
                     }
-                    rootClearanceTightOut.style.color = anyNegative ? '#dc3545' : '#ffa047';
+                    rootClearanceTightOut.style.color = anyNegative ? '#dc3545' : '#1b1f26';
                 } else {
                     rootClearanceTightOut.textContent = '--';
                     rootClearanceTightOut.style.color = isActive ? '#dc3545' : '#6c757d';
@@ -3513,7 +3517,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             `<div style="font-size:0.95rem; line-height:1.3; margin-top:2px;">M${r.mesh}: ${fmtSlide(r)}</div>`
                         ).join('');
                     }
-                    maxSlidingOut.style.color = anyInterf ? '#dc3545' : '#ffa047';
+                    maxSlidingOut.style.color = anyInterf ? '#dc3545' : '#1b1f26';
                 } else {
                     maxSlidingOut.textContent = '--';
                     maxSlidingOut.style.color = isActive ? '#dc3545' : '#6c757d';
@@ -4375,53 +4379,53 @@ document.addEventListener('DOMContentLoaded', () => {
                 );
 
                 const spectrumBadgeHTML = isVariableLoadActive
-                    ? `<span style="font-size: 0.72rem; font-weight: 500; padding: 2px 7px; border-radius: 999px; background: rgba(255, 128, 13, 0.16); color: #ffa047; border: 1px solid rgba(255, 128, 13, 0.45);">ISO 6336-6 (${spectrumSummary.binCount} bins)</span>`
+                    ? `<span style="font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #edf0f3; color: #1b1f26; border: 1px solid #1b1f26;">ISO 6336-6 (${spectrumSummary.binCount} bins)</span>`
                     : (spectrumState.enabled && !spectrumState.isValid
-                        ? `<span style="font-size: 0.72rem; font-weight: 500; padding: 2px 7px; border-radius: 999px; background: rgba(227, 179, 65, 0.15); color: #e3b341; border: 1px solid rgba(227, 179, 65, 0.35);" title="Frequency sum must equal 1.0 to run variable-load calculation">Spectrum Sum ≠ 1.0 (Nominal)</span>`
+                        ? `<span style="font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #f0e4cd; color: #1b1f26; border: 1px solid #c48420;" title="Frequency sum must equal 1.0 to run variable-load calculation">Spectrum Sum ≠ 1.0 (Nominal)</span>`
                         : '');
 
                 const staticWarnHTML = hasStaticWarning
-                    ? `<div style="font-size: 0.78rem; color: #f85149; background: rgba(248, 81, 73, 0.12); border: 1px solid rgba(248, 81, 73, 0.35); border-radius: 6px; padding: 5px 8px;">⚠ Peak bin exceeds static yield limit (S<sub>H,stat</sub>=${Math.min(spectrumSummary.staticSH1, spectrumSummary.staticSH2).toFixed(2)}, S<sub>F,stat</sub>=${Math.min(spectrumSummary.staticSF1, spectrumSummary.staticSF2).toFixed(2)})</div>`
+                    ? `<div style="font-size: 0.78rem; color: #b91c1c; background: rgba(248, 81, 73, 0.12); border: 1px solid rgba(248, 81, 73, 0.35); border-radius: 6px; padding: 5px 8px;">⚠ Peak bin exceeds static yield limit (S<sub>H,stat</sub>=${Math.min(spectrumSummary.staticSH1, spectrumSummary.staticSH2).toFixed(2)}, S<sub>F,stat</sub>=${Math.min(spectrumSummary.staticSF1, spectrumSummary.staticSF2).toFixed(2)})</div>`
                     : '';
 
                 summaryCardsHTML += `
-                    <div style="background: rgba(1, 4, 9, 0.4); border: 1px solid var(--card-border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
-                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 600; font-size: 1.05rem; color: var(--primary-color); border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 6px;">
+                    <div style="background: #e2e6eb; border: 1px solid var(--card-border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 600; font-size: 1.05rem; color: var(--text-main); border-bottom: 1px solid var(--card-border); padding-bottom: 6px;">
                             <span>${mesh.meshTitle}</span>
                             ${spectrumBadgeHTML}
                         </div>
                         ${staticWarnHTML}
                         <div style="display: flex; justify-content: space-between; font-size: 0.95rem;">
-                            <span style="color: #8b949e;">Pitting Safety S<sub>H</sub> (G${gA}/G${gB}):</span>
-                            <span style="font-weight: 600; color: ${shPass ? '#3fb950' : '#f85149'};">
+                            <span style="color: #4b5563;">Pitting Safety S<sub>H</sub> (G${gA}/G${gB}):</span>
+                            <span style="font-weight: 600; color: ${shPass ? '#15803d' : '#b91c1c'};">
                                 ${SH1.toFixed(2)} / ${SH2.toFixed(2)}
                             </span>
                         </div>
                         <div style="display: flex; justify-content: space-between; font-size: 0.95rem;">
-                            <span style="color: #8b949e;">Tooth Bending S<sub>F</sub> (G${gA}/G${gB}):</span>
-                            <span style="font-weight: 600; color: ${sfPass ? '#3fb950' : '#f85149'};">
+                            <span style="color: #4b5563;">Tooth Bending S<sub>F</sub> (G${gA}/G${gB}):</span>
+                            <span style="font-weight: 600; color: ${sfPass ? '#15803d' : '#b91c1c'};">
                                 ${SF1.toFixed(2)} / ${SF2.toFixed(2)}
                             </span>
                         </div>
                         <div style="display: flex; justify-content: space-between; font-size: 0.95rem;">
-                            <span style="color: #8b949e;">Flank Fracture S<sub>FF</sub> (G${gA}/G${gB}):</span>
-                            <span style="font-weight: 600; color: ${sffPass ? '#3fb950' : '#f85149'};">
+                            <span style="color: #4b5563;">Flank Fracture S<sub>FF</sub> (G${gA}/G${gB}):</span>
+                            <span style="font-weight: 600; color: ${sffPass ? '#15803d' : '#b91c1c'};">
                                 ${SFF1.toFixed(2)} / ${SFF2.toFixed(2)}
                             </span>
                         </div>
-                        <div style="border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 6px; font-size: 0.85rem; display: flex; flex-direction: column; gap: 3px;">
+                        <div style="border-top: 1px dashed var(--card-border); padding-top: 6px; font-size: 0.85rem; display: flex; flex-direction: column; gap: 3px;">
                             <div style="display: flex; justify-content: space-between;">
-                                <span style="color: #8b949e;">Pitting Life (G${gA}/G${gB}):</span>
+                                <span style="color: #4b5563;">Pitting Life (G${gA}/G${gB}):</span>
                                 <span style="font-weight: 500; color: var(--text-main);">${lifePittingA.formatted} / ${lifePittingB.formatted}</span>
                             </div>
                             <div style="display: flex; justify-content: space-between;">
-                                <span style="color: #8b949e;">Bending Life (G${gA}/G${gB}):</span>
+                                <span style="color: #4b5563;">Bending Life (G${gA}/G${gB}):</span>
                                 <span style="font-weight: 500; color: var(--text-main);">${lifeBendingA.formatted} / ${lifeBendingB.formatted}</span>
                             </div>
                             ${isVariableLoadActive ? `
                             <div style="display: flex; justify-content: space-between; font-size: 0.8rem;">
-                                <span style="color: #8b949e;">Miner Sum U<sub>H</sub> / U<sub>F</sub> (S=1):</span>
-                                <span style="font-weight: 500; color: #c9d1d9;">${formatMiner(Math.max(spectrumSummary.minerH1, spectrumSummary.minerH2))} / ${formatMiner(Math.max(spectrumSummary.minerF1, spectrumSummary.minerF2))}</span>
+                                <span style="color: #4b5563;">Miner Sum U<sub>H</sub> / U<sub>F</sub> (S=1):</span>
+                                <span style="font-weight: 500; color: #1b1f26;">${formatMiner(Math.max(spectrumSummary.minerH1, spectrumSummary.minerH2))} / ${formatMiner(Math.max(spectrumSummary.minerF1, spectrumSummary.minerF2))}</span>
                             </div>` : ''}
                         </div>
                         <div style="font-size: 0.8rem; color: #6c757d; margin-top: 2px; display: flex; justify-content: space-between;">
@@ -4437,7 +4441,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (drawerContentEl) {
                     const fp = fpFactors;
                     const fb = fbFactors;
-                    const kaDisplay = isVariableLoadActive ? `1.000 <span style="color:#ff800d; font-size:0.75rem;">(ISO 6336-6)</span>` : KA_user.toFixed(3);
+                    const kaDisplay = isVariableLoadActive ? `1.000 <span style="color: #1b1f26; font-size:0.75rem;">(ISO 6336-6)</span>` : KA_user.toFixed(3);
                     drawerContentEl.innerHTML = `
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
                             <div>
@@ -4445,14 +4449,14 @@ document.addEventListener('DOMContentLoaded', () => {
                                     Load Factors (ISO 6336-1${isVariableLoadActive ? ', Nominal Ref.' : ''})
                                 </div>
                                 <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Application Factor (K<sub>A</sub>):</td><td style="font-weight:500; text-align:right;">${kaDisplay}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Mesh Load Factor (K<sub>&gamma;</sub>):</td><td style="font-weight:500; text-align:right; ${Kgamma_user > 1.0 ? 'color:#e3b341;' : ''}">${Kgamma_user.toFixed(3)}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Dynamic Factor (K<sub>v</sub>):</td><td style="font-weight:500; text-align:right;">${Kv.toFixed(3)}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Face Load Factor Contact (K<sub>H&beta;</sub>):</td><td style="font-weight:500; text-align:right;">${KHbeta.toFixed(3)}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Face Load Factor Bending (K<sub>F&beta;</sub>):</td><td style="font-weight:500; text-align:right;">${KFbeta.toFixed(3)}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Transverse Factor Contact (K<sub>H&alpha;</sub>):</td><td style="font-weight:500; text-align:right;">${KHalpha.toFixed(3)}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Transverse Factor Bending (K<sub>F&alpha;</sub>):</td><td style="font-weight:500; text-align:right;">${KFalpha.toFixed(3)}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Mesh Stiffness c<sub>&gamma;&alpha;</sub> / c<sub>&gamma;&beta;</sub>:</td><td style="font-weight:500; text-align:right;">${Units.formatNum(c_gamma_alpha, 'stiffness', 2)} / ${Units.formatNum(c_gamma_beta, 'stiffness', 2)} ${Units.htmlLabel('stiffness')}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Application Factor (K<sub>A</sub>):</td><td style="font-weight:500; text-align:right;">${kaDisplay}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Mesh Load Factor (K<sub>&gamma;</sub>):</td><td style="font-weight:500; text-align:right; ${Kgamma_user > 1.0 ? 'color: #a16207;' : ''}">${Kgamma_user.toFixed(3)}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Dynamic Factor (K<sub>v</sub>):</td><td style="font-weight:500; text-align:right;">${Kv.toFixed(3)}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Face Load Factor Contact (K<sub>H&beta;</sub>):</td><td style="font-weight:500; text-align:right;">${KHbeta.toFixed(3)}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Face Load Factor Bending (K<sub>F&beta;</sub>):</td><td style="font-weight:500; text-align:right;">${KFbeta.toFixed(3)}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Transverse Factor Contact (K<sub>H&alpha;</sub>):</td><td style="font-weight:500; text-align:right;">${KHalpha.toFixed(3)}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Transverse Factor Bending (K<sub>F&alpha;</sub>):</td><td style="font-weight:500; text-align:right;">${KFalpha.toFixed(3)}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Mesh Stiffness c<sub>&gamma;&alpha;</sub> / c<sub>&gamma;&beta;</sub>:</td><td style="font-weight:500; text-align:right;">${Units.formatNum(c_gamma_alpha, 'stiffness', 2)} / ${Units.formatNum(c_gamma_beta, 'stiffness', 2)} ${Units.htmlLabel('stiffness')}</td></tr>
                                 </table>
                             </div>
                             <div>
@@ -4460,18 +4464,18 @@ document.addEventListener('DOMContentLoaded', () => {
                                     Contact Stress &amp; Expected Life (ISO 6336-2${isVariableLoadActive ? ' / 6' : ''})
                                 </div>
                                 <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Zone Factor (Z<sub>H</sub>):</td><td style="font-weight:500; text-align:right;">${fp.ZH ? fp.ZH.toFixed(3) : '-'}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Elasticity Factor (Z<sub>E</sub>):</td><td style="font-weight:500; text-align:right;">${fp.ZE ? (Units.isUS() ? (fp.ZE / Math.sqrt(Units.MPA_PER_KSI)).toFixed(2) + ' &radic;ksi' : fp.ZE.toFixed(1) + ' &radic;MPa') : '-'}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Contact Ratio Factor (Z<sub>&epsilon;</sub>):</td><td style="font-weight:500; text-align:right;">${fp.Zeps ? fp.Zeps.toFixed(3) : '-'}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Helix Angle Factor (Z<sub>&beta;</sub>):</td><td style="font-weight:500; text-align:right;">${fp.Zbeta ? fp.Zbeta.toFixed(3) : '-'}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Lubricant Influence Z<sub>L</sub> &middot; Z<sub>v</sub> &middot; Z<sub>R</sub>:</td><td style="font-weight:500; text-align:right;">${(fp.ZL1 && fp.ZV1 && fp.ZR1) ? (fp.ZL1 * fp.ZV1 * fp.ZR1).toFixed(3) : '-'}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Life Factor (Z<sub>NT1</sub> / Z<sub>NT2</sub>):</td><td style="font-weight:500; text-align:right;">${fp.ZNT1 ? fp.ZNT1.toFixed(3) : '-'} / ${fp.ZNT2 ? fp.ZNT2.toFixed(3) : '-'}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Contact Stress &sigma;<sub>H1</sub> / &sigma;<sub>H2</sub>:</td><td style="font-weight:500; text-align:right;">${resPitting.sigma_H1 ? Units.formatNum(resPitting.sigma_H1, 'stress', 1) : '-'} / ${resPitting.sigma_H2 ? Units.formatNum(resPitting.sigma_H2, 'stress', 1) : '-'} ${Units.label('stress')}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Permissible Stress &sigma;<sub>HP1</sub> / &sigma;<sub>HP2</sub>:</td><td style="font-weight:500; text-align:right;">${resPitting.sigma_HP1 ? Units.formatNum(resPitting.sigma_HP1, 'stress', 1) : '-'} / ${resPitting.sigma_HP2 ? Units.formatNum(resPitting.sigma_HP2, 'stress', 1) : '-'} ${Units.label('stress')}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Zone Factor (Z<sub>H</sub>):</td><td style="font-weight:500; text-align:right;">${fp.ZH ? fp.ZH.toFixed(3) : '-'}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Elasticity Factor (Z<sub>E</sub>):</td><td style="font-weight:500; text-align:right;">${fp.ZE ? (Units.isUS() ? (fp.ZE / Math.sqrt(Units.MPA_PER_KSI)).toFixed(2) + ' &radic;ksi' : fp.ZE.toFixed(1) + ' &radic;MPa') : '-'}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Contact Ratio Factor (Z<sub>&epsilon;</sub>):</td><td style="font-weight:500; text-align:right;">${fp.Zeps ? fp.Zeps.toFixed(3) : '-'}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Helix Angle Factor (Z<sub>&beta;</sub>):</td><td style="font-weight:500; text-align:right;">${fp.Zbeta ? fp.Zbeta.toFixed(3) : '-'}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Lubricant Influence Z<sub>L</sub> &middot; Z<sub>v</sub> &middot; Z<sub>R</sub>:</td><td style="font-weight:500; text-align:right;">${(fp.ZL1 && fp.ZV1 && fp.ZR1) ? (fp.ZL1 * fp.ZV1 * fp.ZR1).toFixed(3) : '-'}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Life Factor (Z<sub>NT1</sub> / Z<sub>NT2</sub>):</td><td style="font-weight:500; text-align:right;">${fp.ZNT1 ? fp.ZNT1.toFixed(3) : '-'} / ${fp.ZNT2 ? fp.ZNT2.toFixed(3) : '-'}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Contact Stress &sigma;<sub>H1</sub> / &sigma;<sub>H2</sub>:</td><td style="font-weight:500; text-align:right;">${resPitting.sigma_H1 ? Units.formatNum(resPitting.sigma_H1, 'stress', 1) : '-'} / ${resPitting.sigma_H2 ? Units.formatNum(resPitting.sigma_H2, 'stress', 1) : '-'} ${Units.label('stress')}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Permissible Stress &sigma;<sub>HP1</sub> / &sigma;<sub>HP2</sub>:</td><td style="font-weight:500; text-align:right;">${resPitting.sigma_HP1 ? Units.formatNum(resPitting.sigma_HP1, 'stress', 1) : '-'} / ${resPitting.sigma_HP2 ? Units.formatNum(resPitting.sigma_HP2, 'stress', 1) : '-'} ${Units.label('stress')}</td></tr>
                                     ${isVariableLoadActive ? `
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Miner Sum U<sub>H1</sub> / U<sub>H2</sub> (S=1):</td><td style="font-weight:500; text-align:right;">${formatMiner(spectrumSummary.minerH1)} / ${formatMiner(spectrumSummary.minerH2)}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Static Safety S<sub>H,stat</sub> (Peak):</td><td style="font-weight:500; text-align:right;">${spectrumSummary.staticSH1.toFixed(2)} / ${spectrumSummary.staticSH2.toFixed(2)}</td></tr>` : ''}
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Expected Pitting Life (G${gA}/G${gB}):</td><td style="font-weight:600; text-align:right; color:#ff800d;">${lifePittingA.formatted} / ${lifePittingB.formatted}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Miner Sum U<sub>H1</sub> / U<sub>H2</sub> (S=1):</td><td style="font-weight:500; text-align:right;">${formatMiner(spectrumSummary.minerH1)} / ${formatMiner(spectrumSummary.minerH2)}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Static Safety S<sub>H,stat</sub> (Peak):</td><td style="font-weight:500; text-align:right;">${spectrumSummary.staticSH1.toFixed(2)} / ${spectrumSummary.staticSH2.toFixed(2)}</td></tr>` : ''}
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Expected Pitting Life (G${gA}/G${gB}):</td><td style="font-weight:600; text-align:right; color: #1b1f26;">${lifePittingA.formatted} / ${lifePittingB.formatted}</td></tr>
                                 </table>
                             </div>
                             <div>
@@ -4479,18 +4483,18 @@ document.addEventListener('DOMContentLoaded', () => {
                                     Tooth Root Bending &amp; Life (ISO 6336-3${isVariableLoadActive ? ' / 6' : ''})
                                 </div>
                                 <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Form Factor (Y<sub>F1</sub> / Y<sub>F2</sub>):</td><td style="font-weight:500; text-align:right;">${fb.YF1 ? fb.YF1.toFixed(3) : '-'} / ${fb.YF2 ? fb.YF2.toFixed(3) : '-'}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Stress Correction (Y<sub>S1</sub> / Y<sub>S2</sub>):</td><td style="font-weight:500; text-align:right;">${fb.YS1 ? fb.YS1.toFixed(3) : '-'} / ${fb.YS2 ? fb.YS2.toFixed(3) : '-'}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Helix Angle Factor (Y<sub>&beta;</sub>):</td><td style="font-weight:500; text-align:right;">${fb.Ybeta ? fb.Ybeta.toFixed(3) : '-'}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Rim Thickness Factor (Y<sub>B1</sub> / Y<sub>B2</sub>):</td><td style="font-weight:500; text-align:right;">${fb.YB1 ? fb.YB1.toFixed(3) : '-'} / ${fb.YB2 ? fb.YB2.toFixed(3) : '-'}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Reversed Bending Factor (Y<sub>M1</sub> / Y<sub>M2</sub>):</td><td style="font-weight:500; text-align:right; color: ${(YM1 < 1.0 || YM2 < 1.0) ? '#e3b341' : 'inherit'};">${YM1.toFixed(2)} / ${YM2.toFixed(2)}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Life Factor (Y<sub>NT1</sub> / Y<sub>NT2</sub>):</td><td style="font-weight:500; text-align:right;">${fb.YNT1 ? fb.YNT1.toFixed(3) : '-'} / ${fb.YNT2 ? fb.YNT2.toFixed(3) : '-'}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Bending Stress &sigma;<sub>F1</sub> / &sigma;<sub>F2</sub>:</td><td style="font-weight:500; text-align:right;">${resBending.sigma_F1 ? Units.formatNum(resBending.sigma_F1, 'stress', 1) : '-'} / ${resBending.sigma_F2 ? Units.formatNum(resBending.sigma_F2, 'stress', 1) : '-'} ${Units.label('stress')}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Permissible Stress &sigma;<sub>FP1</sub> / &sigma;<sub>FP2</sub>:</td><td style="font-weight:500; text-align:right;">${resBending.sigma_FP1 ? Units.formatNum(resBending.sigma_FP1, 'stress', 1) : '-'} / ${resBending.sigma_FP2 ? Units.formatNum(resBending.sigma_FP2, 'stress', 1) : '-'} ${Units.label('stress')}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Form Factor (Y<sub>F1</sub> / Y<sub>F2</sub>):</td><td style="font-weight:500; text-align:right;">${fb.YF1 ? fb.YF1.toFixed(3) : '-'} / ${fb.YF2 ? fb.YF2.toFixed(3) : '-'}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Stress Correction (Y<sub>S1</sub> / Y<sub>S2</sub>):</td><td style="font-weight:500; text-align:right;">${fb.YS1 ? fb.YS1.toFixed(3) : '-'} / ${fb.YS2 ? fb.YS2.toFixed(3) : '-'}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Helix Angle Factor (Y<sub>&beta;</sub>):</td><td style="font-weight:500; text-align:right;">${fb.Ybeta ? fb.Ybeta.toFixed(3) : '-'}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Rim Thickness Factor (Y<sub>B1</sub> / Y<sub>B2</sub>):</td><td style="font-weight:500; text-align:right;">${fb.YB1 ? fb.YB1.toFixed(3) : '-'} / ${fb.YB2 ? fb.YB2.toFixed(3) : '-'}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Reversed Bending Factor (Y<sub>M1</sub> / Y<sub>M2</sub>):</td><td style="font-weight:500; text-align:right; color: ${(YM1 < 1.0 || YM2 < 1.0) ? '#b34d00' : 'inherit'};">${YM1.toFixed(2)} / ${YM2.toFixed(2)}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Life Factor (Y<sub>NT1</sub> / Y<sub>NT2</sub>):</td><td style="font-weight:500; text-align:right;">${fb.YNT1 ? fb.YNT1.toFixed(3) : '-'} / ${fb.YNT2 ? fb.YNT2.toFixed(3) : '-'}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Bending Stress &sigma;<sub>F1</sub> / &sigma;<sub>F2</sub>:</td><td style="font-weight:500; text-align:right;">${resBending.sigma_F1 ? Units.formatNum(resBending.sigma_F1, 'stress', 1) : '-'} / ${resBending.sigma_F2 ? Units.formatNum(resBending.sigma_F2, 'stress', 1) : '-'} ${Units.label('stress')}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Permissible Stress &sigma;<sub>FP1</sub> / &sigma;<sub>FP2</sub>:</td><td style="font-weight:500; text-align:right;">${resBending.sigma_FP1 ? Units.formatNum(resBending.sigma_FP1, 'stress', 1) : '-'} / ${resBending.sigma_FP2 ? Units.formatNum(resBending.sigma_FP2, 'stress', 1) : '-'} ${Units.label('stress')}</td></tr>
                                     ${isVariableLoadActive ? `
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Miner Sum U<sub>F1</sub> / U<sub>F2</sub> (S=1):</td><td style="font-weight:500; text-align:right;">${formatMiner(spectrumSummary.minerF1)} / ${formatMiner(spectrumSummary.minerF2)}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Static Safety S<sub>F,stat</sub> (Peak):</td><td style="font-weight:500; text-align:right;">${spectrumSummary.staticSF1.toFixed(2)} / ${spectrumSummary.staticSF2.toFixed(2)}</td></tr>` : ''}
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Expected Bending Life (G${gA}/G${gB}):</td><td style="font-weight:600; text-align:right; color:#ff800d;">${lifeBendingA.formatted} / ${lifeBendingB.formatted}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Miner Sum U<sub>F1</sub> / U<sub>F2</sub> (S=1):</td><td style="font-weight:500; text-align:right;">${formatMiner(spectrumSummary.minerF1)} / ${formatMiner(spectrumSummary.minerF2)}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Static Safety S<sub>F,stat</sub> (Peak):</td><td style="font-weight:500; text-align:right;">${spectrumSummary.staticSF1.toFixed(2)} / ${spectrumSummary.staticSF2.toFixed(2)}</td></tr>` : ''}
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Expected Bending Life (G${gA}/G${gB}):</td><td style="font-weight:600; text-align:right; color: #1b1f26;">${lifeBendingA.formatted} / ${lifeBendingB.formatted}</td></tr>
                                 </table>
                             </div>
                             <div>
@@ -4498,13 +4502,13 @@ document.addEventListener('DOMContentLoaded', () => {
                                     Flank Fracture (ISO/TS 6336-4)
                                 </div>
                                 <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Case Depth CHD<sub>550</sub> (G${gA}/G${gB}):</td><td style="font-weight:500; text-align:right;">${Units.formatNum(chdA, 'length', 2)} / ${Units.formatNum(chdB, 'length', 2)} ${Units.label('length')}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Surface Hardness (G${gA}/G${gB}):</td><td style="font-weight:500; text-align:right;">${hardA.toFixed(0)} / ${hardB.toFixed(0)} HV</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Core Hardness (G${gA}/G${gB}):</td><td style="font-weight:500; text-align:right;">${coreHardA.toFixed(0)} / ${coreHardB.toFixed(0)} HV</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Hertzian Half-Width b<sub>H</sub>:</td><td style="font-weight:500; text-align:right;">${resTFF1.bH ? Units.format(resTFF1.bH, 'length', 3) : '-'}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Dynamic Contact Stress p<sub>dyn</sub>:</td><td style="font-weight:500; text-align:right;">${resTFF1.pdyn_CP ? Units.format(resTFF1.pdyn_CP, 'stress', 1) : '-'}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Max Exposure A<sub>FF,max</sub> (G${gA}/G${gB}):</td><td style="font-weight:500; text-align:right;">${resTFF1.AFF_max ? resTFF1.AFF_max.toFixed(3) : '-'} / ${resTFF2.AFF_max ? resTFF2.AFF_max.toFixed(3) : '-'}</td></tr>
-                                    <tr><td style="color:#8b949e; padding: 2px 0;">Safety Factor S<sub>FF</sub> (G${gA}/G${gB}):</td><td style="font-weight:600; text-align:right; color: ${sffPass ? '#3fb950' : '#f85149'};">${SFF1.toFixed(2)} / ${SFF2.toFixed(2)}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Case Depth CHD<sub>550</sub> (G${gA}/G${gB}):</td><td style="font-weight:500; text-align:right;">${Units.formatNum(chdA, 'length', 2)} / ${Units.formatNum(chdB, 'length', 2)} ${Units.label('length')}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Surface Hardness (G${gA}/G${gB}):</td><td style="font-weight:500; text-align:right;">${hardA.toFixed(0)} / ${hardB.toFixed(0)} HV</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Core Hardness (G${gA}/G${gB}):</td><td style="font-weight:500; text-align:right;">${coreHardA.toFixed(0)} / ${coreHardB.toFixed(0)} HV</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Hertzian Half-Width b<sub>H</sub>:</td><td style="font-weight:500; text-align:right;">${resTFF1.bH ? Units.format(resTFF1.bH, 'length', 3) : '-'}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Dynamic Contact Stress p<sub>dyn</sub>:</td><td style="font-weight:500; text-align:right;">${resTFF1.pdyn_CP ? Units.format(resTFF1.pdyn_CP, 'stress', 1) : '-'}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Max Exposure A<sub>FF,max</sub> (G${gA}/G${gB}):</td><td style="font-weight:500; text-align:right;">${resTFF1.AFF_max ? resTFF1.AFF_max.toFixed(3) : '-'} / ${resTFF2.AFF_max ? resTFF2.AFF_max.toFixed(3) : '-'}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Safety Factor S<sub>FF</sub> (G${gA}/G${gB}):</td><td style="font-weight:600; text-align:right; color: ${sffPass ? '#15803d' : '#b91c1c'};">${SFF1.toFixed(2)} / ${SFF2.toFixed(2)}</td></tr>
                                 </table>
                             </div>
                         </div>
@@ -4517,7 +4521,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ratingSummaryCardsEl.innerHTML = summaryCardsHTML;
                 } else {
                     ratingSummaryCardsEl.innerHTML = `
-                        <div style="grid-column: 1 / -1; padding: 20px; text-align: center; color: #8b949e; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.15); border-radius: 8px;">
+                        <div style="grid-column: 1 / -1; padding: 20px; text-align: center; color: #4b5563; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.15); border-radius: 8px;">
                             Enter gear parameters (module and teeth numbers) on the Basic Data tab and click <strong>Calculate All</strong> to generate rating safety factors.
                         </div>
                     `;
@@ -4526,7 +4530,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
             console.error('Rating calculation error:', err);
             if (ratingSummaryCardsEl) {
-                ratingSummaryCardsEl.innerHTML = `<div style="color: #f85149; padding: 10px;">Error calculating ISO 6336 rating: ${err.message}</div>`;
+                ratingSummaryCardsEl.innerHTML = `<div style="color: #b91c1c; padding: 10px;">Error calculating ISO 6336 rating: ${err.message}</div>`;
             }
         }
 
@@ -4813,14 +4817,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const renderFbCard = (fb) => `
                 <div class="mod-feedback-card">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                        <strong style="color:#e6edf3;font-size:0.95rem;">${fb.zoneLabel}</strong>
+                        <strong style="color:#1b1f26;font-size:0.95rem;">${fb.zoneLabel}</strong>
                         <span class="mod-badge ${fb.status}">${fb.statusText}</span>
                     </div>
-                    <div style="font-size:0.86rem;color:#c9d1d9;">
-                        Recommended Total Relief: <strong style="color:#3fb950;">${fmtMu1(fb.recommendedUm)}</strong>
+                    <div style="font-size:0.86rem;color:#1b1f26;">
+                        Recommended Total Relief: <strong style="color: #15803d;">${fmtMu1(fb.recommendedUm)}</strong>
                     </div>
-                    <div style="font-size:0.84rem;color:#8b949e;">
-                        Currently Applied: <strong style="color:#ff800d;">${fmtMu1(fb.appliedUm)}</strong>
+                    <div style="font-size:0.84rem;color:#4b5563;">
+                        Currently Applied: <strong style="color: #1b1f26;">${fmtMu1(fb.appliedUm)}</strong>
                         (${fb.g1Role}: ${fmtMu1(fb.appliedG1Um)} + ${fb.g2Role}: ${fmtMu1(fb.appliedG2Um)})
                     </div>
                 </div>
@@ -4840,14 +4844,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 return `
                 <div class="mod-feedback-card">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                        <strong style="color:#e6edf3;font-size:0.95rem;">Helix / Lead Distribution (Misalign: ${fmtMu1(fl.misalignUm)})</strong>
+                        <strong style="color:#1b1f26;font-size:0.95rem;">Helix / Lead Distribution (Misalign: ${fmtMu1(fl.misalignUm)})</strong>
                         <span class="mod-badge ${badgeCls}">${fl.statusText}</span>
                     </div>
-                    <div style="font-size:0.86rem;color:#c9d1d9;">
-                        Recommended: <strong style="color:#3fb950;">${fmtH(fl.optHelix1, res.gear1Label)} | ${fmtH(fl.optHelix2, res.gear2Label)}</strong>
+                    <div style="font-size:0.86rem;color:#1b1f26;">
+                        Recommended: <strong style="color: #15803d;">${fmtH(fl.optHelix1, res.gear1Label)} | ${fmtH(fl.optHelix2, res.gear2Label)}</strong>
                     </div>
-                    <div style="font-size:0.84rem;color:#8b949e;">
-                        Applied: <strong style="color:#ff800d;">${fmtH(fl.helix1, res.gear1Label)} | ${fmtH(fl.helix2, res.gear2Label)}</strong> (K<sub>H&beta;</sub>=${fl.modKHbeta.toFixed(2)}${optKH})
+                    <div style="font-size:0.84rem;color:#4b5563;">
+                        Applied: <strong style="color: #1b1f26;">${fmtH(fl.helix1, res.gear1Label)} | ${fmtH(fl.helix2, res.gear2Label)}</strong> (K<sub>H&beta;</sub>=${fl.modKHbeta.toFixed(2)}${optKH})
                     </div>
                 </div>`;
             };
@@ -4876,20 +4880,20 @@ document.addEventListener('DOMContentLoaded', () => {
             const khBox = sens.helixActive ? `
                         <div class="mod-sens-box">
                             <span class="mod-metric-label">Face Load K<sub>H&beta;</sub> (Min / Mean / Max)</span>
-                            <span class="mod-metric-value" style="color:${sens.khBetaMax <= 1.35 ? '#3fb950' : '#e3b341'};">${sens.khBetaMin.toFixed(2)} / ${sens.khBetaMean.toFixed(2)} / ${sens.khBetaMax.toFixed(2)}</span>
+                            <span class="mod-metric-value" style="color:${sens.khBetaMax <= 1.35 ? '#15803d' : '#b34d00'};">${sens.khBetaMin.toFixed(2)} / ${sens.khBetaMean.toFixed(2)} / ${sens.khBetaMax.toFixed(2)}</span>
                             <span class="mod-metric-sub">Worst: ${sens.khBetaMaxCaseLabel}</span>
                         </div>` : '';
 
             modSensitivityEl.innerHTML = `
                 <div class="mod-sens-card">
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                        <strong style="color:#e6edf3;font-size:0.95rem;">Profile &amp; Helix Modification Sensitivity Analysis (Min / Mean / Max)</strong>
-                        <span style="font-size:0.8rem;color:#8b949e;">Rule: ${tolDesc} &bull; Profile &Delta;C: ${res.gear1Label} ${g1TolStr}, ${res.gear2Label} ${g2TolStr} | Helix &Delta;C<sub>&beta;</sub>: ${res.gear1Label} ${h1TolStr}, ${res.gear2Label} ${h2TolStr}</span>
+                        <strong style="color:#1b1f26;font-size:0.95rem;">Profile &amp; Helix Modification Sensitivity Analysis (Min / Mean / Max)</strong>
+                        <span style="font-size:0.8rem;color:#4b5563;">Rule: ${tolDesc} &bull; Profile &Delta;C: ${res.gear1Label} ${g1TolStr}, ${res.gear2Label} ${g2TolStr} | Helix &Delta;C<sub>&beta;</sub>: ${res.gear1Label} ${h1TolStr}, ${res.gear2Label} ${h2TolStr}</span>
                     </div>
                     <div class="mod-sens-grid">
                         <div class="mod-sens-box">
                             <span class="mod-metric-label">Min Peak-to-Peak STE (Best Case)</span>
-                            <span class="mod-metric-value" style="color:#3fb950;">${fmtMu2(sens.stePPMin)}</span>
+                            <span class="mod-metric-value" style="color: #15803d;">${fmtMu2(sens.stePPMin)}</span>
                             <span class="mod-metric-sub">${sens.stePPMinArcsec.toFixed(1)} arcsec &bull; ${sens.minCaseLabel}</span>
                         </div>
                         <div class="mod-sens-box">
@@ -4899,7 +4903,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                         <div class="mod-sens-box">
                             <span class="mod-metric-label">Max Peak-to-Peak STE (Worst Case)</span>
-                            <span class="mod-metric-value" style="color:#e3b341;">${fmtMu2(sens.stePPMax)}</span>
+                            <span class="mod-metric-value" style="color: #a16207;">${fmtMu2(sens.stePPMax)}</span>
                             <span class="mod-metric-sub">${sens.stePPMaxArcsec.toFixed(1)} arcsec &bull; ${sens.maxCaseLabel}</span>
                         </div>
                         ${khBox}
@@ -4915,7 +4919,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (ac) {
                 const dbVal = ac.nvhChangeDb || 0;
                 const dbStr = `${dbVal > 0.05 ? '+' : ''}${dbVal.toFixed(1)} dB(A)`;
-                const dbColor = dbVal <= -0.1 ? '#3fb950' : (dbVal >= 0.1 ? '#f85149' : '#c9d1d9');
+                const dbColor = dbVal <= -0.1 ? '#15803d' : (dbVal >= 0.1 ? '#b91c1c' : '#1b1f26');
                 const h1 = ac.harmonics && ac.harmonics[0] ? Units.formatNum(ac.harmonics[0].ampUm, 'micro', 1) : '--';
                 const h2 = ac.harmonics && ac.harmonics[1] ? Units.formatNum(ac.harmonics[1].ampUm, 'micro', 1) : '--';
                 const h3 = ac.harmonics && ac.harmonics[2] ? Units.formatNum(ac.harmonics[2].ampUm, 'micro', 1) : '--';
@@ -4934,19 +4938,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div class="mod-metric-card">
                     <span class="mod-metric-label">Peak-to-Peak STE (Current Modified)</span>
-                    <span class="mod-metric-value" style="color:${s.steReductionPct >= 0 ? '#3fb950' : '#f85149'};">${fmtMu2(s.modStePP)}</span>
+                    <span class="mod-metric-value" style="color:${s.steReductionPct >= 0 ? '#15803d' : '#b91c1c'};">${fmtMu2(s.modStePP)}</span>
                     <span class="mod-metric-sub">${s.modStePPArcsec.toFixed(1)} arcsec (${s.steReductionPct >= 0 ? '-' : '+'}${Math.abs(s.steReductionPct).toFixed(1)}% vs. unmod.)</span>
                 </div>
                 <div class="mod-metric-card">
                     <span class="mod-metric-label">Peak-to-Peak STE (Coupled Optimal)</span>
-                    <span class="mod-metric-value" style="color:#3fb950;">${fmtMu2(s.optStePP)}</span>
+                    <span class="mod-metric-value" style="color: #15803d;">${fmtMu2(s.optStePP)}</span>
                     <span class="mod-metric-sub">${s.optStePPArcsec.toFixed(1)} arcsec (-${s.optReductionPct.toFixed(1)}% possible)</span>
                 </div>
                 ${acCard}
                 ${res.faceLoad ? `
                 <div class="mod-metric-card">
                     <span class="mod-metric-label">Face Load Factor K<sub>H&beta;</sub> (2.5D Slice)</span>
-                    <span class="mod-metric-value" style="color:${res.faceLoad.modKHbeta <= 1.25 ? '#3fb950' : (res.faceLoad.modKHbeta <= 1.45 ? '#e3b341' : '#f85149')};">${res.faceLoad.modKHbeta.toFixed(2)} <span style="font-size:0.8rem;font-weight:400;color:#8b949e;">(${res.faceLoad.modContactPct.toFixed(0)}% contact)</span></span>
+                    <span class="mod-metric-value" style="color:${res.faceLoad.modKHbeta <= 1.25 ? '#15803d' : (res.faceLoad.modKHbeta <= 1.45 ? '#b34d00' : '#b91c1c')};">${res.faceLoad.modKHbeta.toFixed(2)} <span style="font-size:0.8rem;font-weight:400;color:#4b5563;">(${res.faceLoad.modContactPct.toFixed(0)}% contact)</span></span>
                     <span class="mod-metric-sub">Unmod: ${res.faceLoad.baseKHbeta.toFixed(2)} &bull; Misalign: ${fmtMu1(res.faceLoad.misalignUm)} &bull; Rec Slope/Crown: ${Units.formatNum(res.faceLoad.recHelixSlopeUm, 'micro', 1)} / ${fmtMu1(res.faceLoad.recHelixCrownUm)}</span>
                 </div>` : ''}
                 <div class="mod-metric-card">
@@ -4963,7 +4967,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (modPlotsEl && typeof buildModificationsPlotsHTML === 'function') {
-            modPlotsEl.innerHTML = buildModificationsPlotsHTML(res, { theme: 'dark', width: 720, height: 340 });
+            modPlotsEl.innerHTML = buildModificationsPlotsHTML(res, { theme: 'drafting', width: 720, height: 340 });
             modPlotsEl.querySelectorAll('.mod-plot-svg-wrap').forEach(w => attachMfgSvgZoomPan(w));
         }
     }
@@ -5009,16 +5013,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const ac = r.acoustics || { meshFreqHz: 0, nvhChangeDb: 0 };
             const dbVal = ac.nvhChangeDb || 0;
             const dbStr = `${dbVal > 0.05 ? '+' : ''}${dbVal.toFixed(1)} dB(A)`;
-            const dbColor = dbVal <= -0.1 ? '#3fb950' : (dbVal >= 0.1 ? '#f85149' : '#c9d1d9');
+            const dbColor = dbVal <= -0.1 ? '#15803d' : (dbVal >= 0.1 ? '#b91c1c' : '#1b1f26');
             const sens = r.sensitivity;
             const sensStr = sens ? `${Units.formatNum(sens.stePPMin, 'micro', 1)}&ndash;${Units.formatNum(sens.stePPMax, 'micro', 1)} ${muLbl}` : '--';
             return `
                 <tr class="mod-sys-row ${isSel ? 'active' : ''}" data-mesh-id="${r.meshId}">
-                    <td><strong style="color:${isSel ? '#ff800d' : '#e6edf3'};">${r.meshTitle}</strong></td>
+                    <td><strong style="color:${isSel ? '#b34d00' : '#1b1f26'};">${r.meshTitle}</strong></td>
                     <td>${ac.meshFreqHz > 0 ? `${ac.meshFreqHz.toFixed(1)} Hz` : '--'}</td>
                     <td>${fmtMu2(r.summary.baseStePP)}</td>
-                    <td style="color:${r.summary.steReductionPct >= 0 ? '#3fb950' : '#f85149'};font-weight:600;">${fmtMu2(r.summary.modStePP)}</td>
-                    <td style="color:#3fb950;">${fmtMu2(r.summary.optStePP)}</td>
+                    <td style="color:${r.summary.steReductionPct >= 0 ? '#15803d' : '#b91c1c'};font-weight:600;">${fmtMu2(r.summary.modStePP)}</td>
+                    <td style="color: #15803d;">${fmtMu2(r.summary.optStePP)}</td>
                     <td style="color:${dbColor};font-weight:600;">${dbStr}</td>
                     <td>${sensStr}</td>
                 </tr>
@@ -5030,8 +5034,8 @@ document.addEventListener('DOMContentLoaded', () => {
         modSystemOverviewEl.innerHTML = `
             <div class="mod-sys-card">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                    <strong style="color:#e6edf3;font-size:0.95rem;">${sysRes.isMultiMesh ? 'Coupled Multi-Mesh System Summary' : 'System NVH &amp; STE Summary'}</strong>
-                    <span style="font-size:0.8rem;color:#8b949e;">Objective: <strong style="color:#ff800d;">${sysRes.objectiveLabel}</strong> &bull; Input Speed: ${sysRes.inputSpeedRpm.toFixed(0)} RPM &bull; System RMS STE: ${fmtMu2(ss.rmsModStePP)} (Opt: ${fmtMu2(ss.rmsOptStePP)})</span>
+                    <strong style="color:#1b1f26;font-size:0.95rem;">${sysRes.isMultiMesh ? 'Coupled Multi-Mesh System Summary' : 'System NVH &amp; STE Summary'}</strong>
+                    <span style="font-size:0.8rem;color:#4b5563;">Objective: <strong style="color: #1b1f26;">${sysRes.objectiveLabel}</strong> &bull; Input Speed: ${sysRes.inputSpeedRpm.toFixed(0)} RPM &bull; System RMS STE: ${fmtMu2(ss.rmsModStePP)} (Opt: ${fmtMu2(ss.rmsOptStePP)})</span>
                 </div>
                 <table class="mod-sys-table">
                     <thead>
@@ -5424,9 +5428,9 @@ document.addEventListener('DOMContentLoaded', () => {
             delete mfgRolloutCache[i];
             if (summaryEl) summaryEl.innerHTML = '';
             if (warnEl) warnEl.classList.add('hidden');
-            if (wrap) wrap.innerHTML = '<span style="color: #8b949e; font-style: italic;">Run Calculate All first.</span>';
-            if (wrap2d) wrap2d.innerHTML = '<span style="color: #8b949e; font-style: italic;">Run Calculate All first.</span>';
-            if (wrapCut) wrapCut.innerHTML = '<span style="color: #8b949e; font-style: italic;">Run Calculate All first.</span>';
+            if (wrap) wrap.innerHTML = '<span style="color: #4b5563; font-style: italic;">Run Calculate All first.</span>';
+            if (wrap2d) wrap2d.innerHTML = '<span style="color: #4b5563; font-style: italic;">Run Calculate All first.</span>';
+            if (wrapCut) wrapCut.innerHTML = '<span style="color: #4b5563; font-style: italic;">Run Calculate All first.</span>';
             return;
         }
 
@@ -5551,9 +5555,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const data = buildMfgGearInput(i, gObj.label);
             if (!data) {
-                if (tableWrap) tableWrap.innerHTML = '<span style="color: #8b949e; font-style: italic;">Run Calculate All first.</span>';
-                if (profWrap) profWrap.innerHTML = '<span style="color: #8b949e; font-style: italic;">Run Calculate All first.</span>';
-                if (helixWrap) helixWrap.innerHTML = '<span style="color: #8b949e; font-style: italic;">Run Calculate All first.</span>';
+                if (tableWrap) tableWrap.innerHTML = '<span style="color: #4b5563; font-style: italic;">Run Calculate All first.</span>';
+                if (profWrap) profWrap.innerHTML = '<span style="color: #4b5563; font-style: italic;">Run Calculate All first.</span>';
+                if (helixWrap) helixWrap.innerHTML = '<span style="color: #4b5563; font-style: italic;">Run Calculate All first.</span>';
                 delete mfgChartCache[i];
                 return;
             }
@@ -5978,7 +5982,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (resBar) {
             const chip = (lbl, tgt, rec) => {
                 const diff = Math.abs(rec - tgt);
-                const col = diff <= Math.max(0.5, tgt * 0.08) ? '#3fb950' : (diff <= Math.max(1.5, tgt * 0.2) ? '#e3b341' : '#f85149');
+                const col = diff <= Math.max(0.5, tgt * 0.08) ? '#15803d' : (diff <= Math.max(1.5, tgt * 0.2) ? '#b34d00' : '#b91c1c');
                 return `<span><strong>${lbl}:</strong> ${fmtUm(tgt)} &rarr; <span style="color:${col};font-weight:600;">${fmtUm(rec)} ${microUnit}</span></span>`;
             };
             resBar.innerHTML = [
@@ -6190,7 +6194,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const key = meshSel.value;
         const res = inspTEResultsByMesh[key];
         if (!res) {
-            wrap.innerHTML = '<p style="color:#8b949e;font-style:italic;margin:0;">Click <strong>Run TE Analysis</strong> to compute hunting-cycle loaded and unloaded transmission error.</p>';
+            wrap.innerHTML = '<p style="color:#4b5563;font-style:italic;margin:0;">Click <strong>Run TE Analysis</strong> to compute hunting-cycle loaded and unloaded transmission error.</p>';
             return;
         }
         if (!res.success) {
@@ -6210,7 +6214,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const tableHtml = `
             ${truncNote}
-            <div style="font-size:0.82rem;color:#8b949e;margin-bottom:6px;">
+            <div style="font-size:0.82rem;color:#4b5563;margin-bottom:6px;">
                 Active Flanks: <strong>${res.gear1Label} (${res.flank1})</strong> &rarr; <strong>${res.gear2Label} (${res.flank2})</strong>
                 &bull; Evaluated: <strong>${res.cycle.numMeshes}</strong> meshes &times; ${res.cycle.stepsPerMesh} steps/mesh
                 &bull; ISO f<sub>ma</sub> replaced: <strong>${res.replaceFma ? 'Yes' : 'No'}</strong>

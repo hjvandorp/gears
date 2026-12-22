@@ -2276,26 +2276,27 @@
             return '<div style="padding: 12px; color: #8b949e; font-style: italic;">Run Transmission Error Analysis to generate plots.</div>';
         }
 
-        const isLight = options.theme === 'light';
+        const isLight = options.theme !== 'dark';
+        const isReport = options.theme === 'light';
         const W = options.width || 560;
         const H = options.height || 235;
 
         const c = isLight ? {
-            bg: '#ffffff', plotBg: '#f8fafc', border: '#cbd5e1', grid: '#e2e8f0',
-            axisText: '#334155', titleText: '#0f172a', mutedText: '#64748b',
-            baseLine: '#94a3b8', modLine: '#2563eb', optLine: '#16a34a',
-            bandFill: 'rgba(37, 99, 235, 0.16)', bandStroke: 'rgba(37, 99, 235, 0.45)',
-            lsrSelf: '#2563eb', lsrAdj: '#94a3b8',
-            g1Line: '#0284c7', g2Line: '#dc2626',
-            markerLine: '#cbd5e1', markerC: '#16a34a'
+            bg: isReport ? '#ffffff' : '#edf0f3', plotBg: isReport ? '#f8fafc' : '#e5e8ec', border: '#aab2bd', grid: '#cfd6df',
+            axisText: '#334155', titleText: '#1b1f26', mutedText: '#4b5563',
+            baseLine: '#64748b', modLine: '#e87000', optLine: '#15803d',
+            bandFill: 'rgba(255, 128, 13, 0.20)', bandStroke: 'rgba(217, 101, 0, 0.55)',
+            lsrSelf: '#e87000', lsrAdj: '#64748b',
+            g1Line: '#e87000', g2Line: '#334155',
+            markerLine: '#8b95a5', markerC: '#15803d'
         } : {
-            bg: '#0d1117', plotBg: '#0d1117', border: '#30363d', grid: '#21262d',
-            axisText: '#8b949e', titleText: '#e6edf3', mutedText: '#8b949e',
-            baseLine: '#8b949e', modLine: '#58a6ff', optLine: '#3fb950',
-            bandFill: 'rgba(88, 166, 255, 0.18)', bandStroke: 'rgba(88, 166, 255, 0.5)',
-            lsrSelf: '#58a6ff', lsrAdj: '#6e7681',
-            g1Line: '#38bdf8', g2Line: '#f85149',
-            markerLine: '#30363d', markerC: '#3fb950'
+            bg: '#2c313a', plotBg: '#232830', border: '#4b5563', grid: '#373e47',
+            axisText: '#cbd5e1', titleText: '#f1f5f9', mutedText: '#94a3b8',
+            baseLine: '#94a3b8', modLine: '#ff800d', optLine: '#3fb950',
+            bandFill: 'rgba(255, 128, 13, 0.20)', bandStroke: 'rgba(255, 128, 13, 0.55)',
+            lsrSelf: '#ff800d', lsrAdj: '#6e7681',
+            g1Line: '#ff800d', g2Line: '#cbd5e1',
+            markerLine: '#4b5563', markerC: '#3fb950'
         };
 
         const pad = { top: 34, right: 20, bottom: 38, left: 54 };
@@ -2343,7 +2344,7 @@
             return `
                 <div style="background:${c.bg};border:1px solid ${c.border};border-radius:8px;padding:12px 12px 8px;">
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-                        <span style="font-size:${isLight ? '12px' : '13.5px'};font-weight:600;color:${c.titleText};">${title}</span>
+                        <span style="font-size:${isReport ? '12px' : '13.5px'};font-weight:600;color:${c.titleText};">${title}</span>
                         <div style="display:flex;gap:10px;flex-wrap:wrap;">${legendHTML}</div>
                     </div>
                     <div class="mfg-chart-wrap mod-plot-svg-wrap" style="min-height:0;">
@@ -2629,7 +2630,7 @@
             );
         }
 
-        const gridClassOrStyle = isLight
+        const gridClassOrStyle = isReport
             ? 'style="display:grid;grid-template-columns:repeat(auto-fit, minmax(420px, 1fr));gap:14px;"'
             : 'class="mod-plots-grid"';
 

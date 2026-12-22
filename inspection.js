@@ -1505,23 +1505,23 @@
             for (let i = 0; i <= 4; i++) {
                 const yv = yMin + (i / 4) * dy;
                 const yy = sy(yv);
-                grid += `<line x1="${pad.left}" y1="${yy.toFixed(1)}" x2="${pad.left + pw}" y2="${yy.toFixed(1)}" stroke="#21262d" stroke-width="1"/>`;
-                grid += `<text x="${(pad.left - 8).toFixed(1)}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-size="10.2" fill="#8b949e">${yv.toFixed(1)}</text>`;
+                grid += `<line x1="${pad.left}" y1="${yy.toFixed(1)}" x2="${pad.left + pw}" y2="${yy.toFixed(1)}" stroke="#d2d7df" stroke-width="1"/>`;
+                grid += `<text x="${(pad.left - 8).toFixed(1)}" y="${(yy + 3.5).toFixed(1)}" text-anchor="end" font-size="10.2" fill="#4b5563">${yv.toFixed(1)}</text>`;
             }
             if (Array.isArray(xTicksOpt) && xTicksOpt.length > 0) {
                 xTicksOpt.forEach(t => {
                     const xv = (typeof t === 'object') ? t.val : t;
                     const lbl = (typeof t === 'object') ? t.label : String(t);
                     const xx = sx(xv);
-                    grid += `<line x1="${xx.toFixed(1)}" y1="${pad.top}" x2="${xx.toFixed(1)}" y2="${pad.top + ph}" stroke="#21262d" stroke-width="1"/>`;
-                    grid += `<text x="${xx.toFixed(1)}" y="${(pad.top + ph + 16).toFixed(1)}" text-anchor="middle" font-size="10.2" fill="#8b949e">${lbl}</text>`;
+                    grid += `<line x1="${xx.toFixed(1)}" y1="${pad.top}" x2="${xx.toFixed(1)}" y2="${pad.top + ph}" stroke="#d2d7df" stroke-width="1"/>`;
+                    grid += `<text x="${xx.toFixed(1)}" y="${(pad.top + ph + 16).toFixed(1)}" text-anchor="middle" font-size="10.2" fill="#4b5563">${lbl}</text>`;
                 });
             } else {
                 for (let i = 0; i <= 5; i++) {
                     const xv = xMin + (i / 5) * dx;
                     const xx = sx(xv);
-                    grid += `<line x1="${xx.toFixed(1)}" y1="${pad.top}" x2="${xx.toFixed(1)}" y2="${pad.top + ph}" stroke="#21262d" stroke-width="1"/>`;
-                    grid += `<text x="${xx.toFixed(1)}" y="${(pad.top + ph + 16).toFixed(1)}" text-anchor="middle" font-size="10.2" fill="#8b949e">${xv.toFixed(1)}</text>`;
+                    grid += `<line x1="${xx.toFixed(1)}" y1="${pad.top}" x2="${xx.toFixed(1)}" y2="${pad.top + ph}" stroke="#d2d7df" stroke-width="1"/>`;
+                    grid += `<text x="${xx.toFixed(1)}" y="${(pad.top + ph + 16).toFixed(1)}" text-anchor="middle" font-size="10.2" fill="#4b5563">${xv.toFixed(1)}</text>`;
                 }
             }
 
@@ -1535,20 +1535,20 @@
                     ly += 14;
                 }
                 legSvg += `<line x1="${lx}" y1="${ly}" x2="${lx + 15}" y2="${ly}" stroke="${it.color}" stroke-width="2.2" ${it.dash ? 'stroke-dasharray="4,2"' : ''}/>`;
-                legSvg += `<text x="${lx + 20}" y="${ly + 3.5}" font-size="9.8" fill="#c9d1d9">${it.label}</text>`;
+                legSvg += `<text x="${lx + 20}" y="${ly + 3.5}" font-size="9.8" fill="#1b1f26">${it.label}</text>`;
                 lx += itemW;
             });
 
             return `
                 <div class="mfg-chart-wrap insp-te-plot-card">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%;height:auto;display:block;font-family:system-ui,-apple-system,sans-serif;background:#0d1117;">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%;height:auto;display:block;font-family:system-ui,-apple-system,sans-serif;background:#d7dce2;">
                         <text x="${pad.left}" y="16" font-size="12.2" font-weight="700" fill="#e6edf3">${title}</text>
                         ${legSvg}
-                        <rect x="${pad.left}" y="${pad.top}" width="${pw}" height="${ph}" fill="#010409" stroke="#30363d" stroke-width="1"/>
+                        <rect x="${pad.left}" y="${pad.top}" width="${pw}" height="${ph}" fill="#010409" stroke="#aab2bd" stroke-width="1"/>
                         ${grid}
                         ${drawBody(sx, sy)}
-                        <text x="${pad.left + pw / 2}" y="${H - 8}" text-anchor="middle" font-size="10.8" fill="#8b949e">${xLabel}</text>
-                        <text x="16" y="${pad.top + ph / 2}" text-anchor="middle" font-size="10.8" fill="#8b949e" transform="rotate(-90 16 ${pad.top + ph / 2})">${yLabel}</text>
+                        <text x="${pad.left + pw / 2}" y="${H - 8}" text-anchor="middle" font-size="10.8" fill="#4b5563">${xLabel}</text>
+                        <text x="16" y="${pad.top + ph / 2}" text-anchor="middle" font-size="10.8" fill="#4b5563" transform="rotate(-90 16 ${pad.top + ph / 2})">${yLabel}</text>
                     </svg>
                 </div>
             `;
@@ -1639,7 +1639,7 @@
         const plot3 = makePlot(
             '3. Single Mesh Cycle (Design vs. Mean & Worst Mesh)',
             [
-                { label: 'Design Loaded', color: '#8b949e', dash: true },
+                { label: 'Design Loaded', color: '#4b5563', dash: true },
                 { label: 'Loaded Mean', color: '#58a6ff' },
                 { label: `Loaded Worst (#${sm.worstLoadedMeshNum || 1})`, color: '#f85149' },
                 { label: 'Design Unloaded', color: '#a371f7', dash: true },
@@ -1649,7 +1649,7 @@
             'Mesh Phase (fraction of base pitch)', `TE (${u.microUnit})`,
             0, 1, sMin - sPad, sMax + sPad,
             (sx, sy) => `
-                <path d="${poly(smDesL, sx, sy)}" fill="none" stroke="#8b949e" stroke-width="1.4" stroke-dasharray="4,3"/>
+                <path d="${poly(smDesL, sx, sy)}" fill="none" stroke="#4b5563" stroke-width="1.4" stroke-dasharray="4,3"/>
                 <path d="${poly(smInsL, sx, sy)}" fill="none" stroke="#58a6ff" stroke-width="2.0"/>
                 ${smWstL.length ? `<path d="${poly(smWstL, sx, sy)}" fill="none" stroke="#f85149" stroke-width="1.6" opacity="0.9"/>` : ''}
                 <path d="${poly(smDesU, sx, sy)}" fill="none" stroke="#a371f7" stroke-width="1.3" stroke-dasharray="3,2"/>
@@ -1678,9 +1678,9 @@
                 let s = '';
                 for (let h = 1; h <= maxOrder; h++) {
                     const xh = sx(h);
-                    s += `<line x1="${xh.toFixed(1)}" y1="${sy(0).toFixed(1)}" x2="${xh.toFixed(1)}" y2="${sy(maxAmp * 1.15).toFixed(1)}" stroke="#30363d" stroke-width="1" stroke-dasharray="3,2"/>`;
+                    s += `<line x1="${xh.toFixed(1)}" y1="${sy(0).toFixed(1)}" x2="${xh.toFixed(1)}" y2="${sy(maxAmp * 1.15).toFixed(1)}" stroke="#aab2bd" stroke-width="1" stroke-dasharray="3,2"/>`;
                     if (h < maxOrder) {
-                        s += `<text x="${xh.toFixed(1)}" y="${(sy(maxAmp * 1.15) + 10).toFixed(1)}" text-anchor="middle" font-size="8.4" fill="#8b949e">${h}xGMF</text>`;
+                        s += `<text x="${xh.toFixed(1)}" y="${(sy(maxAmp * 1.15) + 10).toFixed(1)}" text-anchor="middle" font-size="8.4" fill="#4b5563">${h}xGMF</text>`;
                     }
                 }
                 const y0 = sy(0);
@@ -1816,7 +1816,7 @@
                     </div>
                     <div id="insp-prof-warn-${F}-${i}" class="insp-warn-box hidden"></div>
                     <div id="insp-prof-svg-${F}-${i}" class="mfg-chart-wrap" style="min-height:200px;">
-                        <span style="color:#8b949e;font-style:italic;">Run Calculate All to initialize chart.</span>
+                        <span style="color:#4b5563;font-style:italic;">Run Calculate All to initialize chart.</span>
                     </div>
                     <div class="mfg-chart-actions" style="justify-content:flex-end;">
                         <button type="button" class="action-btn" id="insp-prof-png-${F}-${i}">Export PNG</button>
@@ -1893,7 +1893,7 @@
                     </div>
                     <div id="insp-hel-warn-${F}-${i}" class="insp-warn-box hidden"></div>
                     <div id="insp-hel-svg-${F}-${i}" class="mfg-chart-wrap" style="min-height:200px;">
-                        <span style="color:#8b949e;font-style:italic;">Run Calculate All to initialize chart.</span>
+                        <span style="color:#4b5563;font-style:italic;">Run Calculate All to initialize chart.</span>
                     </div>
                     <div class="mfg-chart-actions" style="justify-content:flex-end;">
                         <button type="button" class="action-btn" id="insp-hel-png-${F}-${i}">Export PNG</button>
@@ -1927,7 +1927,7 @@
                         </td>
                         <td><input type="number" id="insp-pr-hAmp-${n}-${i}" min="0" max="100" step="5" value="${h.relAmp}"></td>
                         <td><input type="number" id="insp-pr-hPhi-${n}-${i}" min="0" max="360" step="5" value="${h.phaseDeg}"></td>
-                        <td id="insp-pr-hInfo-${n}-${i}" style="color:#8b949e;font-size:0.73rem;">--</td>
+                        <td id="insp-pr-hInfo-${n}-${i}" style="color:#4b5563;font-size:0.73rem;">--</td>
                     </tr>
                 `;
             });
@@ -1954,7 +1954,7 @@
                         <div class="insp-subpanel-title">
                             <span>Pitch (f<sub>p</sub>, F<sub>p</sub>) &amp; Runout (F<sub>r</sub>)</span>
                             <div style="display:flex;gap:6px;align-items:center;">
-                                <span style="font-size:0.74rem;color:#8b949e;">Seed:</span>
+                                <span style="font-size:0.74rem;color:#4b5563;">Seed:</span>
                                 <input type="number" id="insp-pr-seed-${i}" min="1" step="1" value="${100 + i}" style="width:62px;padding:3px 5px;font-size:0.76rem;">
                                 <button type="button" class="insp-mini-btn" id="insp-pr-reroll-${i}">Re-roll</button>
                             </div>
@@ -1990,17 +1990,17 @@
                                         Type
                                         <span class="insp-infotip-trigger" tabindex="0">&#8505;
                                             <span class="insp-infotip-box">
-                                                <div style="font-weight:700;font-size:0.81rem;color:#ff800d;margin-bottom:7px;border-bottom:1px solid #3a3e46;padding-bottom:4px;">
+                                                <div style="font-weight:700;font-size:0.81rem;color: #b34d00;margin-bottom:7px;border-bottom:1px solid #aab2bd;padding-bottom:4px;">
                                                     Harmonic Error Types
                                                 </div>
                                                 <div style="margin-bottom:6px;">
-                                                    <strong style="color:#e6edf3;">Eccentric (rigid):</strong> Rigid sideways shift of the gear axis (normally Order 1). Produces both radial runout and a 90&deg;-shifted tangential pitch wave (F<sub>p</sub> &approx; F<sub>r</sub> / cos&alpha;, L/R shifted by 2&alpha;). Order-1 eccentricity also automatically drives the eccentricity part of profile slope variation v<sub>H&alpha;</sub>.
+                                                    <strong style="color:#1b1f26;">Eccentric (rigid):</strong> Rigid sideways shift of the gear axis (normally Order 1). Produces both radial runout and a 90&deg;-shifted tangential pitch wave (F<sub>p</sub> &approx; F<sub>r</sub> / cos&alpha;, L/R shifted by 2&alpha;). Order-1 eccentricity also automatically drives the eccentricity part of profile slope variation v<sub>H&alpha;</sub>.
                                                 </div>
                                                 <div style="margin-bottom:6px;">
-                                                    <strong style="color:#e6edf3;">Distortion (radial):</strong> Heat-treatment or chucking lobing (Orders 2&ndash;4). Mostly radial out-of-roundness with a small coupled tangential component (1/n). Contributes to F<sub>r</sub> and shifts Left/Right pitch curves in opposite directions without Order-1 v<sub>H&alpha;</sub> coupling.
+                                                    <strong style="color:#1b1f26;">Distortion (radial):</strong> Heat-treatment or chucking lobing (Orders 2&ndash;4). Mostly radial out-of-roundness with a small coupled tangential component (1/n). Contributes to F<sub>r</sub> and shifts Left/Right pitch curves in opposite directions without Order-1 v<sub>H&alpha;</sub> coupling.
                                                 </div>
                                                 <div>
-                                                    <strong style="color:#e6edf3;">Indexing (tangential):</strong> Pure tooth-spacing error (e.g. index plate error). Moves both flanks in the same tangential direction, increasing F<sub>p</sub> while producing zero runout (F<sub>r</sub> = 0). Use when F<sub>p</sub> is larger than F<sub>r</sub> / cos&alpha;.
+                                                    <strong style="color:#1b1f26;">Indexing (tangential):</strong> Pure tooth-spacing error (e.g. index plate error). Moves both flanks in the same tangential direction, increasing F<sub>p</sub> while producing zero runout (F<sub>r</sub> = 0). Use when F<sub>p</sub> is larger than F<sub>r</sub> / cos&alpha;.
                                                 </div>
                                             </span>
                                         </span>

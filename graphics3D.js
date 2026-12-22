@@ -51,14 +51,14 @@ function _drawGear3D(canvas, points, geom, b, beta, di, holePattern) {
     state.gearSource = { points, b, beta, geom, di, holePattern };
     const geometry = _generateGearGeometry(points, b, beta, geom, di, holePattern, { quality: 'display' });
     const gearColorMap = {
-        1: 0x3498db, // Steel Blue (Gear 1)
-        2: 0xe67e22, // Orange / Bronze (Gear 2)
-        3: 0x9b59b6, // Purple (Gear 3)
-        4: 0x2ecc71  // Emerald Green (Gear 4)
+        1: 0x525b66,
+        2: 0x525b66,
+        3: 0x525b66,
+        4: 0x525b66
     };
     const gearIdxMatch = id && id.match(/(\d+)$/);
     const gearIdx = gearIdxMatch ? parseInt(gearIdxMatch[1], 10) : 0;
-    const gearColor = gearColorMap[gearIdx] || 0x95a5a6;
+    const gearColor = gearColorMap[gearIdx] || 0x525b66;
 
     const material = new THREE.MeshPhongMaterial({
         color: gearColor,
@@ -97,7 +97,7 @@ function _drawGear3D(canvas, points, geom, b, beta, di, holePattern) {
 function _init3DScene(canvas) {
     const id = canvas.id;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x1c1e22);
+    scene.background = new THREE.Color(0xd0d5dd);
 
     const camera = new THREE.PerspectiveCamera(45, canvas.width / canvas.height, 0.1, 10000);
 
@@ -168,19 +168,19 @@ function _init3DScene(canvas) {
         reset3DView(id);
     });
 
-    // Lighting (balanced for matte charcoal background)
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
+    // Lighting (balanced for matte drafting slate background)
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
     scene.add(ambientLight);
     
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x3a3e46, 0.65);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x475569, 0.45);
     hemiLight.position.set(0, 500, 0);
     scene.add(hemiLight);
 
-    const mainLight = new THREE.DirectionalLight(0xffffff, 0.85);
+    const mainLight = new THREE.DirectionalLight(0xffffff, 0.7);
     mainLight.position.set(200, 300, 200);
     scene.add(mainLight);
 
-    const fillLight = new THREE.PointLight(0xffffff, 0.45);
+    const fillLight = new THREE.PointLight(0xffffff, 0.25);
     fillLight.position.set(-200, -100, 100);
     scene.add(fillLight);
 
@@ -732,10 +732,10 @@ function _drawFullAssembly3D(canvas) {
     state.assemblyGearSources = {};
 
     const colorMap = {
-        1: 0x3498db, // Steel Blue
-        2: 0xe67e22, // Orange / Bronze
-        3: 0x9b59b6, // Purple
-        4: 0x2ecc71  // Emerald Green
+        1: 0x525b66,
+        2: 0x525b66,
+        3: 0x525b66,
+        4: 0x525b66
     };
 
     gearInstances.forEach(inst => {

@@ -520,6 +520,25 @@ function calculateMeshContactParameters(awMin, awMax, mn, alpha_t, beta, db1, db
 
     const epsMean = 0.5 * (epsMin + epsMax);
 
+    // Exact nominal HPSTC / LPSTC at nominal center distance and nominal tip diameters
+    const awNom = 0.5 * (awMin + awMax);
+    const da1Nom = 0.5 * (da1Min + da1Max);
+    const da2Nom = 0.5 * (da2Min + da2Max);
+    let hpstc1Nom = 0.5 * (hpstc1Min + hpstc1Max);
+    let lpstc1Nom = 0.5 * (lpstc1Min + lpstc1Max);
+    let hpstc2Nom = 0.5 * (hpstc2Min + hpstc2Max);
+    let lpstc2Nom = 0.5 * (lpstc2Min + lpstc2Max);
+    const awNomRes = calculateWorkingTransversePressureAngle(z1, z2, mn, alpha_t, awNom, Math.abs(beta));
+    if (awNomRes.success) {
+        const loaNomRes = calculateLineOfActionDistances(awNom, awNomRes.value, db1, db2, da1Nom, da2Nom, p_bt, z2);
+        if (loaNomRes.success && loaNomRes.diameters) {
+            hpstc1Nom = loaNomRes.diameters.hpstc1;
+            lpstc1Nom = loaNomRes.diameters.lpstc1;
+            hpstc2Nom = loaNomRes.diameters.hpstc2;
+            lpstc2Nom = loaNomRes.diameters.lpstc2;
+        }
+    }
+
     // Effective (working) facewidth b_w = min(b_A, b_B) across facewidth tolerances
     const validBw = !isNaN(b1Min) && !isNaN(b1Max) && !isNaN(b2Min) && !isNaN(b2Max) && b1Max > 0 && b2Max > 0;
     const bwMin = validBw ? Math.max(0, Math.min(b1Min, b2Min)) : 0;
@@ -556,17 +575,21 @@ function calculateMeshContactParameters(awMin, awMax, mn, alpha_t, beta, db1, db
         isDoubleToothContact: epsMax > 2.0,
         gear1: {
             hpstcMin: hpstc1Min,
+            hpstcNom: hpstc1Nom,
             hpstcMean: 0.5 * (hpstc1Min + hpstc1Max),
             hpstcMax: hpstc1Max,
             lpstcMin: lpstc1Min,
+            lpstcNom: lpstc1Nom,
             lpstcMean: 0.5 * (lpstc1Min + lpstc1Max),
             lpstcMax: lpstc1Max
         },
         gear2: {
             hpstcMin: hpstc2Min,
+            hpstcNom: hpstc2Nom,
             hpstcMean: 0.5 * (hpstc2Min + hpstc2Max),
             hpstcMax: hpstc2Max,
             lpstcMin: lpstc2Min,
+            lpstcNom: lpstc2Nom,
             lpstcMean: 0.5 * (lpstc2Min + lpstc2Max),
             lpstcMax: lpstc2Max
         }
@@ -758,47 +781,47 @@ function buildSlidingPlotsHTML(entry, options = {}) {
         return '<div style="padding: 12px; color: #8b949e; font-style: italic;">No sliding data available. Run "Calculate All" first.</div>';
     }
 
-    const theme = options.theme === 'light' ? 'light' : 'dark';
+    const isLight = options.theme !== 'dark';
+    const isReport = options.theme === 'light';
     const W = options.width || 540;
-    const isLight = theme === 'light';
 
     const colors = isLight ? {
-        bg: '#ffffff',
-        plotBg: '#f8fafc',
-        border: '#cbd5e1',
-        grid: '#e2e8f0',
+        bg: isReport ? '#ffffff' : '#edf0f3',
+        plotBg: isReport ? '#f8fafc' : '#e5e8ec',
+        border: isReport ? '#cbd5e1' : '#aab2bd',
+        grid: isReport ? '#e2e8f0' : '#cfd6df',
         zeroLine: '#94a3b8',
         axisText: '#334155',
-        titleText: '#0f172a',
-        mutedText: '#64748b',
-        vgLine: '#0284c7',
-        kgLine: '#7c3aed',
-        zetaSelf: '#2563eb',
-        zetaMate: '#94a3b8',
-        markerLine: '#cbd5e1',
-        markerC: '#16a34a',
+        titleText: '#1b1f26',
+        mutedText: '#4b5563',
+        vgLine: '#e87000',
+        kgLine: '#b34d00',
+        zetaSelf: '#e87000',
+        zetaMate: '#64748b',
+        markerLine: '#8b95a5',
+        markerC: '#15803d',
         markerText: '#334155',
-        summaryBg: '#f1f5f9',
-        summaryBorder: '#e2e8f0',
-        warnText: '#dc2626'
+        summaryBg: isReport ? '#f8fafc' : '#e2e6eb',
+        summaryBorder: isReport ? '#cbd5e1' : '#aab2bd',
+        warnText: '#b91c1c'
     } : {
-        bg: '#0d1117',
-        plotBg: '#0d1117',
-        border: '#30363d',
-        grid: '#21262d',
-        zeroLine: '#484f58',
-        axisText: '#8b949e',
-        titleText: '#e6edf3',
-        mutedText: '#8b949e',
-        vgLine: '#38bdf8',
-        kgLine: '#a78bfa',
-        zetaSelf: '#58a6ff',
-        zetaMate: '#8b949e',
-        markerLine: '#30363d',
+        bg: '#2c313a',
+        plotBg: '#232830',
+        border: '#4b5563',
+        grid: '#373e47',
+        zeroLine: '#64748b',
+        axisText: '#cbd5e1',
+        titleText: '#f1f5f9',
+        mutedText: '#94a3b8',
+        vgLine: '#ff800d',
+        kgLine: '#ffa047',
+        zetaSelf: '#ff800d',
+        zetaMate: '#94a3b8',
+        markerLine: '#4b5563',
         markerC: '#3fb950',
-        markerText: '#c9d1d9',
-        summaryBg: '#161b22',
-        summaryBorder: '#30363d',
+        markerText: '#e2e8f0',
+        summaryBg: '#232830',
+        summaryBorder: '#4b5563',
         warnText: '#f85149'
     };
 

@@ -1,20 +1,19 @@
 :root {
-    --bg-color: #18191c;
-    --card-bg: #222428;
-    --panel-bg: #282b30;
-    --surface-raised: #2f3339;
-    --card-border: #3a3e46;
+    --bg-color: #c5cbd3;
+    --card-bg: #d7dce2;
+    --panel-bg: #e2e6eb;
+    --surface-raised: #cdd3db;
+    --card-border: #aab2bd;
     --primary-color: #ff800d;
-    --primary-hover: #ff9433;
+    --primary-hover: #e87000;
     --primary-text-on: #141517;
-    --result-accent: #ffa047;
-    --text-main: #e4e7ec;
-    --text-muted: #9ca3af;
-    --input-bg: #151619;
-    --input-border: #3d424b;
+    --result-accent: #b34d00;
+    --text-main: #1b1f26;
+    --text-muted: #4b5563;
+    --input-bg: #edf0f3;
+    --input-border: #9da6b3;
     --input-focus: #ff800d;
     --font-family: 'Roboto', 'Segoe UI', system-ui, -apple-system, sans-serif;
-    --mono-font: 'Roboto Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace;
     --transition: 0.16s ease;
 }
 
@@ -64,7 +63,7 @@ header p {
     border: 1px solid var(--card-border);
     border-radius: 6px;
     padding: 0.75rem 1rem;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 2px 8px #dce1e7;
     display: flex;
     flex-direction: column;
     gap: 0.65rem;
@@ -79,7 +78,7 @@ header p {
 }
 
 .drop-zone {
-    border: 1px dashed #4a505b;
+    border: 1px dashed #8c96a4;
     border-radius: 4px;
     padding: 0.45rem 0.9rem;
     text-align: center;
@@ -132,8 +131,8 @@ header p {
 
 .top-controls-card .action-btn:hover {
     background-color: var(--surface-raised);
-    color: #ffffff;
-    border-color: #555b66;
+    color: #1b1f26;
+    border-color: #8c96a4;
 }
 
 .top-controls-card .primary-btn:hover {
@@ -142,7 +141,7 @@ header p {
 }
 
 .top-controls-card .unit-toggle-btn:hover {
-    color: #ffffff;
+    color: #1b1f26;
     background: rgba(255, 128, 13, 0.14);
     transform: none;
     box-shadow: none;
@@ -181,7 +180,7 @@ header p {
 }
 
 .unit-toggle-btn:hover {
-    color: #ffffff;
+    color: #1b1f26;
     background: rgba(255, 128, 13, 0.14);
     transform: none;
     box-shadow: none;
@@ -201,8 +200,8 @@ header p {
 
 .action-btn:hover {
     background-color: var(--surface-raised);
-    color: #ffffff;
-    border-color: #555b66;
+    color: #1b1f26;
+    border-color: #8c96a4;
 }
 
 .primary-btn {
@@ -279,7 +278,7 @@ header p {
     position: fixed;
     inset: 0;
     z-index: 11000;
-    background: rgba(12, 13, 15, 0.76);
+    background: rgba(15, 23, 42, 0.48);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -296,7 +295,7 @@ header p {
     background: var(--card-bg);
     border: 1px solid var(--card-border);
     border-radius: 6px;
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
     overflow: hidden;
 }
 
@@ -312,7 +311,7 @@ header p {
 .rs-modal-header h2 {
     font-size: 1.15rem;
     font-weight: 600;
-    color: #ffffff;
+    color: #1b1f26;
     margin: 0;
 }
 
@@ -323,7 +322,7 @@ header p {
 }
 
 .rs-close-btn {
-    background: #21262d;
+    background: #d2d7df;
     border: 1px solid var(--input-border);
     color: var(--text-main);
     border-radius: 6px;
@@ -341,8 +340,8 @@ header p {
 }
 
 .rs-close-btn:hover {
-    background: rgba(48, 54, 61, 0.9) !important;
-    color: #ffffff !important;
+    background: #cdd3db !important;
+    color: #1b1f26 !important;
     transform: none !important;
     box-shadow: none !important;
 }
@@ -367,7 +366,7 @@ header p {
 }
 
 .rs-load-box {
-    background: rgba(1, 4, 9, 0.45);
+    background: #dce1e7;
     border: 1px solid var(--card-border);
     border-radius: 10px;
     padding: 0.85rem 1rem;
@@ -402,13 +401,13 @@ header p {
 .rs-radio-option input[type="radio"] {
     width: auto;
     margin: 0;
-    accent-color: var(--primary-color);
+    accent-color: #4b5563;
     cursor: pointer;
 }
 
 .rs-modal-body input[readonly] {
     opacity: 0.78;
-    background: rgba(1, 4, 9, 0.65);
+    background: #dce1e7;
     color: var(--primary-color);
     cursor: default;
 }
@@ -416,7 +415,7 @@ header p {
 .rs-error-msg {
     background: rgba(248, 81, 73, 0.14);
     border: 1px solid rgba(248, 81, 73, 0.5);
-    color: #ff7b72;
+    color: #b91c1c;
     border-radius: 8px;
     padding: 0.6rem 0.8rem;
     font-size: 0.85rem;
@@ -427,7 +426,7 @@ header p {
     justify-content: flex-end;
     gap: 0.65rem;
     padding-top: 0.35rem;
-    border-top: 1px solid rgba(48, 54, 61, 0.55);
+    border-top: 1px solid #cdd3db;
 }
 
 .rs-modal-footer button {
@@ -443,8 +442,8 @@ header p {
 }
 
 .rs-modal-footer .action-btn:hover {
-    background-color: rgba(48, 54, 61, 0.85) !important;
-    color: #ffffff !important;
+    background-color: #cdd3db !important;
+    color: #1b1f26 !important;
 }
 
 /* TABS SECTIONS (PRECISION CAD WORKSPACE) */
@@ -453,7 +452,7 @@ header p {
     border: 1px solid var(--card-border);
     border-radius: 6px;
     padding: 0.9rem 1.5rem 1.5rem 1.5rem;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    box-shadow: 0 2px 10px #dce1e7;
     display: flex;
     flex-direction: column;
     height: calc(100vh - 155px);
@@ -498,7 +497,7 @@ header p {
 
 .tab-btn.active {
     background: var(--panel-bg);
-    color: var(--primary-color);
+    color: var(--result-accent);
     border-color: var(--card-border);
     border-top: 2px solid var(--primary-color);
     border-bottom: 1px solid var(--card-bg);
@@ -600,7 +599,7 @@ header p {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    background: rgba(0, 0, 0, 0.15);
+    background: #dce1e7;
     padding: 1.2rem;
     border-radius: 8px;
     border: 1px solid var(--input-border);
@@ -642,7 +641,7 @@ header p {
     width: 100%;
     background-color: var(--input-bg);
     border: 1px solid var(--input-border);
-    color: #ffffff;
+    color: #1b1f26;
     padding: 0.9rem 1rem;
     border-radius: 8px;
     font-size: 1rem;
@@ -759,17 +758,17 @@ button:active:not(.tab-btn) {
 
 .result-label {
     font-size: 0.75rem;
-    color: var(--primary-color);
+    color: var(--text-muted);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 1px;
-    opacity: 0.8;
+    opacity: 1;
 }
 
 .result-value {
     font-size: 2rem;
     font-weight: 600;
-    color: #ffffff;
+    color: #1b1f26;
 }
 
 .result-value-small {
@@ -789,7 +788,7 @@ button:active:not(.tab-btn) {
 
 .error-state .result-value {
     font-size: 1.2rem;
-    color: #ff7b72;
+    color: #b91c1c;
 }
 
 .debug-steps-container {
@@ -883,30 +882,34 @@ details.rating-drawer summary:hover {
 
 /* MODIFICATIONS TAB */
 .mod-status-banner {
-    background: rgba(255, 128, 13, 0.08);
-    border: 1px solid rgba(255, 128, 13, 0.25);
-    border-radius: 8px;
-    padding: 0.75rem 1rem;
-    font-size: 0.9rem;
+    background: #e2e6eb;
+    border: 1px solid var(--card-border);
+    border-left: 3px solid var(--primary-color);
+    border-radius: 5px;
+    padding: 0.7rem 0.95rem;
+    font-size: 0.88rem;
     color: var(--text-main);
 }
 
 .mod-status-banner.stale {
-    background: rgba(227, 179, 65, 0.12);
-    border-color: rgba(227, 179, 65, 0.45);
-    color: #e3b341;
+    background: #f0e4cd;
+    border-color: #c48420;
+    border-left: 3px solid #b45309;
+    color: var(--text-main);
 }
 
 .mod-status-banner.error {
-    background: rgba(248, 81, 73, 0.12);
-    border-color: rgba(248, 81, 73, 0.45);
-    color: #f85149;
+    background: #f2dcdc;
+    border-color: #c96a6a;
+    border-left: 3px solid #b91c1c;
+    color: #5f1414;
 }
 
 .mod-status-banner.ready {
-    background: rgba(63, 185, 80, 0.10);
-    border-color: rgba(63, 185, 80, 0.35);
-    color: #3fb950;
+    background: #d4e8da;
+    border-color: #7eb890;
+    border-left: 3px solid #15803d;
+    color: var(--text-main);
 }
 
 .mod-controls-grid {
@@ -941,7 +944,7 @@ details.rating-drawer summary:hover {
 }
 
 .mod-feedback-card {
-    background: rgba(1, 4, 9, 0.45);
+    background: #dce1e7;
     border: 1px solid var(--card-border);
     border-radius: 10px;
     padding: 1rem;
@@ -959,21 +962,21 @@ details.rating-drawer summary:hover {
 }
 
 .mod-badge.optimal {
-    background: rgba(63, 185, 80, 0.16);
-    color: #3fb950;
-    border: 1px solid rgba(63, 185, 80, 0.4);
+    background: #d4e8da;
+    color: #14532d;
+    border: 1px solid #7eb890;
 }
 
 .mod-badge.under {
-    background: rgba(227, 179, 65, 0.16);
-    color: #e3b341;
-    border: 1px solid rgba(227, 179, 65, 0.45);
+    background: #f0e4cd;
+    color: #6b3800;
+    border: 1px solid #c48420;
 }
 
 .mod-badge.over {
-    background: rgba(248, 81, 73, 0.16);
-    color: #f85149;
-    border: 1px solid rgba(248, 81, 73, 0.45);
+    background: #f2dcdc;
+    color: #7f1d1d;
+    border: 1px solid #c96a6a;
 }
 
 .mod-summary-grid {
@@ -984,10 +987,10 @@ details.rating-drawer summary:hover {
 }
 
 .mod-metric-card {
-    background: rgba(255, 128, 13, 0.05);
-    border: 1px solid rgba(255, 128, 13, 0.2);
-    border-radius: 10px;
-    padding: 0.85rem 1rem;
+    background: var(--input-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 5px;
+    padding: 0.8rem 0.95rem;
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
@@ -999,9 +1002,9 @@ details.rating-drawer summary:hover {
 }
 
 .mod-metric-value {
-    font-size: 1.15rem;
+    font-size: 1.12rem;
     font-weight: 600;
-    color: var(--primary-color);
+    color: var(--text-main);
 }
 
 .mod-metric-sub {
@@ -1030,7 +1033,7 @@ details.rating-drawer summary:hover {
 }
 
 .mod-sens-card {
-    background: rgba(1, 4, 9, 0.45);
+    background: #dce1e7;
     border: 1px solid rgba(255, 128, 13, 0.28);
     border-radius: 10px;
     padding: 1rem;
@@ -1046,9 +1049,9 @@ details.rating-drawer summary:hover {
 }
 
 .mod-sens-box {
-    background: rgba(255, 128, 13, 0.05);
-    border: 1px solid var(--input-border);
-    border-radius: 8px;
+    background: var(--input-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 5px;
     padding: 0.65rem 0.85rem;
     display: flex;
     flex-direction: column;
@@ -1056,7 +1059,7 @@ details.rating-drawer summary:hover {
 }
 
 .mod-sys-card {
-    background: rgba(1, 4, 9, 0.5);
+    background: #dce1e7;
     border: 1px solid rgba(255, 128, 13, 0.3);
     border-radius: 10px;
     padding: 1rem;
@@ -1100,10 +1103,11 @@ details.rating-drawer summary:hover {
 
 .mod-coupling-note {
     font-size: 0.82rem;
-    color: #e3b341;
-    background: rgba(227, 179, 65, 0.10);
-    border: 1px solid rgba(227, 179, 65, 0.35);
-    border-radius: 6px;
+    color: var(--text-main);
+    background: #f0e4cd;
+    border: 1px solid #c48420;
+    border-left: 3px solid #b45309;
+    border-radius: 5px;
     padding: 6px 10px;
 }
 
@@ -1137,15 +1141,15 @@ details.rating-drawer summary:hover {
 
 .mod-plot-mesh-btn:hover {
     border-color: var(--primary-color);
-    color: #ffffff;
+    color: #1b1f26;
     transform: none;
     box-shadow: none;
 }
 
 .mod-plot-mesh-btn.active {
-    background: rgba(255, 128, 13, 0.18);
+    background: var(--primary-color);
     border-color: var(--primary-color);
-    color: var(--primary-color);
+    color: var(--primary-text-on);
     font-weight: 600;
 }
 
@@ -1162,9 +1166,9 @@ details.rating-drawer summary:hover {
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 0.5rem 0.75rem;
     padding: 0.6rem 0.7rem;
-    background: rgba(1, 4, 9, 0.35);
+    background: var(--panel-bg);
     border: 1px solid var(--card-border);
-    border-radius: 8px;
+    border-radius: 5px;
 }
 
 .rollout-summary {
@@ -1172,9 +1176,9 @@ details.rating-drawer summary:hover {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem 1rem;
-    font-size: 0.8rem;
-    color: #9fb3c8;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--card-border);
     padding-top: 0.45rem;
 }
 
@@ -1185,13 +1189,14 @@ details.rating-drawer summary:hover {
 
 .rollout-warn {
     grid-column: 1 / -1;
-    font-size: 0.8rem;
-    line-height: 1.35;
-    padding: 0.45rem 0.6rem;
-    border-radius: 6px;
-    background: rgba(245, 158, 11, 0.14);
-    border: 1px solid rgba(245, 158, 11, 0.45);
-    color: #fbbf24;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    padding: 0.5rem 0.75rem;
+    border-radius: 5px;
+    background: #f0e4cd;
+    border: 1px solid #c48420;
+    border-left: 3px solid #b45309;
+    color: var(--text-main);
 }
 
 .mfg-charts-grid {
@@ -1202,7 +1207,7 @@ details.rating-drawer summary:hover {
 }
 
 .mfg-chart-card {
-    background: rgba(1, 4, 9, 0.45);
+    background: #dce1e7;
     border: 1px solid var(--card-border);
     border-radius: 10px;
     padding: 1rem;
@@ -1297,7 +1302,7 @@ details.rating-drawer summary:hover {
     align-items: flex-end;
     margin-top: 12px;
     padding: 10px 14px;
-    background: rgba(1, 4, 9, 0.45);
+    background: #dce1e7;
     border: 1px solid var(--card-border);
     border-radius: 8px;
 }
@@ -1320,9 +1325,9 @@ details.rating-drawer summary:hover {
 }
 
 .insp-gear-card {
-    background: rgba(13, 17, 23, 0.65);
+    background: var(--panel-bg);
     border: 1px solid var(--card-border);
-    border-radius: 10px;
+    border-radius: 6px;
     padding: 14px;
     display: flex;
     flex-direction: column;
@@ -1352,22 +1357,22 @@ details.rating-drawer summary:hover {
     font-weight: 600;
     border-radius: 6px;
     border: 1px solid var(--card-border);
-    background: #222428;
+    background: #d7dce2;
     color: var(--text-muted);
     cursor: pointer;
     margin-top: 0;
 }
 
 .insp-flank-btn.active {
-    background: rgba(255, 128, 13, 0.16);
+    background: var(--primary-color);
     border-color: var(--primary-color);
-    color: #ff800d;
+    color: var(--primary-text-on);
 }
 
 .insp-subpanel {
-    background: rgba(1, 4, 9, 0.4);
-    border: 1px solid #21262d;
-    border-radius: 8px;
+    background: #dce1e7;
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
     padding: 10px 12px;
     display: flex;
     flex-direction: column;
@@ -1377,7 +1382,7 @@ details.rating-drawer summary:hover {
 .insp-subpanel-title {
     font-size: 0.88rem;
     font-weight: 700;
-    color: #ff800d;
+    color: var(--text-main);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -1417,7 +1422,7 @@ details.rating-drawer summary:hover {
 .insp-slider-row input[type="range"] {
     width: 100%;
     margin: 0;
-    accent-color: #ff800d;
+    accent-color: #4b5563;
 }
 
 .insp-slider-row input[type="number"] {
@@ -1444,9 +1449,9 @@ details.rating-drawer summary:hover {
     padding: 4px 9px;
     font-size: 0.76rem;
     border-radius: 5px;
-    border: 1px solid #30363d;
-    background: #21262d;
-    color: #c9d1d9;
+    border: 1px solid #aab2bd;
+    background: #d2d7df;
+    color: #1b1f26;
     cursor: pointer;
     margin-top: 0;
 }
@@ -1465,7 +1470,7 @@ details.rating-drawer summary:hover {
 .insp-harm-table th,
 .insp-harm-table td {
     padding: 4px 5px;
-    border-bottom: 1px solid #21262d;
+    border-bottom: 1px solid #d2d7df;
     text-align: left;
 }
 
@@ -1485,20 +1490,22 @@ details.rating-drawer summary:hover {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    font-size: 0.77rem;
+    font-size: 0.78rem;
     padding: 6px 8px;
-    background: rgba(22, 27, 34, 0.8);
-    border-radius: 6px;
-    border: 1px solid #30363d;
+    background: var(--input-bg);
+    color: var(--text-main);
+    border-radius: 5px;
+    border: 1px solid var(--card-border);
 }
 
 .insp-warn-box {
-    background: rgba(227, 179, 65, 0.12);
-    border: 1px solid rgba(227, 179, 65, 0.4);
-    color: #e3b341;
-    border-radius: 6px;
+    background: #f0e4cd;
+    border: 1px solid #c48420;
+    border-left: 3px solid #b45309;
+    color: var(--text-main);
+    border-radius: 5px;
     padding: 6px 8px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
 }
 
 .insp-te-toolbar {
@@ -1519,8 +1526,8 @@ details.rating-drawer summary:hover {
 .insp-progress-track {
     flex: 1;
     height: 10px;
-    background: #222428;
-    border: 1px solid #30363d;
+    background: #d7dce2;
+    border: 1px solid #aab2bd;
     border-radius: 999px;
     overflow: hidden;
 }
@@ -1533,7 +1540,7 @@ details.rating-drawer summary:hover {
 
 .insp-progress-text {
     font-size: 0.82rem;
-    color: #c9d1d9;
+    color: #1b1f26;
     min-width: 110px;
 }
 
@@ -1547,13 +1554,13 @@ details.rating-drawer summary:hover {
 .insp-te-table th,
 .insp-te-table td {
     padding: 7px 10px;
-    border-bottom: 1px solid #21262d;
+    border-bottom: 1px solid #d2d7df;
     text-align: left;
 }
 
 .insp-te-table th {
-    background: rgba(22, 27, 34, 0.9);
-    color: #8b949e;
+    background: #d2d7df;
+    color: var(--text-main);
     font-weight: 600;
 }
 
@@ -1576,8 +1583,8 @@ details.rating-drawer summary:hover {
 }
 
 .insp-te-plot-card {
-    background: #18191c;
-    border: 1px solid #30363d;
+    background: #c5cbd3;
+    border: 1px solid #aab2bd;
     border-radius: 8px;
     padding: 8px;
     min-height: 260px;
@@ -1590,9 +1597,9 @@ details.rating-drawer summary:hover {
     width: 15px;
     height: 15px;
     border-radius: 50%;
-    background: rgba(255, 128, 13, 0.18);
-    border: 1px solid #ff800d;
-    color: #ff800d;
+    background: var(--input-bg);
+    border: 1px solid var(--result-accent);
+    color: var(--result-accent);
     font-size: 0.66rem;
     font-weight: 700;
     cursor: help;
@@ -1610,13 +1617,13 @@ details.rating-drawer summary:hover {
     z-index: 10050;
     width: 390px;
     max-width: calc(100vw - 24px);
-    background: #222428;
-    border: 1px solid #30363d;
+    background: #d7dce2;
+    border: 1px solid #aab2bd;
     border-radius: 10px;
     padding: 11px 13px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65);
     font-size: 0.77rem;
-    color: #c9d1d9;
+    color: #1b1f26;
     font-weight: 400;
     white-space: normal;
     pointer-events: none;
@@ -1650,7 +1657,7 @@ input[type="number"],
 .result-value,
 td,
 code {
-    font-family: var(--mono-font);
+    font-family: var(--font-family);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1664,7 +1671,7 @@ code {
 .input-group label {
     font-size: 0.82rem;
     font-weight: 500;
-    color: var(--text-muted);
+    color: var(--text-main);
 }
 
 .gear-column {
@@ -1695,14 +1702,14 @@ canvas[id^="canvas-2d-"],
 canvas[id^="canvas-tool-"],
 canvas[id^="canvas-inmesh-"],
 canvas[id="canvas-assembly"] {
-    background-color: #1c1e22 !important;
+    background-color: #d0d5dd !important;
     border: 1px solid var(--card-border) !important;
     border-radius: 4px;
 }
 
 canvas[id^="canvas-3d-"],
 canvas[id="canvas-assembly-3d"] {
-    background-color: #1c1e22 !important;
+    background-color: #d0d5dd !important;
     outline: 1px solid var(--card-border);
     border-radius: 4px;
 }
@@ -1715,13 +1722,12 @@ details.rating-drawer {
 }
 
 details.rating-drawer > summary {
-    color: var(--primary-color) !important;
+    color: var(--result-accent) !important;
 }
 
-/* Override low-contrast legacy inline #0056b3 text inside dark charcoal panels */
-.result-display span[style*="#0056b3"],
-.result-display span[style*="rgb(0, 86, 179)"] {
-    color: var(--result-accent) !important;
+/* Override legacy inline result colors to match section-title charcoal (#1b1f26) */
+.result-display span[style*="#0056b3"], .result-display span[style*="rgb(0, 86, 179)"], .result-display span[style*="#ffa047"], .result-display span[style*="#b34d00"] {
+    color: var(--text-main) !important;
 }
 
 /* Clean desktop scrollbar */
@@ -1733,18 +1739,18 @@ details.rating-drawer > summary {
     background: var(--bg-color);
 }
 ::-webkit-scrollbar-thumb {
-    background: #3f444d;
+    background: #9aa3b0;
     border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: #555c68;
+    background: #7d8796;
 }
 
-/* Native form controls accent color (checkboxes, radios, range sliders) */
+/* Native form controls accent color (neutral industrial gray for radios, checkboxes, sliders) */
 input[type="checkbox"],
 input[type="radio"],
 input[type="range"] {
-    accent-color: var(--primary-color);
+    accent-color: #4b5563;
 }
 
 /* Customizable <select> dropdown menus in Chromium 135+ (graceful fallback on older browsers) */
@@ -1785,7 +1791,7 @@ input[type="range"] {
         color: var(--primary-text-on);
     }
     select option:checked {
-        background: rgba(255, 128, 13, 0.2);
+        background: rgba(255, 128, 13, 0.18);
         color: var(--result-accent);
         font-weight: 600;
     }
