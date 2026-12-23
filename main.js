@@ -2713,6 +2713,15 @@ document.addEventListener('DOMContentLoaded', () => {
                         const wkMinDisplay = document.getElementById('wk-min-' + i + '-out');
                         const wkMaxDisplay = document.getElementById('wk-max-' + i + '-out');
                         const kSpannedInput = document.getElementById('k-spanned-' + i);
+                        const spanWarnEl = document.getElementById('span-facewidth-warn-' + i);
+                        if (!window.spanFeasibilityCache) window.spanFeasibilityCache = {};
+                        window.spanFeasibilityCache[i] = null;
+                        if (spanWarnEl) { spanWarnEl.style.display = 'none'; spanWarnEl.textContent = ''; }
+
+                        const bNomForSpan = Units.readInputMetric('b' + i, 'length');
+                        const bTolForSpanRaw = Units.readInputMetric('b-tol-' + i, 'length');
+                        const bTolForSpan = !isNaN(bTolForSpanRaw) ? Math.abs(bTolForSpanRaw) : 0;
+                        const bMinForSpan = (!isNaN(bNomForSpan) && bNomForSpan > 0) ? Math.max(0, bNomForSpan - bTolForSpan) : NaN;
 
                         const absZ = Math.abs(zVal);
                         const kAllowedMin = 2;
@@ -2723,11 +2732,11 @@ document.addEventListener('DOMContentLoaded', () => {
                             kSpannedInput.max = kAllowedMax;
                         }
 
-                        // Calculate ISO 21771 recommended span tooth count range
+                        // Calculate ISO 21771 recommended span tooth count range (capped by helical facewidth)
                         if (!isNaN(zVal) && !isNaN(mn) && !isNaN(alphaN) && !isNaN(alphaT) && !isNaN(xNom) &&
                             !isNaN(currentDff) && !isNaN(currentDa) && !isNaN(currentDb)) {
-                            const kRangeRes = calculateSpanToothCountRange(zVal, mn, alphaN, alphaT, Math.abs(beta), xNom, currentDff, currentDa, currentDb);
-                            if (kRangeRes.success) {
+                            const kRangeRes = calculateSpanToothCountRange(zVal, mn, alphaN, alphaT, Math.abs(beta), xNom, currentDff, currentDa, currentDb, bMinForSpan);
+                            if (kRangeRes.success && !kRangeRes.impossible) {
                                 if (kMinDisplay) {
                                     kMinDisplay.textContent = kRangeRes.kMin;
                                     kMinDisplay.style.color = '#6c757d';
@@ -2736,6 +2745,9 @@ document.addEventListener('DOMContentLoaded', () => {
                                     kMaxDisplay.textContent = kRangeRes.kMax;
                                     kMaxDisplay.style.color = '#6c757d';
                                 }
+                            } else if (kRangeRes.success && kRangeRes.impossible) {
+                                if (kMinDisplay) { kMinDisplay.textContent = 'N/A'; kMinDisplay.style.color = '#b91c1c'; }
+                                if (kMaxDisplay) { kMaxDisplay.textContent = 'N/A'; kMaxDisplay.style.color = '#b91c1c'; }
                             } else {
                                 if (kMinDisplay) { kMinDisplay.textContent = '--'; kMinDisplay.style.color = '#6c757d'; }
                                 if (kMaxDisplay) { kMaxDisplay.textContent = '--'; kMaxDisplay.style.color = '#6c757d'; }
@@ -2766,6 +2778,29 @@ document.addEventListener('DOMContentLoaded', () => {
                                     wkMaxDisplay.textContent = Units.formatNum(wkMax, 'length', 3);
                                     wkMinDisplay.style.color = '#1b1f26';
                                     wkMaxDisplay.style.color = '#1b1f26';
+
+                                    // Check helical facewidth feasibility (0.5 * mn per side caution margin)
+                                    if (typeof checkSpanFacewidthFeasibility === 'function' && isFinite(bMinForSpan) && bMinForSpan > 0) {
+                                        const feas = checkSpanFacewidthFeasibility(wkMax, Math.abs(beta), alphaT, bMinForSpan, 0.5 * mn);
+                                        if (feas.success) {
+                                            window.spanFeasibilityCache[i] = feas;
+                                            if (!feas.isPossible) {
+                                                wkMinDisplay.style.color = '#b91c1c';
+                                                wkMaxDisplay.style.color = '#b91c1c';
+                                                if (spanWarnEl) {
+                                                    spanWarnEl.style.display = 'block';
+                                                    spanWarnEl.style.color = '#b91c1c';
+                                                    spanWarnEl.textContent = `⚠ Span impossible: requires b > ${Units.format(feas.requiredWidth, 'length', 3)} (b_min = ${Units.format(bMinForSpan, 'length', 3)}). Use Dimension Over Balls.`;
+                                                }
+                                            } else if (feas.isTightEdge) {
+                                                if (spanWarnEl) {
+                                                    spanWarnEl.style.display = 'block';
+                                                    spanWarnEl.style.color = '#b34d00';
+                                                    spanWarnEl.textContent = `⚠ Tight edge clearance: ${(Units.format(feas.clearance / 2, 'length', 3))} per side (recommended ≥ ${Units.format(0.5 * mn, 'length', 3)}).`;
+                                                }
+                                            }
+                                        }
+                                    }
 
                                     const Wkm = (wkMax + wkMin) / 2;
                                     const dMSpanRes = calculateSpanMeasurementDiameter(currentDb, Wkm, Math.abs(beta), alphaT);
@@ -4131,6 +4166,61 @@ document.addEventListener('DOMContentLoaded', () => {
                 const SFF1 = resTFF1.success ? resTFF1.S_FF : 1.5;
                 const SFF2 = resTFF2.success ? resTFF2.S_FF : 1.5;
 
+                // ISO/TS 6336-20 (Flash Temp), -21 (Integral Temp), and -22 (Micropitting Method B)
+                const raAVal = Units.readInputMetric('ra-' + gA, 'roughness');
+                const raBVal = Units.readInputMetric('ra-' + gB, 'roughness');
+                const RaA = (isFinite(raAVal) && raAVal > 0) ? raAVal : 0.8;
+                const RaB = (isFinite(raBVal) && raBVal > 0) ? raBVal : 0.8;
+                const fzgStage = Math.max(1, parseFloat(document.getElementById('fzg-scuffing-stage')?.value) || 12);
+                const mpGrade = document.getElementById('mp-oil-grade')?.value || 'MP-Q';
+                const v100Raw = parseFloat(document.getElementById('viscosity-100')?.value);
+                const v100Val = (isFinite(v100Raw) && v100Raw > 0) ? v100Raw : undefined;
+                const lubeLib = window.ISO6336Lube;
+                const matScuffA = lubeLib ? lubeLib.getMaterialScuffingMPFactors(matA) : { XW: 1.0, WW: 1.0 };
+                const matScuffB = lubeLib ? lubeLib.getMaterialScuffingMPFactors(matB) : { XW: 1.0, WW: 1.0 };
+                const XW_mesh = Math.min(matScuffA.XW, matScuffB.XW);
+                const WW_mesh = Math.min(matScuffA.WW, matScuffB.WW);
+
+                // Infer profile modification mode & tip reliefs from Tab 5 Modifications
+                const pTypeA = document.getElementById('mod-type-' + gA)?.value || 'none';
+                const pTypeB = document.getElementById('mod-type-' + gB)?.value || 'none';
+                const hasModA = pTypeA !== 'none';
+                const hasModB = pTypeB !== 'none';
+                const modModeMesh = (hasModA && hasModB) ? 'both' : (hasModA ? 'pinion_addendum' : (hasModB ? 'wheel_addendum' : 'unmodified'));
+                const CaA_um = hasModA ? Math.max(0, Units.readInputMetric('mod-ca-' + gA, 'micro') || Units.readInputMetric('mod-crown-' + gA, 'micro') || 0) : 0;
+                const CaB_um = hasModB ? Math.max(0, Units.readInputMetric('mod-ca-' + gB, 'micro') || Units.readInputMetric('mod-crown-' + gB, 'micro') || 0) : 0;
+
+                const commonTriboParams = {
+                    z1: zA, z2: mesh.isInternal ? -Math.abs(zB) : zB,
+                    isInternal: mesh.isInternal,
+                    isPlanetary: mesh.isPlanetary,
+                    numPlanets: mesh.isPlanetary ? (parseInt(document.getElementById('num-planets')?.value, 10) || 3) : 1,
+                    mn, alpha_n: alphaN, alpha_t: alphaT, alpha_wt: alpha_wt, beta: Math.abs(beta),
+                    aw: awMesh, b: bMesh,
+                    d1, d2, db1, db2, da1, da2,
+                    eps_alpha, eps_beta,
+                    Ft: FtMesh, v: Math.max(0.1, vPitch), n1: Math.max(1, effSpeedA),
+                    KA: KA_user, Kgamma: Kgamma_user, Kv, KHbeta, KHalpha,
+                    c_gamma: c_gamma_alpha,
+                    toleranceClass: tolClass,
+                    lubeType, lubeMethod, v40, v100: v100Val, oilTemp,
+                    Ra1: RaA, Ra2: RaB,
+                    fzgStage, mpGrade,
+                    XW: XW_mesh, WW: WW_mesh,
+                    modMode: modModeMesh, Ca1: CaA_um, Ca2: CaB_um,
+                    pinionDrives: true
+                };
+
+                const resScuffFlash = (typeof calculateScuffingFlashTemp === 'function')
+                    ? calculateScuffingFlashTemp(commonTriboParams)
+                    : { success: false };
+                const resScuffInt = (typeof calculateScuffingIntegralTemp === 'function')
+                    ? calculateScuffingIntegralTemp(commonTriboParams)
+                    : { success: false };
+                const resMicropit = (typeof calculateMicropitting === 'function')
+                    ? calculateMicropitting(commonTriboParams)
+                    : { success: false };
+
                 // Expected lifetimes before failure (ISO 6336-6 / S-N curve inversion)
                 const fpFactors = resPitting.factors || {};
                 const fbFactors = resBending.factors || {};
@@ -4344,6 +4434,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     isVariableLoad: isVariableLoadActive,
                     spectrumSummary,
                     SH1, SH2, SF1, SF2, SFF1, SFF2,
+                    SB: resScuffFlash.success ? resScuffFlash.SB : null,
+                    SintS: resScuffInt.success ? resScuffInt.SintS : null,
+                    S_lambda: resMicropit.success ? resMicropit.S_lambda : null,
+                    scuffFlash: resScuffFlash.success ? resScuffFlash : null,
+                    scuffInt: resScuffInt.success ? resScuffInt : null,
+                    micropit: resMicropit.success ? resMicropit : null,
                     Kv, KHbeta, KFbeta, KHalpha, KFalpha,
                     sigma_H1: resPitting.sigma_H1,
                     sigma_H2: resPitting.sigma_H2,
@@ -4365,6 +4461,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const shPass = (SH1 >= 1.0 && SH2 >= 1.0);
                 const sfPass = (SF1 >= 1.4 && SF2 >= 1.4);
                 const sffPass = (SFF1 >= 1.2 && SFF2 >= 1.2);
+                const sbPass = resScuffFlash.success ? (resScuffFlash.SB >= 1.5) : true;
+                const sintPass = resScuffInt.success ? (resScuffInt.SintS >= 1.5) : true;
+                const mpPass = resMicropit.success ? (resMicropit.S_lambda >= 1.0) : true;
 
                 const formatMiner = (u) => {
                     if (!isFinite(u)) return '> 100';
@@ -4413,6 +4512,27 @@ document.addEventListener('DOMContentLoaded', () => {
                                 ${SFF1.toFixed(2)} / ${SFF2.toFixed(2)}
                             </span>
                         </div>
+                        ${resScuffFlash.success ? `
+                        <div style="display: flex; justify-content: space-between; font-size: 0.95rem;">
+                            <span style="color: #4b5563;">Scuffing Flash S<sub>B</sub> (ISO 6336-20):</span>
+                            <span style="font-weight: 600; color: ${sbPass ? '#15803d' : '#b91c1c'};">
+                                ${resScuffFlash.SB.toFixed(2)}
+                            </span>
+                        </div>` : ''}
+                        ${resScuffInt.success ? `
+                        <div style="display: flex; justify-content: space-between; font-size: 0.95rem;">
+                            <span style="color: #4b5563;">Scuffing Integral S<sub>intS</sub> (ISO 6336-21):</span>
+                            <span style="font-weight: 600; color: ${sintPass ? '#15803d' : '#b91c1c'};">
+                                ${resScuffInt.SintS.toFixed(2)}
+                            </span>
+                        </div>` : ''}
+                        ${resMicropit.success ? `
+                        <div style="display: flex; justify-content: space-between; font-size: 0.95rem;">
+                            <span style="color: #4b5563;">Micropitting S<sub>&lambda;</sub> (ISO 6336-22):</span>
+                            <span style="font-weight: 600; color: ${mpPass ? '#15803d' : '#b91c1c'};">
+                                ${resMicropit.S_lambda.toFixed(2)}${resMicropit.wearWarning ? ' <span style="font-size:0.75rem;color:#b34d00;" title="Pitch-point film thickness h_C <= 0.1 µm: wear may dominate">(⚠ Wear)</span>' : ''}
+                            </span>
+                        </div>` : ''}
                         <div style="border-top: 1px dashed var(--card-border); padding-top: 6px; font-size: 0.85rem; display: flex; flex-direction: column; gap: 3px;">
                             <div style="display: flex; justify-content: space-between;">
                                 <span style="color: #4b5563;">Pitting Life (G${gA}/G${gB}):</span>
@@ -4511,6 +4631,36 @@ document.addEventListener('DOMContentLoaded', () => {
                                     <tr><td style="color:#4b5563; padding: 2px 0;">Safety Factor S<sub>FF</sub> (G${gA}/G${gB}):</td><td style="font-weight:600; text-align:right; color: ${sffPass ? '#15803d' : '#b91c1c'};">${SFF1.toFixed(2)} / ${SFF2.toFixed(2)}</td></tr>
                                 </table>
                             </div>
+                            ${(resScuffFlash.success || resScuffInt.success) ? `
+                            <div>
+                                <div style="font-weight: 600; color: var(--text-main); margin-bottom: 6px; border-bottom: 1px dotted var(--card-border);">
+                                    Scuffing (ISO/TS 6336-20 &amp; -21)
+                                </div>
+                                <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+                                    ${resScuffFlash.success ? `
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Flash Friction &mu;<sub>m</sub> / Bulk &Theta;<sub>M</sub>:</td><td style="font-weight:500; text-align:right;">${resScuffFlash.mu_m.toFixed(3)} / ${Units.format(resScuffFlash.thetaM, 'temp', 1)}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Max Flash &Theta;<sub>fl,max</sub> / Contact &Theta;<sub>B,max</sub>:</td><td style="font-weight:500; text-align:right;">${Units.format(resScuffFlash.thetaFlMax, 'tempDelta', 1)} / ${Units.format(resScuffFlash.thetaBmax, 'temp', 1)}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Scuffing Limit &Theta;<sub>S</sub> (FZG LS ${fzgStage}):</td><td style="font-weight:500; text-align:right;">${Units.format(resScuffFlash.thetaS, 'temp', 1)}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Flash Safety Factor S<sub>B</sub>:</td><td style="font-weight:600; text-align:right; color: ${sbPass ? '#15803d' : '#b91c1c'};">${resScuffFlash.SB.toFixed(2)}</td></tr>` : ''}
+                                    ${resScuffInt.success ? `
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Integral Friction &mu;<sub>mC</sub> / Bulk &vartheta;<sub>M</sub>:</td><td style="font-weight:500; text-align:right;">${resScuffInt.mu_mC.toFixed(3)} / ${Units.format(resScuffInt.thetaM, 'temp', 1)}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Integral &vartheta;<sub>int</sub> / Limit &vartheta;<sub>intS</sub>:</td><td style="font-weight:500; text-align:right;">${Units.format(resScuffInt.thetaInt, 'temp', 1)} / ${Units.format(resScuffInt.thetaIntS, 'temp', 1)}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Integral Safety Factor S<sub>intS</sub>:</td><td style="font-weight:600; text-align:right; color: ${sintPass ? '#15803d' : '#b91c1c'};">${resScuffInt.SintS.toFixed(2)}</td></tr>` : ''}
+                                </table>
+                            </div>` : ''}
+                            ${resMicropit.success ? `
+                            <div>
+                                <div style="font-weight: 600; color: var(--text-main); margin-bottom: 6px; border-bottom: 1px dotted var(--card-border);">
+                                    Micropitting (ISO/TS 6336-22 Method B)
+                                </div>
+                                <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Effective Roughness R<sub>a</sub>:</td><td style="font-weight:500; text-align:right;">${Units.format(resMicropit.Ra, 'roughness', 2)}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Bulk Temp &theta;<sub>M</sub> / &nu;(&theta;<sub>M</sub>):</td><td style="font-weight:500; text-align:right;">${Units.format(resMicropit.thetaM, 'temp', 1)} / ${resMicropit.nuM.toFixed(2)} cSt</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Min Film h<sub>min</sub> (at Pt ${resMicropit.critPoint}) / h<sub>C</sub>:</td><td style="font-weight:500; text-align:right;">${resMicropit.hMin.toFixed(3)} / ${isFinite(resMicropit.hAtC) ? resMicropit.hAtC.toFixed(3) : '-'} &mu;m</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Specific Film &lambda;<sub>GF,min</sub> / &lambda;<sub>GFP</sub>:</td><td style="font-weight:500; text-align:right;">${resMicropit.lambdaMin.toFixed(3)} / ${resMicropit.lambdaGFP.toFixed(3)}</td></tr>
+                                    <tr><td style="color:#4b5563; padding: 2px 0;">Micropitting Safety S<sub>&lambda;</sub>:</td><td style="font-weight:600; text-align:right; color: ${mpPass ? '#15803d' : '#b91c1c'};">${resMicropit.S_lambda.toFixed(2)}</td></tr>
+                                </table>
+                            </div>` : ''}
                         </div>
                     `;
                 }
@@ -4534,10 +4684,316 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
+        if (typeof calculateBacklashTab === 'function') {
+            calculateBacklashTab();
+        }
+
         if (typeof updateModHintsAndStaleState === 'function') {
             updateModHintsAndStaleState(true);
         }
     });
+
+    // ==========================================
+    // BACKLASH TAB CONTROLLER (THERMAL + RSS GEOMETRIC ERRORS)
+    // ==========================================
+    const HOUSING_CTE_METRIC = {
+        aluminum: 23.0,
+        ductile_iron: 11.5,
+        gray_iron: 10.5,
+        magnesium: 26.0,
+        steel: 11.5
+    };
+
+    function getGearCteMetric(gearIdx) {
+        const matKey = document.getElementById('mat' + gearIdx)?.value || 'Eh';
+        if (matKey === 'GG') return 10.5;
+        if (matKey === 'GTS') return 11.0;
+        if (matKey === 'GGG') return 11.5;
+        return 11.5; // Steels
+    }
+
+    const backlashHousingMatEl = document.getElementById('backlash-housing-mat');
+    const backlashHousingCteEl = document.getElementById('backlash-housing-cte');
+    const backlashTempRefEl = document.getElementById('backlash-temp-ref');
+    const backlashTempMinEl = document.getElementById('backlash-temp-min');
+    const backlashTempMaxEl = document.getElementById('backlash-temp-max');
+    const backlashTempDeltaEl = document.getElementById('backlash-temp-delta');
+    const backlashResultsEl = document.getElementById('backlash-results-container');
+
+    if (backlashHousingMatEl && backlashHousingCteEl) {
+        backlashHousingMatEl.addEventListener('change', () => {
+            const key = backlashHousingMatEl.value;
+            if (key !== 'manual' && HOUSING_CTE_METRIC[key] !== undefined) {
+                Units.setInputMetric(backlashHousingCteEl, HOUSING_CTE_METRIC[key], 'cte');
+            }
+            calculateBacklashTab();
+        });
+        backlashHousingCteEl.addEventListener('input', () => {
+            if (backlashHousingMatEl.value !== 'manual') {
+                const curCte = Units.readInputMetric(backlashHousingCteEl, 'cte');
+                const expected = HOUSING_CTE_METRIC[backlashHousingMatEl.value];
+                if (!isFinite(curCte) || Math.abs(curCte - expected) > 0.05) {
+                    backlashHousingMatEl.value = 'manual';
+                }
+            }
+            calculateBacklashTab();
+        });
+    }
+    [backlashTempRefEl, backlashTempMinEl, backlashTempMaxEl, backlashTempDeltaEl].forEach(el => {
+        if (el) {
+            el.addEventListener('input', () => calculateBacklashTab());
+            el.addEventListener('change', () => calculateBacklashTab());
+        }
+    });
+
+    function calculateBacklashTab() {
+        window.backlashResults = [];
+        if (!backlashResultsEl) return;
+
+        const config = document.getElementById('gear-config')?.value || 'pair';
+        const mn = Units.readInputMetric('module', 'pitch');
+        const alphaN = parseFloat(document.getElementById('pressure-angle')?.value);
+        const beta = Math.abs(parseFloat(document.getElementById('helix-angle')?.value) || 0);
+
+        if (isNaN(mn) || mn <= 0 || isNaN(alphaN)) {
+            backlashResultsEl.innerHTML = `<div style="padding: 18px; text-align: center; color: #4b5563; background: var(--panel-bg); border: 1px dashed var(--card-border); border-radius: 6px;">Enter gear parameters and click <strong>Calculate All</strong> to compute operating backlash.</div>`;
+            return;
+        }
+
+        const alphaNRad = alphaN * Math.PI / 180;
+        const betaRad = beta * Math.PI / 180;
+        const cosBeta = Math.cos(betaRad);
+        if (cosBeta <= 0) return;
+        const alphaTRad = Math.atan(Math.tan(alphaNRad) / cosBeta);
+        const alphaT = alphaTRad * 180 / Math.PI;
+        const cosAlphaT = Math.cos(alphaTRad);
+        const cosBetaB = Math.sqrt(Math.max(1e-9, 1 - Math.pow(Math.sin(betaRad) * Math.cos(alphaNRad), 2)));
+
+        const cteHMetric = Units.readInputMetric(backlashHousingCteEl, 'cte');
+        const cteH = isFinite(cteHMetric) ? cteHMetric : 11.5; // x10^-6 /°C
+        const tRefMetric = Units.readInputMetric(backlashTempRefEl, 'temp');
+        const tMinMetric = Units.readInputMetric(backlashTempMinEl, 'temp');
+        const tMaxMetric = Units.readInputMetric(backlashTempMaxEl, 'temp');
+        const dTMetric = Units.readInputMetric(backlashTempDeltaEl, 'tempDelta');
+        const tRef = isFinite(tRefMetric) ? tRefMetric : 20;
+        const tMin = isFinite(tMinMetric) ? tMinMetric : -20;
+        const tMax = isFinite(tMaxMetric) ? tMaxMetric : 85;
+        const dTgh = isFinite(dTMetric) ? dTMetric : 10;
+
+        const meshDefs = [];
+        if (config === 'pair') {
+            meshDefs.push({ id: 1, gA: 1, gB: 2, title: 'Mesh 1-2 (Pinion–Wheel)', isInternal: false });
+        } else if (config === '3-train') {
+            meshDefs.push({ id: 1, gA: 1, gB: 2, title: 'Mesh 1-2 (Gear 1–Gear 2)', isInternal: false });
+            meshDefs.push({ id: 2, gA: 2, gB: 3, title: 'Mesh 2-3 (Gear 2–Gear 3)', isInternal: false });
+        } else if (config === '4-train') {
+            meshDefs.push({ id: 1, gA: 1, gB: 2, title: 'Mesh 1-2 (Gear 1–Gear 2)', isInternal: false });
+            meshDefs.push({ id: 2, gA: 2, gB: 3, title: 'Mesh 2-3 (Gear 2–Gear 3)', isInternal: false });
+            meshDefs.push({ id: 3, gA: 3, gB: 4, title: 'Mesh 3-4 (Gear 3–Gear 4)', isInternal: false });
+        } else if (config === 'planetary') {
+            meshDefs.push({ id: 1, gA: 1, gB: 2, title: 'Sun–Planet Mesh (1-2)', isInternal: false });
+            meshDefs.push({ id: 2, gA: 2, gB: 3, title: 'Planet–Ring Mesh (2-3)', isInternal: true });
+        }
+
+        const microUnit = Units.htmlLabel('micro');
+        const tempUnit = Units.htmlLabel('temp');
+        const fmtMicro = (um) => Units.formatNum(um, 'micro', 1);
+        const fmtSignedMicro = (um) => `${um >= 0 ? '+' : ''}${fmtMicro(um)}`;
+        const fmtTemp = (c) => `${Units.formatNum(c, 'temp', 1)}${tempUnit}`;
+
+        let cardsHTML = '';
+        meshDefs.forEach(m => {
+            const zA = parseFloat(document.getElementById('z' + m.gA)?.value);
+            const zB = parseFloat(document.getElementById('z' + m.gB)?.value);
+            const aw = Units.readInputMetric('aw' + m.id, 'length');
+            if (isNaN(zA) || isNaN(zB) || isNaN(aw) || aw <= 0) return;
+
+            const isInt = m.isInternal || zA < 0 || zB < 0;
+            const awTolRaw = Units.readInputMetric('aw-tol-' + m.id, 'length');
+            const awTol = (!isNaN(awTolRaw) && awTolRaw > 0) ? Math.abs(awTolRaw) : 0;
+
+            const awtRes = calculateWorkingTransversePressureAngle(zA, zB, mn, alphaT, aw, beta);
+            if (!awtRes || !awtRes.success) return;
+            const alphaWt = awtRes.value;
+            const alphaWtRad = alphaWt * Math.PI / 180;
+            const cosAlphaWt = Math.cos(alphaWtRad);
+            const tanAlphaWt = Math.tan(alphaWtRad);
+
+            // Operating pitch radii (mm)
+            const dA = (Math.abs(zA) * mn) / cosBeta;
+            const dB = (Math.abs(zB) * mn) / cosBeta;
+            const rwA = 0.5 * dA * (cosAlphaT / cosAlphaWt);
+            const rwB = 0.5 * dB * (cosAlphaT / cosAlphaWt);
+
+            // Tooth thickness reductions (mm -> convert to circumferential backlash at operating pitch dia in µm)
+            const snMinA = Math.max(0, Units.readInputMetric('sn-tol-upper-' + m.gA, 'length') || 0);
+            const snMaxA = Math.max(snMinA, Units.readInputMetric('sn-tol-lower-' + m.gA, 'length') || 0);
+            const snMinB = Math.max(0, Units.readInputMetric('sn-tol-upper-' + m.gB, 'length') || 0);
+            const snMaxB = Math.max(snMinB, Units.readInputMetric('sn-tol-lower-' + m.gB, 'length') || 0);
+
+            const toothFactor = (cosAlphaT / (cosBeta * cosAlphaWt)) * 1000.0; // mm -> µm
+            const jtToothMin = (snMinA + snMinB) * toothFactor;
+            const jtToothMax = (snMaxA + snMaxB) * toothFactor;
+            const jtToothNom = 0.5 * (jtToothMin + jtToothMax);
+
+            // Center distance tolerance contribution (µm)
+            const jtCdTol = 2.0 * (awTol * 1000.0) * tanAlphaWt;
+
+            // Thermal expansion across all 4 (Th, Tg) corners (µm)
+            const cteA = getGearCteMetric(m.gA);
+            const cteB = getGearCteMetric(m.gB);
+            const corners = [
+                { th: tMin, tg: tMin, tag: 'Cold soak' },
+                { th: tMin, tg: tMin + dTgh, tag: 'Cold housing / warm gears' },
+                { th: tMax, tg: tMax, tag: 'Hot soak' },
+                { th: tMax, tg: tMax + dTgh, tag: 'Hot housing / warm gears' }
+            ];
+            let minTh = null, maxTh = null;
+            corners.forEach(cn => {
+                const dTh = cn.th - tRef;
+                const dTg = cn.tg - tRef;
+                // Net radial clearance change in mm (positive = opens backlash, negative = closes backlash)
+                let daThMm;
+                if (isInt) {
+                    const rInt = (zB < 0) ? rwB : rwA;
+                    const rExt = (zB < 0) ? rwA : rwB;
+                    const cteInt = (zB < 0) ? cteB : cteA;
+                    const cteExt = (zB < 0) ? cteA : cteB;
+                    daThMm = ((rInt * cteInt - rExt * cteExt) * dTg - aw * cteH * dTh) * 1e-6;
+                } else {
+                    daThMm = (aw * cteH * dTh - (rwA * cteA + rwB * cteB) * dTg) * 1e-6;
+                }
+                const jtThUm = 2.0 * (daThMm * 1000.0) * tanAlphaWt;
+                const rec = { jtUm: jtThUm, th: cn.th, tg: cn.tg, tag: cn.tag };
+                if (!minTh || rec.jtUm < minTh.jtUm) minTh = rec;
+                if (!maxTh || rec.jtUm > maxTh.jtUm) maxTh = rec;
+            });
+
+            // Geometric errors (ISO 1328-1, in µm) combined via Option B: ISO/TR 10064-2 RSS
+            const readMicroOut = (id) => {
+                const v = Units.readOutputMetric(id, 'micro');
+                return (isFinite(v) && v > 0) ? v : 0;
+            };
+            const FrA = readMicroOut('Frt-' + m.gA + '-out');
+            const FrB = readMicroOut('Frt-' + m.gB + '-out');
+            const fpA = readMicroOut('fpt-' + m.gA + '-out');
+            const fpB = readMicroOut('fpt-' + m.gB + '-out');
+            const FaA = readMicroOut('Falpha-' + m.gA + '-out');
+            const FaB = readMicroOut('Falpha-' + m.gB + '-out');
+
+            const denomFlank = Math.max(1e-6, cosAlphaWt * cosBetaB);
+            const jtFr = (FrA + FrB) * tanAlphaWt;
+            const jtFpA = fpA / denomFlank;
+            const jtFpB = fpB / denomFlank;
+            const jtFaA = FaA / denomFlank;
+            const jtFaB = FaB / denomFlank;
+            const jtErrRss = Math.sqrt(jtFr * jtFr + jtFpA * jtFpA + jtFpB * jtFpB + jtFaA * jtFaA + jtFaB * jtFaB);
+
+            // Final Circumferential Backlash at operating pitch diameter (µm)
+            const jtNom = jtToothNom;
+            const jtMin = jtToothMin - jtCdTol + minTh.jtUm - jtErrRss;
+            const jtMax = jtToothMax + jtCdTol + maxTh.jtUm + jtErrRss;
+
+            // Angular Backlash (degrees) on Gear A and Gear B
+            const toDegA = (um) => ((um / 1000.0) / rwA) * (180 / Math.PI);
+            const toDegB = (um) => ((um / 1000.0) / rwB) * (180 / Math.PI);
+
+            const resObj = {
+                meshId: m.id,
+                meshTitle: m.title,
+                gA: m.gA,
+                gB: m.gB,
+                isInternal: isInt,
+                alphaWt,
+                jtNom, jtMin, jtMax,
+                angNomA: toDegA(jtNom), angMinA: toDegA(jtMin), angMaxA: toDegA(jtMax),
+                angNomB: toDegB(jtNom), angMinB: toDegB(jtMin), angMaxB: toDegB(jtMax),
+                jtToothMin, jtToothNom, jtToothMax,
+                jtCdTol,
+                minTh, maxTh,
+                jtFr, jtFpA, jtFpB, jtFaA, jtFaB, jtErrRss,
+                FrA, FrB, fpA, fpB, FaA, FaB
+            };
+            window.backlashResults.push(resObj);
+
+            const hasInterference = jtMin <= 0;
+            const statusBadge = hasInterference
+                ? `<span style="font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(185, 28, 28, 0.14); color: #b91c1c; border: 1px solid #b91c1c;">⚠ Interference / Zero Backlash</span>`
+                : `<span style="font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(21, 128, 61, 0.12); color: #15803d; border: 1px solid #15803d;">Positive Clearance</span>`;
+
+            cardsHTML += `
+                <div style="background: var(--panel-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 14px; margin-bottom: 14px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--card-border); padding-bottom: 8px; margin-bottom: 10px;">
+                        <strong style="font-size: 1rem; color: var(--text-main);">${m.title}</strong>
+                        ${statusBadge}
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-bottom: 10px;">
+                        <thead>
+                            <tr style="border-bottom: 1.5px solid var(--card-border); color: var(--text-muted); text-align: right;">
+                                <th style="text-align: left; padding: 5px 6px;">Backlash Metric</th>
+                                <th style="padding: 5px 6px;">Min Operating</th>
+                                <th style="padding: 5px 6px;">Nominal (T<sub>ref</sub>)</th>
+                                <th style="padding: 5px 6px;">Max Operating</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="border-bottom: 1px solid var(--card-border);">
+                                <td style="padding: 5px 6px; font-weight: 500; color: var(--text-main);">Circumferential Backlash at d<sub>w</sub> (${microUnit})</td>
+                                <td style="padding: 5px 6px; text-align: right; font-weight: 700; color: ${hasInterference ? '#b91c1c' : '#15803d'};">${fmtMicro(jtMin)}</td>
+                                <td style="padding: 5px 6px; text-align: right; font-weight: 600; color: var(--text-main);">${fmtMicro(jtNom)}</td>
+                                <td style="padding: 5px 6px; text-align: right; font-weight: 600; color: var(--text-main);">${fmtMicro(jtMax)}</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid var(--card-border);">
+                                <td style="padding: 5px 6px; color: var(--text-muted);">Angular Backlash — Gear ${m.gA} (&deg;)</td>
+                                <td style="padding: 5px 6px; text-align: right; color: ${hasInterference ? '#b91c1c' : 'var(--text-main)'};">${resObj.angMinA.toFixed(3)}&deg;</td>
+                                <td style="padding: 5px 6px; text-align: right;">${resObj.angNomA.toFixed(3)}&deg;</td>
+                                <td style="padding: 5px 6px; text-align: right;">${resObj.angMaxA.toFixed(3)}&deg;</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 5px 6px; color: var(--text-muted);">Angular Backlash — Gear ${m.gB} (&deg;)</td>
+                                <td style="padding: 5px 6px; text-align: right; color: ${hasInterference ? '#b91c1c' : 'var(--text-main)'};">${resObj.angMinB.toFixed(3)}&deg;</td>
+                                <td style="padding: 5px 6px; text-align: right;">${resObj.angNomB.toFixed(3)}&deg;</td>
+                                <td style="padding: 5px 6px; text-align: right;">${resObj.angMaxB.toFixed(3)}&deg;</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <details class="rating-drawer" style="padding: 8px 10px;">
+                        <summary style="cursor: pointer; font-weight: 600; font-size: 0.84rem;">Contribution Breakdown (Circumferential at d<sub>w</sub>, ${microUnit})</summary>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-top: 8px;">
+                            <tr style="border-bottom: 1px dotted var(--card-border);">
+                                <td style="padding: 3px 4px; color: var(--text-muted);">Tooth Thickness Reduction (Min / Max):</td>
+                                <td style="padding: 3px 4px; text-align: right; font-weight: 500;">${fmtMicro(jtToothMin)} / ${fmtMicro(jtToothMax)} ${microUnit}</td>
+                            </tr>
+                            <tr style="border-bottom: 1px dotted var(--card-border);">
+                                <td style="padding: 3px 4px; color: var(--text-muted);">Center Distance Tolerance (&plusmn;2&middot;T<sub>a</sub>&middot;tan&alpha;<sub>wt</sub>):</td>
+                                <td style="padding: 3px 4px; text-align: right; font-weight: 500;">&plusmn;${fmtMicro(jtCdTol)} ${microUnit}</td>
+                            </tr>
+                            <tr style="border-bottom: 1px dotted var(--card-border);">
+                                <td style="padding: 3px 4px; color: var(--text-muted);">Thermal — Tightest (${minTh.tag}: T<sub>h</sub>=${fmtTemp(minTh.th)}, T<sub>g</sub>=${fmtTemp(minTh.tg)}):</td>
+                                <td style="padding: 3px 4px; text-align: right; font-weight: 500; color: ${minTh.jtUm < 0 ? '#b34d00' : 'var(--text-main)'};">${fmtSignedMicro(minTh.jtUm)} ${microUnit}</td>
+                            </tr>
+                            <tr style="border-bottom: 1px dotted var(--card-border);">
+                                <td style="padding: 3px 4px; color: var(--text-muted);">Thermal — Loosest (${maxTh.tag}: T<sub>h</sub>=${fmtTemp(maxTh.th)}, T<sub>g</sub>=${fmtTemp(maxTh.tg)}):</td>
+                                <td style="padding: 3px 4px; text-align: right; font-weight: 500;">${fmtSignedMicro(maxTh.jtUm)} ${microUnit}</td>
+                            </tr>
+                            <tr style="border-bottom: 1px dotted var(--card-border);">
+                                <td style="padding: 3px 4px; color: var(--text-muted);">Geometric Errors (ISO/TR 10064-2 RSS: F<sub>rT</sub>, f<sub>pT</sub>, F<sub>&alpha;T</sub>):</td>
+                                <td style="padding: 3px 4px; text-align: right; font-weight: 500;">&plusmn;${fmtMicro(jtErrRss)} ${microUnit}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 3px 4px; color: var(--text-muted); font-size: 0.78rem;" colspan="2">
+                                    Components: Runout &Delta;j<sub>t,Fr</sub> = ${fmtMicro(jtFr)} ${microUnit} | Pitch &Delta;j<sub>t,fp</sub> = ${fmtMicro(jtFpA)} / ${fmtMicro(jtFpB)} ${microUnit} | Profile &Delta;j<sub>t,F&alpha;</sub> = ${fmtMicro(jtFaA)} / ${fmtMicro(jtFaB)} ${microUnit}
+                                </td>
+                            </tr>
+                        </table>
+                    </details>
+                </div>
+            `;
+        });
+
+        backlashResultsEl.innerHTML = cardsHTML || `<div style="padding: 18px; text-align: center; color: #4b5563; background: var(--panel-bg); border: 1px dashed var(--card-border); border-radius: 6px;">Enter gear parameters and click <strong>Calculate All</strong> to compute operating backlash.</div>`;
+    }
+    window.calculateBacklashTab = calculateBacklashTab;
 
     // ==========================================
     // MODIFICATIONS & STE TAB CONTROLLER (ON-DEMAND)
@@ -4839,7 +5295,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (h.type === 'end-relief') return `${label}: C<sub>end</sub>=${fmtMu1(h.endRelief)} (l=${Units.format(h.endLength, 'length', 1)})`;
                     return `${label}: None`;
                 };
-                const badgeCls = fl.modContactPct < 75 ? 'over' : (fl.modKHbeta > 1.35 ? 'under' : 'optimal');
+                const badgeCls = fl.statusCode || ((fl.modContactPct < 75 || /Over-Crowned/i.test(fl.statusText || '')) ? 'over' : (fl.modKHbeta > 1.35 ? 'under' : 'optimal'));
                 const optKH = (fl.optKHbeta !== undefined) ? ` &rarr; Opt K<sub>H&beta;</sub>=${fl.optKHbeta.toFixed(2)}` : '';
                 return `
                 <div class="mod-feedback-card">
@@ -5310,9 +5766,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const safeDFf = (dFf > 0) ? dFf : dNf;
 
-        // V-Circle diameter
-        let dV = d + 2 * (z / Math.abs(z)) * xVal * mn;
-        if (typeof calculateVCircleDiameter === 'function') {
+        // V-Circle diameter (use V-Circle at Max Tooth Thickness from Tolerances tab)
+        const dvMaxEl = document.getElementById('dv-max-' + gearIdx + '-out');
+        const dvMaxMetric = (dvMaxEl && dvMaxEl.dataset.metricVal)
+            ? parseFloat(dvMaxEl.dataset.metricVal)
+            : Units.readOutputMetric('dv-max-' + gearIdx + '-out', 'length');
+        let dV = (isFinite(dvMaxMetric) && dvMaxMetric > 0) ? dvMaxMetric : (d + 2 * (z / Math.abs(z)) * xVal * mn);
+        if (!(isFinite(dvMaxMetric) && dvMaxMetric > 0) && typeof calculateVCircleDiameter === 'function') {
             const vRes = calculateVCircleDiameter(d, z, xVal, mn);
             if (vRes && vRes.success) dV = vRes.value;
         }
@@ -5355,6 +5815,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const kSpanned = parseInt(document.getElementById('k-spanned-' + gearIdx)?.value || '', 10);
         const wkMin = readNumText('wk-min-' + gearIdx + '-out');
         const wkMax = readNumText('wk-max-' + gearIdx + '-out');
+        const spanFeas = window.spanFeasibilityCache ? window.spanFeasibilityCache[gearIdx] : null;
+        const spanPossible = spanFeas ? spanFeas.isPossible : true;
 
         // Profile modification settings from Modifications tab
         const pType = document.getElementById('mod-type-' + gearIdx)?.value || 'tip-root-linear';
@@ -5392,7 +5854,7 @@ document.addEventListener('DOMContentLoaded', () => {
             gearLabel,
             z, mn, alpha_n, beta, helixHand, x: xVal,
             d, db, dw, da, daMin, daMax, dFf: safeDFf, dNf, dfMin, dfMax, dV, b,
-            snMin, snMax, dM, mdMin, mdMax, kSpanned, wkMin, wkMax,
+            snMin, snMax, dM, mdMin, mdMax, kSpanned, wkMin, wkMax, spanPossible,
             qGrade, fptT, FpT, FrT,
             F_alphaT, ffalphaT, fHalphaT, deltaC,
             F_betaT, ffbetaT, fHbetaT, deltaH,
@@ -6734,6 +7196,7 @@ document.addEventListener('DOMContentLoaded', () => {
             window.modNeedsRefresh = true;
             window.inspNeedsRefresh = true;
             for (let gi = 1; gi <= 4; gi++) updateMaterialStressLimits(gi);
+            if (typeof calculateBacklashTab === 'function') calculateBacklashTab();
             if (document.getElementById('manufacturing')?.classList.contains('active')) {
                 requestAnimationFrame(() => renderManufacturingTab());
             }

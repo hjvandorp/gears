@@ -1149,7 +1149,7 @@
                 items.push({ kind: 'row', label: 'MEASURING BALL DIA. (dM)', values: [fmtLen(g.dM, 3)] });
             }
         }
-        if (!isInternal && hasRange(g.wkMin, g.wkMax)) {
+        if (!isInternal && g.spanPossible !== false && hasRange(g.wkMin, g.wkMax)) {
             const kTxt = (g.kSpanned && isFinite(g.kSpanned)) ? `, k=${g.kSpanned}` : '';
             items.push({ kind: 'row', label: `SPAN MEASUREMENT (Wk${kTxt})`, values: [fmtLen(g.wkMax, 3), fmtLen(g.wkMin, 3)] });
         }

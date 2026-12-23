@@ -63,8 +63,9 @@
                 <button class="tab-btn" data-tab="rating">4. Rating</button>
                 <button class="tab-btn" data-tab="modifications">5. Modifications</button>
                 <button class="tab-btn" data-tab="manufacturing">6. Manufacturing</button>
-                <button class="tab-btn" data-tab="inspection">7. Inspection</button>
+                <button class="tab-btn" data-tab="backlash">7. Backlash</button>
                 <button class="tab-btn" data-tab="graphics">8. Graphics</button>
+                <button class="tab-btn" data-tab="inspection">9. Inspection</button>
             </div>
 
             <div class="tab-content active" id="basic-data">
@@ -969,7 +970,13 @@
                                         <span style="font-weight: 500;">to</span>
                                         <span id="k-max-1-out" style="font-weight: 500;">--</span>
                                     </div>
+                                    <div id="span-facewidth-warn-1" style="font-size: 0.78em; margin-top: 3px; line-height: 1.3; display: none;"></div>
                                 </div>
+                            </div>
+                            <div class="input-group" style="margin-top: 0.5rem;">
+                                <label for="ra-1">Flank Surface Roughness (R<sub>a1</sub>, <span data-unit="roughness">&mu;m</span>)</label>
+                                <input type="number" id="ra-1" min="0.05" step="0.05" value="0.8" placeholder="0.8"
+                                    title="Arithmetic mean flank surface roughness Ra (ISO 4287). Used for ISO 6336-20/-21 scuffing and ISO 6336-22 micropitting ratings. Typical: 0.8 µm (hobbed/shaved), 0.3–0.4 µm (ground HCR).">
                             </div>
                         </div>
                         <div class="gear-column" id="tolerance-col-2">
@@ -1059,7 +1066,13 @@
                                         <span style="font-weight: 500;">to</span>
                                         <span id="k-max-2-out" style="font-weight: 500;">--</span>
                                     </div>
+                                    <div id="span-facewidth-warn-2" style="font-size: 0.78em; margin-top: 3px; line-height: 1.3; display: none;"></div>
                                 </div>
+                            </div>
+                            <div class="input-group" style="margin-top: 0.5rem;">
+                                <label for="ra-2">Flank Surface Roughness (R<sub>a2</sub>, <span data-unit="roughness">&mu;m</span>)</label>
+                                <input type="number" id="ra-2" min="0.05" step="0.05" value="0.8" placeholder="0.8"
+                                    title="Arithmetic mean flank surface roughness Ra (ISO 4287). Used for ISO 6336-20/-21 scuffing and ISO 6336-22 micropitting ratings.">
                             </div>
                         </div>
                         <div class="gear-column hidden" id="tolerance-col-3">
@@ -1149,7 +1162,13 @@
                                         <span style="font-weight: 500;">to</span>
                                         <span id="k-max-3-out" style="font-weight: 500;">--</span>
                                     </div>
+                                    <div id="span-facewidth-warn-3" style="font-size: 0.78em; margin-top: 3px; line-height: 1.3; display: none;"></div>
                                 </div>
+                            </div>
+                            <div class="input-group" style="margin-top: 0.5rem;">
+                                <label for="ra-3">Flank Surface Roughness (R<sub>a3</sub>, <span data-unit="roughness">&mu;m</span>)</label>
+                                <input type="number" id="ra-3" min="0.05" step="0.05" value="0.8" placeholder="0.8"
+                                    title="Arithmetic mean flank surface roughness Ra (ISO 4287). Used for ISO 6336-20/-21 scuffing and ISO 6336-22 micropitting ratings.">
                             </div>
                         </div>
                         <div class="gear-column hidden" id="tolerance-col-4">
@@ -1239,7 +1258,13 @@
                                         <span style="font-weight: 500;">to</span>
                                         <span id="k-max-4-out" style="font-weight: 500;">--</span>
                                     </div>
+                                    <div id="span-facewidth-warn-4" style="font-size: 0.78em; margin-top: 3px; line-height: 1.3; display: none;"></div>
                                 </div>
+                            </div>
+                            <div class="input-group" style="margin-top: 0.5rem;">
+                                <label for="ra-4">Flank Surface Roughness (R<sub>a4</sub>, <span data-unit="roughness">&mu;m</span>)</label>
+                                <input type="number" id="ra-4" min="0.05" step="0.05" value="0.8" placeholder="0.8"
+                                    title="Arithmetic mean flank surface roughness Ra (ISO 4287). Used for ISO 6336-20/-21 scuffing and ISO 6336-22 micropitting ratings.">
                             </div>
                         </div>
                     </div>
@@ -3324,7 +3349,33 @@
                             <select id="lube-method" title="Lubrication supply method">
                                 <option value="splash" selected>Splash Lubrication</option>
                                 <option value="pressure">Pressure-Fed / Spray Injection</option>
+                                <option value="submerged">Submerged (Oil Bath)</option>
                             </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="fzg-scuffing-stage"
+                                title="FZG A/8.3/90 scuffing test failure load stage (DIN 51354 / ISO 14635-1). Typical values: 7–8 (non-EP mineral), 10–12 (EP industrial gear oil), 12–14 (high-EP synthetic).">FZG Scuffing Load Stage (A/8.3/90)</label>
+                            <input type="number" id="fzg-scuffing-stage" min="1" max="14" step="1" value="12" placeholder="12">
+                        </div>
+                        <div class="input-group">
+                            <label for="mp-oil-grade"
+                                title="Lubricant micropitting capacity per ISO/TS 6336-22: Annex B oil grades (MP-L/MP-Q/MP-E) or FZG-FVA 54/7 C-GF failure load stage (SKS 5–10).">Micropitting Oil Grade / FVA 54/7 SKS</label>
+                            <select id="mp-oil-grade">
+                                <option value="MP-L">MP-L — Standard Oil (SKS &le; 7)</option>
+                                <option value="MP-Q" selected>MP-Q — Industrial MP-Resistant (SKS 8–9)</option>
+                                <option value="MP-E">MP-E — High-Performance / Wind (SKS &ge; 10)</option>
+                                <option value="SKS-5">FZG FVA 54/7 — SKS 5 (Low)</option>
+                                <option value="SKS-6">FZG FVA 54/7 — SKS 6</option>
+                                <option value="SKS-7">FZG FVA 54/7 — SKS 7</option>
+                                <option value="SKS-8">FZG FVA 54/7 — SKS 8</option>
+                                <option value="SKS-9">FZG FVA 54/7 — SKS 9</option>
+                                <option value="SKS-10">FZG FVA 54/7 — SKS 10 (High)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="viscosity-100"
+                                title="Optional kinematic viscosity at 100 °C (mm²/s / cSt) from oil datasheet. Leave blank to auto-estimate from base oil type and ISO VG.">Viscosity at 100&deg;C (&nu;<sub>100</sub>, cSt)</label>
+                            <input type="number" id="viscosity-100" min="1" step="0.1" placeholder="Auto from ISO VG">
                         </div>
                     </div>
                 </div>
@@ -4795,6 +4846,60 @@
                 </div>
             </div>
 
+            <!-- Backlash Tab -->
+            <div class="tab-content" id="backlash">
+                <div class="gear-properties-section" style="margin-top: 0;">
+                    <h3 class="section-title">Operating Backlash Analysis (Thermal, Runout, Pitch &amp; Profile RSS)</h3>
+                    <div class="two-column-grid" style="margin-bottom: 14px;">
+                        <div class="input-group">
+                            <label for="backlash-housing-mat"
+                                title="Material of the housing (or planet carrier for planetary gear trains) that governs center-distance thermal expansion.">Housing / Carrier Material</label>
+                            <select id="backlash-housing-mat">
+                                <option value="aluminum">Aluminum</option>
+                                <option value="ductile_iron">Ductile Cast Iron</option>
+                                <option value="gray_iron">Gray Cast Iron</option>
+                                <option value="magnesium">Magnesium</option>
+                                <option value="steel" selected>Steel</option>
+                                <option value="manual">Manual Input</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="backlash-housing-cte"
+                                title="Coefficient of linear thermal expansion for the housing or planet carrier.">Housing / Carrier CTE (<span data-unit="cte">&times;10<sup>&minus;6</sup>/&deg;C</span>)</label>
+                            <input type="number" id="backlash-housing-cte" step="0.1" value="11.5" placeholder="e.g., 11.5">
+                        </div>
+                    </div>
+                    <div class="gear-grid-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 16px;">
+                        <div class="input-group">
+                            <label for="backlash-temp-ref"
+                                title="Reference / assembly temperature at which gear dimensions and tolerances are defined (typically 20 °C / 68 °F).">Reference Temp (<span data-unit="temp">&deg;C</span>)</label>
+                            <input type="number" id="backlash-temp-ref" step="1" value="20" placeholder="20">
+                        </div>
+                        <div class="input-group">
+                            <label for="backlash-temp-min"
+                                title="Minimum operating housing / ambient temperature.">Min Operating Temp (<span data-unit="temp">&deg;C</span>)</label>
+                            <input type="number" id="backlash-temp-min" step="1" value="-20" placeholder="-20">
+                        </div>
+                        <div class="input-group">
+                            <label for="backlash-temp-max"
+                                title="Maximum operating housing temperature.">Max Operating Temp (<span data-unit="temp">&deg;C</span>)</label>
+                            <input type="number" id="backlash-temp-max" step="1" value="85" placeholder="85">
+                        </div>
+                        <div class="input-group">
+                            <label for="backlash-temp-delta"
+                                title="Temperature rise of the gears above the housing under load (positive = gears run warmer than housing). Both cold-soaked (ΔT = 0) and loaded (ΔT = this value) states are checked.">Gear-to-Housing &Delta;T (<span data-unit="tempDelta">&deg;C</span>)</label>
+                            <input type="number" id="backlash-temp-delta" step="1" value="10" placeholder="10">
+                        </div>
+                    </div>
+
+                    <div id="backlash-results-container">
+                        <div style="padding: 18px; text-align: center; color: #4b5563; background: var(--panel-bg); border: 1px dashed var(--card-border); border-radius: 6px;">
+                            Enter gear parameters and click <strong>Calculate All</strong> to compute operating backlash.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Inspection Tab -->
             <div class="tab-content" id="inspection">
                 <div class="gear-properties-section" style="margin-top: 0;">
@@ -5001,6 +5106,10 @@
     <script src="ISO-6336-4.js"></script>
     <script src="ISO-6336-5.js"></script>
     <script src="ISO-6336-6.js"></script>
+    <script src="ISO-6336-lube.js"></script>
+    <script src="ISO-6336-20.js"></script>
+    <script src="ISO-6336-21.js"></script>
+    <script src="ISO-6336-22.js"></script>
     <script src="report.js"></script>
     <script src="import-export.js"></script>
     <script src="three.min.js"></script>

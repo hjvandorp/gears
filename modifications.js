@@ -1601,12 +1601,19 @@
         const g1RecRole = (type1 === 'crown-roll' || type1 === 'crown-diam') ? `${g1Label} Crown` : `${g1Label} Tip`;
         const g2RecRole = (type2 === 'crown-roll' || type2 === 'crown-diam') ? `${g2Label} Crown` : `${g2Label} Root`;
 
+        const optAppRecommended = optRes.anyModifiable
+            ? (evalGear1ModAtS(geom.sA, optRes.optModParams, geom) + evalGear2ModAtS(geom.sA, optRes.optModParams, geom))
+            : optRes.theoreticalApproachUm;
+        const optRecRecommended = optRes.anyModifiable
+            ? (evalGear1ModAtS(geom.sE, optRes.optModParams, geom) + evalGear2ModAtS(geom.sE, optRes.optModParams, geom))
+            : optRes.theoreticalRecessUm;
+
         const approachFeedback = buildZoneFeedback(
-            optRes.theoreticalApproachUm, appG1, appG2, optRes.canApproach,
+            optAppRecommended, appG1, appG2, optRes.canApproach,
             'Approach (A \u2192 B)', g1AppRole, g2AppRole
         );
         const recessFeedback = buildZoneFeedback(
-            optRes.theoreticalRecessUm, recG1, recG2, optRes.canRecess,
+            optRecRecommended, recG1, recG2, optRes.canRecess,
             'Recess (D \u2192 E)', g1RecRole, g2RecRole
         );
 
@@ -1629,9 +1636,32 @@
 
         const recHelixSlopeUm = misalignManual ? misalignUm : (1.33 * fshEff);
         const recHelixCrownUm = Math.max(0, 0.5 * fmaNom);
-        const faceLoadStatus = modCycle.faceLoad.contactWidthPct < 75
-            ? 'Over-crowned / Partial Contact'
-            : (modCycle.faceLoad.khBetaCalc > 1.35 ? 'Edge-Loaded (Add Crown/Slope)' : 'Well-Distributed');
+        const flSlices = modCycle.faceLoad.slices || [];
+        let maxSliceU = 0;
+        let maxSliceW = -1;
+        for (let m = 0; m < flSlices.length; m++) {
+            if (flSlices[m].wNPerMm > maxSliceW) {
+                maxSliceW = flSlices[m].wNPerMm;
+                maxSliceU = flSlices[m].u;
+            }
+        }
+        const wLeftEdge = flSlices.length ? flSlices[0].wNPerMm : 0;
+        const wRightEdge = flSlices.length ? flSlices[flSlices.length - 1].wNPerMm : 0;
+        const wMidFace = flSlices.length ? flSlices[Math.floor(flSlices.length / 2)].wNPerMm : 0;
+        const isCenterConcentrated = (modCycle.faceLoad.khBetaCalc > 1.35) && (Math.abs(maxSliceU) < 0.5) && (wMidFace > Math.max(wLeftEdge, wRightEdge));
+        const isAsymmetricEdge = (maxSliceW > 1e-6) && (Math.abs(wLeftEdge - wRightEdge) > 0.35 * maxSliceW);
+
+        let faceLoadStatus = 'Well-Distributed';
+        let faceLoadStatusCode = 'optimal';
+        if (modCycle.faceLoad.contactWidthPct < 75 || isCenterConcentrated) {
+            faceLoadStatus = 'Over-Crowned (Reduce Crown)';
+            faceLoadStatusCode = 'over';
+        } else if (modCycle.faceLoad.khBetaCalc > 1.35) {
+            faceLoadStatus = isAsymmetricEdge
+                ? 'Edge-Loaded (Add Slope for Misalignment)'
+                : 'Edge-Loaded (Add Crown/Slope)';
+            faceLoadStatusCode = 'under';
+        }
 
         return {
             success: true,
@@ -1662,7 +1692,8 @@
                 modSlices: modCycle.faceLoad.slices,
                 recHelixSlopeUm,
                 recHelixCrownUm,
-                statusText: faceLoadStatus
+                statusText: faceLoadStatus,
+                statusCode: faceLoadStatusCode
             },
             acoustics: {
                 meshFreqHz,
@@ -2207,6 +2238,43 @@
             r.optimal.suggestedCa2 = coupledMp.Ca2;
             r.optimal.suggestedCf2 = coupledMp.Cf2;
             r.optimal.suggestedCrown2 = coupledMp.crown2;
+
+            // Update Approach/Recess recommended totals & feedback status to match the coupled optimal solution
+            if (r.optimal.anyModifiable && r.feedback) {
+                const refreshFb = (fb, recUm) => {
+                    if (!fb) return;
+                    const delta = fb.appliedUm - recUm;
+                    const tol = Math.max(1.0, 0.08 * recUm);
+                    const fmtDelta = (valUm) => (typeof Units !== 'undefined' && typeof Units.format === 'function')
+                        ? Units.format(valUm, 'micro', 1)
+                        : `${valUm.toFixed(1)} \u00b5m`;
+                    let status = 'optimal';
+                    let statusText = 'Ideal / Optimal';
+                    if (!fb.canCover) {
+                        status = 'under';
+                        statusText = 'No active relief type in this zone';
+                    } else if (recUm < 0.25 && fb.appliedUm < 0.5) {
+                        status = 'optimal';
+                        statusText = 'Minimal relief needed';
+                    } else if (delta < -tol) {
+                        status = 'under';
+                        statusText = `Under-relieved by ${fmtDelta(Math.abs(delta))}`;
+                    } else if (delta > tol) {
+                        status = 'over';
+                        statusText = `Over-relieved by ${fmtDelta(delta)}`;
+                    }
+                    fb.recommendedUm = recUm;
+                    fb.deltaUm = delta;
+                    fb.status = status;
+                    fb.statusText = statusText;
+                };
+                const coupledAppUm = evalGear1ModAtS(r.geom.sA, coupledMp, r.geom) + evalGear2ModAtS(r.geom.sA, coupledMp, r.geom);
+                const coupledRecUm = evalGear1ModAtS(r.geom.sE, coupledMp, r.geom) + evalGear2ModAtS(r.geom.sE, coupledMp, r.geom);
+                r.optimal.approachTotalUm = coupledAppUm;
+                r.optimal.recessTotalUm = coupledRecUm;
+                refreshFb(r.feedback.approach, coupledAppUm);
+                refreshFb(r.feedback.recess, coupledRecUm);
+            }
 
             sysBaseSq += r.summary.baseStePP * r.summary.baseStePP;
             sysModSq += r.summary.modStePP * r.summary.modStePP;

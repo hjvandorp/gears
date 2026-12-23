@@ -128,10 +128,10 @@ document.addEventListener('DOMContentLoaded', () => {
         'tool-type-2', 'alpha-p0-2', 'cutter-teeth-2', 'reference-profile-2', 'dedendum-coeff-2', 'root-radius-coeff-2', 'addendum-coeff-2', 'tip-alteration-2',
         'tool-type-3', 'alpha-p0-3', 'cutter-teeth-3', 'reference-profile-3', 'dedendum-coeff-3', 'root-radius-coeff-3', 'addendum-coeff-3', 'tip-alteration-3',
         'tool-type-4', 'alpha-p0-4', 'cutter-teeth-4', 'reference-profile-4', 'dedendum-coeff-4', 'root-radius-coeff-4', 'addendum-coeff-4', 'tip-alteration-4',
-        'quality-grade-1', 'da-tol-1', 'b-tol-1', 'sn-tol-upper-1', 'sn-tol-lower-1', 'df-allowance-1', 'dm-1', 'k-spanned-1',
-        'quality-grade-2', 'da-tol-2', 'b-tol-2', 'sn-tol-upper-2', 'sn-tol-lower-2', 'df-allowance-2', 'dm-2', 'k-spanned-2',
-        'quality-grade-3', 'da-tol-3', 'b-tol-3', 'sn-tol-upper-3', 'sn-tol-lower-3', 'df-allowance-3', 'dm-3', 'k-spanned-3',
-        'quality-grade-4', 'da-tol-4', 'b-tol-4', 'sn-tol-upper-4', 'sn-tol-lower-4', 'df-allowance-4', 'dm-4', 'k-spanned-4',
+        'quality-grade-1', 'da-tol-1', 'b-tol-1', 'sn-tol-upper-1', 'sn-tol-lower-1', 'df-allowance-1', 'dm-1', 'k-spanned-1', 'ra-1',
+        'quality-grade-2', 'da-tol-2', 'b-tol-2', 'sn-tol-upper-2', 'sn-tol-lower-2', 'df-allowance-2', 'dm-2', 'k-spanned-2', 'ra-2',
+        'quality-grade-3', 'da-tol-3', 'b-tol-3', 'sn-tol-upper-3', 'sn-tol-lower-3', 'df-allowance-3', 'dm-3', 'k-spanned-3', 'ra-3',
+        'quality-grade-4', 'da-tol-4', 'b-tol-4', 'sn-tol-upper-4', 'sn-tol-lower-4', 'df-allowance-4', 'dm-4', 'k-spanned-4', 'ra-4',
         'aw-tol-1', 'aw-tol-2', 'aw-tol-3',
         'reference-gear-val', 'calc-operating-mode-val',
         'speed-1', 'torque-1', 'power-1',
@@ -140,14 +140,15 @@ document.addEventListener('DOMContentLoaded', () => {
         'speed-4', 'torque-4', 'power-4',
         'use-load-spectrum',
         'target-life-hours', 'ka-factor', 'k-gamma-factor', 'reversed-bending-check',
-        'lube-type', 'viscosity-grade', 'oil-temp', 'lube-method',
+        'lube-type', 'viscosity-grade', 'oil-temp', 'lube-method', 'fzg-scuffing-stage', 'mp-oil-grade', 'viscosity-100',
         'torque', 'speed',
         'mod-load-percent', 'mod-input-speed-rpm', 'mod-opt-objective', 'mod-sens-manual-check', 'mod-sens-manual-val', 'mod-helix-sens-manual-check', 'mod-helix-sens-manual-val', 'mod-misalign-manual-check', 'mod-misalign-manual-val',
         'mod-type-1', 'mod-tip-en-1', 'mod-ca-1', 'mod-dca-1', 'mod-root-en-1', 'mod-cf-1', 'mod-dcf-1', 'mod-crown-1', 'mod-dcrown-1', 'mod-helix-type-1', 'mod-cbeta-1', 'mod-chbeta-1', 'mod-cend-1', 'mod-lend-1',
         'mod-type-2', 'mod-tip-en-2', 'mod-ca-2', 'mod-dca-2', 'mod-root-en-2', 'mod-cf-2', 'mod-dcf-2', 'mod-crown-2', 'mod-dcrown-2', 'mod-helix-type-2', 'mod-cbeta-2', 'mod-chbeta-2', 'mod-cend-2', 'mod-lend-2',
         'mod-type-3', 'mod-tip-en-3', 'mod-ca-3', 'mod-dca-3', 'mod-root-en-3', 'mod-cf-3', 'mod-dcf-3', 'mod-crown-3', 'mod-dcrown-3', 'mod-helix-type-3', 'mod-cbeta-3', 'mod-chbeta-3', 'mod-cend-3', 'mod-lend-3',
         'mod-type-4', 'mod-tip-en-4', 'mod-ca-4', 'mod-dca-4', 'mod-root-en-4', 'mod-cf-4', 'mod-dcf-4', 'mod-crown-4', 'mod-dcrown-4', 'mod-helix-type-4', 'mod-cbeta-4', 'mod-chbeta-4', 'mod-cend-4', 'mod-lend-4',
-        'insp-g1-drive-flank', 'insp-steps-per-mesh', 'insp-replace-fma', 'insp-reverse-check'
+        'insp-g1-drive-flank', 'insp-steps-per-mesh', 'insp-replace-fma', 'insp-reverse-check',
+        'backlash-housing-mat', 'backlash-housing-cte', 'backlash-temp-ref', 'backlash-temp-min', 'backlash-temp-max', 'backlash-temp-delta'
     ];
 
     for (let gi = 1; gi <= 4; gi++) {

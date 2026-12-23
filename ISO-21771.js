@@ -1415,7 +1415,69 @@ function calculateSpanToothCountRange(z, mn, alpha_n, alpha_t, beta, x, dFf, da,
         kMax = Math.floor(termMax);
     }
 
-    return { success: true, kMin: kMin, kMax: kMax };
+    // Optional facewidth cap for helical gears (bMin > Wk * sin(beta_b))
+    const bMinArg = arguments[9];
+    let cappedByFacewidth = false;
+    if (typeof bMinArg === 'number' && isFinite(bMinArg) && bMinArg > 0 && Math.abs(beta) > 1e-6) {
+        const sinBetaB = Math.sin(betaBRad);
+        if (sinBetaB > 1e-6) {
+            let kFaceMax = 0;
+            const upperCheck = Math.max(kMax, Math.floor(0.5 * absZ));
+            for (let kTry = Math.max(2, kMin); kTry <= upperCheck; kTry++) {
+                const wkTry = calculateSpanMeasurement(mn, alpha_n, alpha_t, z, x, kTry);
+                if (wkTry && wkTry.success && (wkTry.value * sinBetaB) < bMinArg) {
+                    kFaceMax = kTry;
+                } else {
+                    break;
+                }
+            }
+            if (kFaceMax < kMax) {
+                kMax = kFaceMax;
+                cappedByFacewidth = true;
+            }
+        }
+    }
+
+    if (kMax < kMin || kMax < 2) {
+        return { success: true, kMin: null, kMax: null, impossible: true, cappedByFacewidth };
+    }
+
+    return { success: true, kMin: Math.max(2, kMin), kMax: kMax, impossible: false, cappedByFacewidth };
+}
+
+/**
+ * Checks helical span measurement facewidth feasibility:
+ * Axial distance between micrometer anvil contact points is b_req = WkMax * sin(beta_b).
+ *
+ * @param {number} WkMax - Maximum span measurement (mm)
+ * @param {number} beta - Helix angle (degrees)
+ * @param {number} alpha_t - Transverse pressure angle (degrees)
+ * @param {number} bMin - Minimum facewidth of the gear (mm)
+ * @param {number} [edgeMarginPerSide=0] - Recommended clearance per side (mm), e.g., 0.5 * mn
+ * @returns {Object} { success, isPossible, isTightEdge, requiredWidth, recommendedWidth, clearance, beta_b }
+ */
+function checkSpanFacewidthFeasibility(WkMax, beta, alpha_t, bMin, edgeMarginPerSide = 0) {
+    if (isNaN(WkMax) || isNaN(beta) || isNaN(alpha_t) || isNaN(bMin) || WkMax <= 0 || bMin <= 0) {
+        return { success: false, isPossible: true, isTightEdge: false };
+    }
+    const betaRad = Math.abs(beta) * (Math.PI / 180);
+    const alphaTRad = alpha_t * (Math.PI / 180);
+    const betaBRad = Math.atan(Math.tan(betaRad) * Math.cos(alphaTRad));
+    const requiredWidth = WkMax * Math.sin(betaBRad);
+    const totalMargin = 2 * Math.max(0, edgeMarginPerSide || 0);
+    const recommendedWidth = requiredWidth + totalMargin;
+    const clearance = bMin - requiredWidth;
+    const isPossible = clearance > 1e-6;
+    const isTightEdge = isPossible && (Math.abs(beta) > 1e-6) && (bMin < recommendedWidth);
+    return {
+        success: true,
+        isPossible,
+        isTightEdge,
+        requiredWidth,
+        recommendedWidth,
+        clearance,
+        beta_b: betaBRad * (180 / Math.PI)
+    };
 }
 
 /**

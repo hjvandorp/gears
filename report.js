@@ -304,7 +304,7 @@ function generateReport(currentPower) {
         ];
 
         sec1HTML = `
-            <section class="rep-section">
+            <section class="rep-section" id="sec-1">
                 <h2>1. Basic Data &amp; Macrogeometry</h2>
                 ${buildKvGrid(genItems)}
                 ${buildGearTable(macroRows, true)}
@@ -372,7 +372,7 @@ function generateReport(currentPower) {
         );
 
         sec2HTML = `
-            <section class="rep-section">
+            <section class="rep-section" id="sec-2">
                 <h2>2. Profile &amp; Tooling Parameters</h2>
                 ${buildGearTable(profRows, true)}
             </section>
@@ -424,7 +424,22 @@ function generateReport(currentPower) {
             },
             { label: 'Dim. Over/Between Balls (min / max)', symbol: 'M<sub>dK</sub>', unit: lenUnit, dec: lenDec, values: Array.from({ length: gearsCount }, (_, idx) => minMaxPair('md-min-' + (idx + 1) + '-out', 'md-max-' + (idx + 1) + '-out')) },
             { label: 'Teeth Spanned', symbol: 'k', unit: '—', values: Array.from({ length: gearsCount }, (_, idx) => getVal('k-spanned-' + (idx + 1))) },
-            { label: 'Span Measurement (min / max)', symbol: 'W<sub>k</sub>', unit: lenUnit, dec: lenDec, values: Array.from({ length: gearsCount }, (_, idx) => minMaxPair('wk-min-' + (idx + 1) + '-out', 'wk-max-' + (idx + 1) + '-out')) },
+            {
+                label: 'Span Measurement (min / max)', symbol: 'W<sub>k</sub>', unit: lenUnit, dec: lenDec,
+                values: Array.from({ length: gearsCount }, (_, idx) => {
+                    const i = idx + 1;
+                    const pair = minMaxPair('wk-min-' + i + '-out', 'wk-max-' + i + '-out');
+                    if (pair === '—') return '—';
+                    const feas = window.spanFeasibilityCache ? window.spanFeasibilityCache[i] : null;
+                    if (feas && !feas.isPossible) {
+                        return `<span class="status-fail">${pair}</span><div class="status-fail" style="font-size:7pt;">&#9888; Exceeds b<sub>min</sub></div>`;
+                    }
+                    if (feas && feas.isTightEdge) {
+                        return `${pair}<div class="status-warn" style="font-size:7pt;">&#9888; Tight edge</div>`;
+                    }
+                    return pair;
+                })
+            },
             { label: 'Span Measurement Diameter', symbol: 'd<sub>M,span</sub>', unit: lenUnit, dec: lenDec, values: Array.from({ length: gearsCount }, (_, idx) => getText('dm-span-' + (idx + 1) + '-val').replace(/\s*(mm|in)$/i, '')) },
             { label: 'V-Circle at Max Tooth Thickness', symbol: 'd<sub>v</sub>', unit: lenUnit, dec: lenDec, values: Array.from({ length: gearsCount }, (_, idx) => getText('dv-max-' + (idx + 1) + '-out')) },
             { label: 'Tip Diameter (min / max)', symbol: 'd<sub>a</sub>', unit: lenUnit, dec: lenDec, values: Array.from({ length: gearsCount }, (_, idx) => minMaxPair('da-min-' + (idx + 1) + '-out', 'da-max-' + (idx + 1) + '-out')) },
@@ -482,7 +497,7 @@ function generateReport(currentPower) {
 
         const iso1328Table = buildGearTable(iso1328Rows, true);
         sec3HTML = `
-            <section class="rep-section">
+            <section class="rep-section" id="sec-3">
                 <h2>3. Tolerances &amp; Meshing Properties</h2>
                 ${buildKvGrid(cdItems)}
                 <h3 class="sub-heading">Manufacturing Tolerances &amp; Meshing Properties</h3>
@@ -625,7 +640,13 @@ function generateReport(currentPower) {
                 const shPass = (r.SH1 >= 1.0 && r.SH2 >= 1.0);
                 const sfPass = (r.SF1 >= 1.4 && r.SF2 >= 1.4);
                 const sffPass = (r.SFF1 >= 1.2 && r.SFF2 >= 1.2);
+                const sbPass = (r.SB === null || r.SB === undefined) ? true : (r.SB >= 1.5);
+                const sintPass = (r.SintS === null || r.SintS === undefined) ? true : (r.SintS >= 1.5);
+                const mpPass = (r.S_lambda === null || r.S_lambda === undefined) ? true : (r.S_lambda >= 1.0);
                 const sffText = (r.SFF1 !== undefined && r.SFF2 !== undefined) ? `${r.SFF1.toFixed(2)} / ${r.SFF2.toFixed(2)}` : '—';
+                const sbText = (r.SB !== null && r.SB !== undefined) ? r.SB.toFixed(2) : '—';
+                const sintText = (r.SintS !== null && r.SintS !== undefined) ? r.SintS.toFixed(2) : '—';
+                const mpText = (r.S_lambda !== null && r.S_lambda !== undefined) ? r.S_lambda.toFixed(2) : '—';
                 const pitLife = (r.lifePitting1 && r.lifePitting2) ? `${fmtSciInText(r.lifePitting1)} / ${fmtSciInText(r.lifePitting2)}` : '—';
                 const bendLife = (r.lifeBending1 && r.lifeBending2) ? `${fmtSciInText(r.lifeBending1)} / ${fmtSciInText(r.lifeBending2)}` : '—';
                 const modeBadge = (r.isVariableLoad && r.spectrumSummary) ? ` <span class="badge">ISO 6336-6 (${r.spectrumSummary.binCount} bins)</span>` : '';
@@ -634,6 +655,9 @@ function generateReport(currentPower) {
                     <td class="col-num ${shPass ? 'status-pass' : 'status-fail'}">${r.SH1.toFixed(2)} / ${r.SH2.toFixed(2)}</td>
                     <td class="col-num ${sfPass ? 'status-pass' : 'status-fail'}">${r.SF1.toFixed(2)} / ${r.SF2.toFixed(2)}</td>
                     <td class="col-num ${sffPass ? 'status-pass' : 'status-fail'}">${sffText}</td>
+                    <td class="col-num ${sbPass ? 'status-pass' : 'status-fail'}">${sbText}</td>
+                    <td class="col-num ${sintPass ? 'status-pass' : 'status-fail'}">${sintText}</td>
+                    <td class="col-num ${mpPass ? 'status-pass' : 'status-fail'}">${mpText}</td>
                     <td class="col-num">${pitLife}</td>
                     <td class="col-num">${bendLife}</td>
                 </tr>`;
@@ -654,6 +678,12 @@ function generateReport(currentPower) {
                             <span>&sigma;<sub>F</sub>: <strong>${fmtStress(r.sigma_F1)} / ${fmtStress(r.sigma_F2)} ${stressUnit}</strong></span>
                             <span>&sigma;<sub>FP</sub>: <strong>${fmtStress(r.sigma_FP1)} / ${fmtStress(r.sigma_FP2)} ${stressUnit}</strong></span>
                         </div>
+                        ${(r.scuffFlash || r.scuffInt || r.micropit) ? `
+                        <div class="detail-strip-items detail-strip-sub">
+                            ${r.scuffFlash ? `<span>&Theta;<sub>B,max</sub>/&Theta;<sub>S</sub>: <strong>${Units ? Units.format(r.scuffFlash.thetaBmax, 'temp', 1) : r.scuffFlash.thetaBmax.toFixed(1)} / ${Units ? Units.format(r.scuffFlash.thetaS, 'temp', 1) : r.scuffFlash.thetaS.toFixed(1)}</strong></span>` : ''}
+                            ${r.scuffInt ? `<span>&vartheta;<sub>int</sub>/&vartheta;<sub>intS</sub>: <strong>${Units ? Units.format(r.scuffInt.thetaInt, 'temp', 1) : r.scuffInt.thetaInt.toFixed(1)} / ${Units ? Units.format(r.scuffInt.thetaIntS, 'temp', 1) : r.scuffInt.thetaIntS.toFixed(1)}</strong></span>` : ''}
+                            ${r.micropit ? `<span>h<sub>min</sub> (${r.micropit.critPoint}): <strong>${r.micropit.hMin.toFixed(3)} &mu;m</strong></span><span>&lambda;<sub>GF,min</sub>/&lambda;<sub>GFP</sub>: <strong>${r.micropit.lambdaMin.toFixed(3)} / ${r.micropit.lambdaGFP.toFixed(3)}</strong></span>` : ''}
+                        </div>` : ''}
                         ${sp ? `
                         <div class="detail-strip-items detail-strip-sub">
                             <span>Miner U<sub>H</sub>: <strong>${formatMiner(sp.minerH1)} / ${formatMiner(sp.minerH2)}</strong></span>
@@ -675,6 +705,9 @@ function generateReport(currentPower) {
                             <th class="col-num">S<sub>H1</sub> / S<sub>H2</sub></th>
                             <th class="col-num">S<sub>F1</sub> / S<sub>F2</sub></th>
                             <th class="col-num">S<sub>FF1</sub> / S<sub>FF2</sub></th>
+                            <th class="col-num">S<sub>B</sub></th>
+                            <th class="col-num">S<sub>intS</sub></th>
+                            <th class="col-num">S<sub>&lambda;</sub></th>
                             <th class="col-num">Pitting Life</th>
                             <th class="col-num">Bending Life</th>
                         </tr></thead>
@@ -686,7 +719,7 @@ function generateReport(currentPower) {
         }
 
         sec4HTML = `
-            <section class="rep-section">
+            <section class="rep-section" id="sec-4">
                 <h2>4. Load Capacity Rating (ISO 6336)</h2>
                 <h3 class="sub-heading">Materials &amp; Heat Treatment</h3>
                 ${buildGearTable(matRows, false)}
@@ -789,7 +822,7 @@ function generateReport(currentPower) {
                 `;
             }).join('');
 
-            sec5HTML = `<section class="rep-section">${modSections}</section>`;
+            sec5HTML = `<section class="rep-section" id="sec-5">${modSections}</section>`;
         }
     }
 
@@ -870,24 +903,58 @@ function generateReport(currentPower) {
             const body = mfgSubs.map((sub, idx) =>
                 buildPairedFigures(`${idx === 0 ? '<h2>6. Manufacturing Data &amp; Tooling</h2>' : ''}<h3 class="sub-heading">${sub.title}</h3>`, sub.cards)
             ).join('');
-            sec6HTML = `<section class="rep-section">${body}</section>`;
+            sec6HTML = `<section class="rep-section" id="sec-6">${body}</section>`;
         }
     }
 
     // =========================================================================
-    // SECTION 7: INSPECTION (Omitted unless Inspection TE results exist)
+    // SECTION 7: BACKLASH ANALYSIS (Omitted if not calculated)
     // =========================================================================
     let sec7HTML = '';
-    {
-        const inspWrap = document.getElementById('insp-te-results-wrap');
-        if (inspWrap && inspWrap.innerHTML.includes('<svg')) {
-            sec7HTML = `
-                <section class="rep-section">
-                    <h2>7. Inspection &amp; As-Inspected Transmission Error</h2>
-                    <div class="insp-report-wrap">${inspWrap.innerHTML}</div>
-                </section>
-            `;
-        }
+    if (Array.isArray(window.backlashResults) && window.backlashResults.length > 0) {
+        const hMatSel = document.getElementById('backlash-housing-mat');
+        const hMatText = (hMatSel && hMatSel.selectedIndex >= 0) ? hMatSel.options[hMatSel.selectedIndex].text : 'Steel';
+        const cteUnit = isUS ? '&times;10<sup>&minus;6</sup>/&deg;F' : '&times;10<sup>&minus;6</sup>/&deg;C';
+        const blMeta = [
+            { label: 'Housing / Carrier Material', val: hMatText },
+            { label: 'Housing / Carrier CTE', val: `${fmtFixed(getVal('backlash-housing-cte'), isUS ? 2 : 1)} ${cteUnit}` },
+            { label: 'Reference Temperature', val: `${fmtFixed(getVal('backlash-temp-ref', '20'), 1)}${tempUnit}` },
+            { label: 'Operating Temp Range', val: `${fmtFixed(getVal('backlash-temp-min', '-20'), 1)}${tempUnit} to ${fmtFixed(getVal('backlash-temp-max', '85'), 1)}${tempUnit}` },
+            { label: 'Gear-to-Housing &Delta;T', val: `+${fmtFixed(getVal('backlash-temp-delta', '10'), 1)}${tempUnit}` },
+            { label: 'Geometric Error Method', val: 'ISO/TR 10064-2 RSS (F<sub>rT</sub>, f<sub>pT</sub>, F<sub>&alpha;T</sub>)' }
+        ];
+
+        const blRows = window.backlashResults.map(r => {
+            const fail = r.jtMin <= 0;
+            return `<tr>
+                <td class="col-param"><strong>${r.meshTitle}</strong></td>
+                <td class="col-num ${fail ? 'status-fail' : 'status-pass'}">${Units ? Units.formatNum(r.jtMin, 'micro', 1) : r.jtMin.toFixed(microDec)}</td>
+                <td class="col-num">${Units ? Units.formatNum(r.jtNom, 'micro', 1) : r.jtNom.toFixed(microDec)}</td>
+                <td class="col-num">${Units ? Units.formatNum(r.jtMax, 'micro', 1) : r.jtMax.toFixed(microDec)}</td>
+                <td class="col-num">${r.angMinA.toFixed(3)}&deg; / ${r.angMaxA.toFixed(3)}&deg;</td>
+                <td class="col-num">${r.angMinB.toFixed(3)}&deg; / ${r.angMaxB.toFixed(3)}&deg;</td>
+            </tr>`;
+        }).join('');
+
+        sec7HTML = `
+            <section class="rep-section" id="sec-7">
+                <div class="report-keep-block">
+                    <h2>7. Operating Backlash Analysis</h2>
+                    ${buildKvGrid(blMeta)}
+                    <table class="eng-table">
+                        <thead><tr>
+                            <th class="col-param">Mesh</th>
+                            <th class="col-num">Min j<sub>t</sub> (${microUnit})</th>
+                            <th class="col-num">Nom j<sub>t</sub> (${microUnit})</th>
+                            <th class="col-num">Max j<sub>t</sub> (${microUnit})</th>
+                            <th class="col-num">Gear A Ang. (Min/Max)</th>
+                            <th class="col-num">Gear B Ang. (Min/Max)</th>
+                        </tr></thead>
+                        <tbody>${blRows}</tbody>
+                    </table>
+                </div>
+            </section>
+        `;
     }
 
     // =========================================================================
@@ -937,13 +1004,56 @@ function generateReport(currentPower) {
             if (inMeshCards.length) {
                 gBody += buildPairedFigures(`${!headingPlaced ? '<h2>8. Meshing Graphics</h2>' : ''}<h3 class="sub-heading">2D In-Mesh Tool View</h3>`, inMeshCards);
             }
-            sec8HTML = `<section class="rep-section">${gBody}</section>`;
+            sec8HTML = `<section class="rep-section" id="sec-8">${gBody}</section>`;
         }
     }
 
     // =========================================================================
+    // SECTION 9: INSPECTION (Omitted unless Inspection TE results exist)
+    // =========================================================================
+    let sec9HTML = '';
+    {
+        const inspWrap = document.getElementById('insp-te-results-wrap');
+        if (inspWrap && inspWrap.innerHTML.includes('<svg')) {
+            sec9HTML = `
+                <section class="rep-section" id="sec-9">
+                    <h2>9. Inspection &amp; As-Inspected Transmission Error</h2>
+                    <div class="insp-report-wrap">${inspWrap.innerHTML}</div>
+                </section>
+            `;
+        }
+    }
+
+    // =========================================================================
+    // COMPACT CLICKABLE TABLE OF CONTENTS (Page 1, only present sections)
+    // =========================================================================
+    const tocEntries = [
+        { html: sec1HTML, id: 'sec-1', label: '1. Basic Data &amp; Macrogeometry' },
+        { html: sec2HTML, id: 'sec-2', label: '2. Profile &amp; Tooling Parameters' },
+        { html: sec3HTML, id: 'sec-3', label: '3. Tolerances &amp; Meshing Properties' },
+        { html: sec4HTML, id: 'sec-4', label: '4. Load Capacity Rating (ISO 6336)' },
+        { html: sec5HTML, id: 'sec-5', label: '5. Profile &amp; Helix Modifications' },
+        { html: sec6HTML, id: 'sec-6', label: '6. Manufacturing Data &amp; Tooling' },
+        { html: sec7HTML, id: 'sec-7', label: '7. Operating Backlash Analysis' },
+        { html: sec8HTML, id: 'sec-8', label: '8. Meshing Graphics' },
+        { html: sec9HTML, id: 'sec-9', label: '9. Inspection &amp; As-Inspected TE' }
+    ].filter(e => Boolean(e.html));
+
+    const tocHTML = tocEntries.length > 1 ? `
+        <nav class="toc-box">
+            <div class="toc-title">Contents</div>
+            <div class="toc-grid">
+                ${tocEntries.map(e => `<a class="toc-link" href="#${e.id}">${e.label}</a>`).join('')}
+            </div>
+        </nav>
+    ` : '';
+
+    // =========================================================================
     // ASSEMBLE FULL HTML DOCUMENT
     // =========================================================================
+    const escCssStr = (s) => String(s ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ');
+    const footerLeftText = escCssStr(`${projNameInput || 'Cylindrical Gear Design'}  |  ${timestampStr}`);
+
     const reportContent = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -955,7 +1065,26 @@ function generateReport(currentPower) {
     <style>
         @page {
             size: letter portrait;
-            margin: 0.45in 0.45in 0.5in 0.45in;
+            margin: 0.45in 0.45in 0.6in 0.45in;
+            @bottom-left {
+                content: "${footerLeftText}";
+                font-family: 'Roboto', 'Segoe UI', system-ui, sans-serif;
+                font-size: 7.5pt;
+                color: #4b5563;
+                border-top: 0.5pt solid #cbd5e1;
+                padding-top: 4pt;
+                vertical-align: top;
+            }
+            @bottom-right {
+                content: "Page " counter(page) " of " counter(pages);
+                font-family: 'Roboto', 'Segoe UI', system-ui, sans-serif;
+                font-size: 7.5pt;
+                font-weight: 500;
+                color: #4b5563;
+                border-top: 0.5pt solid #cbd5e1;
+                padding-top: 4pt;
+                vertical-align: top;
+            }
         }
         * { box-sizing: border-box; }
         body {
@@ -1139,6 +1268,42 @@ function generateReport(currentPower) {
             margin-top: 1px;
         }
         .kpi-sep { color: #94a3b8; margin: 0 3px; font-weight: 400; }
+
+        /* Compact Clickable Table of Contents */
+        .toc-box {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            padding: 6px 10px;
+            margin-bottom: 10px;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+        .toc-title {
+            font-size: 7.4pt;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #4b5563;
+            margin-bottom: 4px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 2px;
+        }
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 2px 16px;
+        }
+        .toc-link {
+            font-size: 8.2pt;
+            font-weight: 500;
+            color: #1b1f26;
+            text-decoration: none;
+            padding: 1px 0;
+        }
+        .toc-link:hover {
+            color: #b34d00;
+            text-decoration: underline;
+        }
 
         /* Sections & Headings */
         .rep-section { margin-bottom: 12px; }
@@ -1408,6 +1573,7 @@ function generateReport(currentPower) {
         </header>
 
         ${execSummaryHTML}
+        ${tocHTML}
         ${sec1HTML}
         ${sec2HTML}
         ${sec3HTML}
@@ -1416,6 +1582,7 @@ function generateReport(currentPower) {
         ${sec6HTML}
         ${sec7HTML}
         ${sec8HTML}
+        ${sec9HTML}
     </div>
 
     <script>

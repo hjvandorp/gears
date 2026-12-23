@@ -56,6 +56,13 @@
             toMetric:   v => v * UM_PER_MIL,
             scaleFactor: 1 / UM_PER_MIL
         },
+        roughness: {
+            metric: { label: 'µm', html: '&mu;m', decimals: 2 },
+            us:     { label: 'µin', html: '&mu;in', decimals: 1 },
+            fromMetric: v => v * (1000 / MM_PER_IN),
+            toMetric:   v => v * (MM_PER_IN / 1000),
+            scaleFactor: 1000 / MM_PER_IN
+        },
         torque: {
             metric: { label: 'Nm', html: 'Nm', decimals: 2 },
             us:     { label: 'lbf-ft', html: 'lbf-ft', decimals: 2 },
@@ -105,6 +112,20 @@
             toMetric:   v => ((v - 32) * 5) / 9,
             scaleFactor: null // affine
         },
+        tempDelta: {
+            metric: { label: '°C', html: '&deg;C', decimals: 1 },
+            us:     { label: '°F', html: '&deg;F', decimals: 1 },
+            fromMetric: v => (v * 9) / 5,
+            toMetric:   v => (v * 5) / 9,
+            scaleFactor: 9 / 5
+        },
+        cte: {
+            metric: { label: '×10⁻⁶/°C', html: '&times;10<sup>&minus;6</sup>/&deg;C', decimals: 1 },
+            us:     { label: '×10⁻⁶/°F', html: '&times;10<sup>&minus;6</sup>/&deg;F', decimals: 2 },
+            fromMetric: v => (v * 5) / 9,
+            toMetric:   v => (v * 9) / 5,
+            scaleFactor: 5 / 9
+        },
         stiffness: {
             metric: { label: 'N/(mm·µm)', html: 'N/(mm&middot;&mu;m)', decimals: 2 },
             us:     { label: 'lbf/(in·mil)', html: 'lbf/(in&middot;mil)', decimals: 1 },
@@ -131,6 +152,11 @@
         'aw-tol-2': { type: 'length', inputDecimals: { metric: 4, us: 5 } },
         'aw-tol-3': { type: 'length', inputDecimals: { metric: 4, us: 5 } },
         'oil-temp': { type: 'temp', inputDecimals: { metric: 1, us: 1 }, attrs: { metric: { placeholder: 'e.g., 70' }, us: { placeholder: 'e.g., 158' } } },
+        'backlash-housing-cte': { type: 'cte', inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.1', placeholder: 'e.g., 11.5' }, us: { step: '0.05', placeholder: 'e.g., 6.39' } } },
+        'backlash-temp-ref':    { type: 'temp', inputDecimals: { metric: 1, us: 1 }, attrs: { metric: { step: '1', placeholder: '20' }, us: { step: '1', placeholder: '68' } } },
+        'backlash-temp-min':    { type: 'temp', inputDecimals: { metric: 1, us: 1 }, attrs: { metric: { step: '1', placeholder: '-20' }, us: { step: '1', placeholder: '-4' } } },
+        'backlash-temp-max':    { type: 'temp', inputDecimals: { metric: 1, us: 1 }, attrs: { metric: { step: '1', placeholder: '85' }, us: { step: '1', placeholder: '185' } } },
+        'backlash-temp-delta':  { type: 'tempDelta', inputDecimals: { metric: 1, us: 1 }, attrs: { metric: { step: '1', placeholder: '10' }, us: { step: '1', placeholder: '18' } } },
         'mod-sens-manual-val':       { type: 'micro', inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5', placeholder: 'Auto: max(40% ffαT, 2.5 µm)' }, us: { step: '0.05', placeholder: 'Auto: max(40% ffαT, 0.10 mil)' } } },
         'mod-helix-sens-manual-val': { type: 'micro', inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5', placeholder: 'Auto: max(40% ffβT, 2.5 µm)' }, us: { step: '0.05', placeholder: 'Auto: max(40% ffβT, 0.10 mil)' } } },
         'mod-misalign-manual-val':   { type: 'micro', inputDecimals: { metric: 1, us: 2 }, attrs: { metric: { step: '0.5' }, us: { step: '0.05' } } }
@@ -160,6 +186,7 @@
         INPUT_REGISTRY[`rollout-offset-${i}`] = { type: 'length', inputDecimals: { metric: 4, us: 5 } };
         INPUT_REGISTRY[`rollout-residual-${i}`] = { type: 'length', inputDecimals: { metric: 4, us: 5 } };
         INPUT_REGISTRY[`dm-${i}`]           = { type: 'length', inputDecimals: { metric: 4, us: 5 } };
+        INPUT_REGISTRY[`ra-${i}`]           = { type: 'roughness', inputDecimals: { metric: 2, us: 1 }, attrs: { metric: { step: '0.05', placeholder: '0.8' }, us: { step: '1', placeholder: '31.5' } } };
         INPUT_REGISTRY[`chd-${i}`]          = {
             type: 'length',
             inputDecimals: { metric: 3, us: 4 },

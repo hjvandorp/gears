@@ -706,10 +706,21 @@
             setField('aw' + (i + 1), res.aw[i], 'length');
         }
 
+        const isHCR = (res.gearType === 'hcr-spur' || res.gearType === 'hcr-helical');
+        const meshCount = (res.config === 'pair') ? 1 : (res.config === '4-train' ? 3 : 2);
+        for (let m = 1; m <= meshCount; m++) {
+            setField('aw-tol-' + m, 0.1, 'length');
+        }
+
+        const cosBeta = Math.cos(Math.abs(res.beta) * Math.PI / 180);
+        const alphaT = calcAlphaT(res.alphaN, res.beta);
         const gearCount = res.teeth.length;
         for (let i = 1; i <= gearCount; i++) {
             const zVal = res.teeth[i - 1];
             const isInternal = zVal < 0;
+            const dNom = (Math.abs(zVal) * res.mn) / cosBeta;
+            const suggestedDaTol = Math.round((0.05 + 0.001 * dNom) * 1000) / 1000;
+
             setField('z' + i, zVal);
             setField('b' + i, res.b, 'length');
             if (i === 1) {
@@ -735,6 +746,27 @@
             setField('addendum-coeff-' + i, isInternal ? res.haPRing : res.haP);
             setField('tip-alteration-' + i, 0, 'length');
             setField('quality-grade-' + i, res.tolClass);
+
+            // Tolerances defaults
+            setField('da-tol-' + i, suggestedDaTol, 'length');
+            setField('b-tol-' + i, 0.1, 'length');
+            setField('sn-tol-upper-' + i, 0.1, 'length');
+            setField('sn-tol-lower-' + i, 0.15, 'length');
+            setField('df-allowance-' + i, 0.15, 'length');
+            setField('ra-' + i, isHCR ? 0.3 : 0.8, 'roughness');
+
+            // Profile & Helix Modifications
+            if (isHCR) {
+                setField('mod-type-' + i, 'crown-roll');
+                setField('mod-crown-' + i, 8, 'micro');
+                setField('mod-helix-type-' + i, 'crown');
+                setField('mod-cbeta-' + i, 8, 'micro');
+            } else {
+                setField('mod-type-' + i, 'none');
+                setField('mod-crown-' + i, 0, 'micro');
+                setField('mod-helix-type-' + i, 'none');
+                setField('mod-cbeta-' + i, 0, 'micro');
+            }
         }
 
         // Operating & Rating defaults
@@ -765,11 +797,98 @@
         const presetSelect = document.getElementById('preset-select');
         if (presetSelect) presetSelect.value = '';
 
-        // Trigger gear-config update and Calculate All
+        // Initial Calculate All so da_min/da_max, dFf, db, st_min/st_max, xE_min/xE_max, and k_min are computed
         const gearConfigEl = document.getElementById('gear-config');
         if (gearConfigEl) gearConfigEl.dispatchEvent(new Event('change'));
         const calcAllBtn = document.getElementById('calc-all-btn');
         if (calcAllBtn) calcAllBtn.click();
+
+        // Iteratively select measuring ball diameter (dM) and teeth spanned (k) using calculated geometry
+        const readOutLen = (id) => (typeof Units !== 'undefined' && typeof Units.readOutputMetric === 'function')
+            ? Units.readOutputMetric(id, 'length')
+            : parseFloat(document.getElementById(id)?.textContent);
+
+        let updatedInspectionInputs = false;
+        for (let i = 1; i <= gearCount; i++) {
+            const zVal = res.teeth[i - 1];
+            const isInternal = zVal < 0;
+            const dNom = (Math.abs(zVal) * res.mn) / cosBeta;
+            const daMax = readOutLen('da-max-' + i + '-out');
+            const daMin = readOutLen('da-min-' + i + '-out');
+            const stMin = readOutLen('st-min-' + i + '-out');
+            const stMax = readOutLen('st-max-' + i + '-out');
+            const dbVal = readOutLen('db' + i + '-out');
+            const dFfVal = readOutLen('dff-' + i + '-out');
+            const xeMin = parseFloat(document.getElementById('xe-min-' + i + '-out')?.textContent);
+            const xeMax = parseFloat(document.getElementById('xe-max-' + i + '-out')?.textContent);
+
+            // 6) Measuring ball diameter: start at 1.7*mn rounded to nearest 0.5 mm, step +0.5 mm until ball extends past tip dia
+            if (typeof calculateDimensionOverBalls === 'function' && isFinite(stMin) && isFinite(stMax) && isFinite(daMax) && isFinite(daMin)) {
+                let dM = Math.max(0.5, Math.round((1.7 * res.mn) * 2) / 2);
+                let chosenDM = dM;
+                for (let iter = 0; iter < 40; iter++) {
+                    const md1 = calculateDimensionOverBalls(zVal, dNom, Math.abs(res.beta), res.alphaN, stMin, dM);
+                    const md2 = calculateDimensionOverBalls(zVal, dNom, Math.abs(res.beta), res.alphaN, stMax, dM);
+                    if (md1 && md1.success && md2 && md2.success) {
+                        const mdMinVal = Math.min(md1.value, md2.value);
+                        const mdMaxVal = Math.max(md1.value, md2.value);
+                        const clearsTip = isInternal ? (mdMaxVal < daMin) : (mdMinVal > daMax);
+                        if (clearsTip) {
+                            chosenDM = dM;
+                            break;
+                        }
+                    }
+                    dM = Math.round((dM + 0.5) * 100) / 100;
+                    chosenDM = dM;
+                }
+                setField('dm-' + i, chosenDM, 'length');
+                updatedInspectionInputs = true;
+            }
+
+            // 7) Optimal number of teeth spanned (external gears only):
+            //    Find actual feasible [kMin, kMax] where d_Ff <= d_M <= d_a,min AND WkMax * sin(beta_b) < b_min,
+            //    then pick ceil((kMin + kMax) / 2). Leave blank if helical facewidth makes span impossible.
+            if (!isInternal && typeof calculateSpanMeasurement === 'function' && typeof calculateSpanMeasurementDiameter === 'function' &&
+                isFinite(dbVal) && isFinite(dFfVal) && isFinite(daMin) && isFinite(xeMin) && isFinite(xeMax)) {
+                const bMinGear = Math.max(0, res.b - 0.1);
+                const kUpper = Math.max(2, Math.floor(0.5 * Math.abs(zVal)));
+                let kValidMin = Infinity;
+                let kValidMax = -Infinity;
+                for (let k = 2; k <= kUpper; k++) {
+                    const wk1 = calculateSpanMeasurement(res.mn, res.alphaN, alphaT, zVal, xeMax, k);
+                    const wk2 = calculateSpanMeasurement(res.mn, res.alphaN, alphaT, zVal, xeMin, k);
+                    if (wk1 && wk1.success && wk2 && wk2.success) {
+                        const wkMaxVal = Math.max(wk1.value, wk2.value);
+                        const Wkm = 0.5 * (wk1.value + wk2.value);
+                        const faceOk = (typeof checkSpanFacewidthFeasibility === 'function')
+                            ? checkSpanFacewidthFeasibility(wkMaxVal, Math.abs(res.beta), alphaT, bMinGear, 0).isPossible
+                            : true;
+                        if (!faceOk) break;
+                        const dMSpanRes = calculateSpanMeasurementDiameter(dbVal, Wkm, Math.abs(res.beta), alphaT);
+                        if (dMSpanRes && dMSpanRes.success) {
+                            if (dMSpanRes.value >= dFfVal && dMSpanRes.value <= daMin) {
+                                if (k < kValidMin) kValidMin = k;
+                                if (k > kValidMax) kValidMax = k;
+                            } else if (dMSpanRes.value > daMin) {
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (isFinite(kValidMin) && isFinite(kValidMax) && kValidMin <= kValidMax) {
+                    const chosenK = Math.ceil(0.5 * (kValidMin + kValidMax));
+                    setField('k-spanned-' + i, chosenK);
+                    updatedInspectionInputs = true;
+                } else {
+                    setField('k-spanned-' + i, '');
+                }
+            }
+        }
+
+        // Re-run Calculate All to populate MdK, Wk, d_M span, and updated graphics
+        if (updatedInspectionInputs && calcAllBtn) {
+            calcAllBtn.click();
+        }
     }
 
     // Export for testing / programmatic use
