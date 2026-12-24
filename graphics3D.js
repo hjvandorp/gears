@@ -6,6 +6,7 @@
 'use strict';
 
 const canvas3DStates = {};
+window.canvas3DStates = canvas3DStates;
 
 /**
  * Main 3D drawing function called from main.js
@@ -163,6 +164,7 @@ function _init3DScene(canvas) {
     }, { capture: true, passive: false });
 
     // Double-click to reset 3D view
+    canvas.title = 'Left-drag to orbit, right-drag to pan, scroll to zoom, double-click to reset view';
     canvas.addEventListener('dblclick', (event) => {
         event.preventDefault();
         reset3DView(id);
@@ -1081,6 +1083,27 @@ function initGraphics3DHandlers() {
             const config = document.getElementById('gear-config')?.value || 'Assembly';
             const filename = `${projectName}_${config}_3D_Assembly.stl`.replace(/\s+/g, '_');
             _exportAssemblySTL('canvas-assembly-3d', filename);
+        });
+    }
+
+    const exportStepAssemblyBtn = document.getElementById('export-step-assembly');
+    if (exportStepAssemblyBtn) {
+        exportStepAssemblyBtn.addEventListener('click', () => {
+            if (typeof _exportAssemblySTEP !== 'function') return;
+            const origText = exportStepAssemblyBtn.textContent;
+            exportStepAssemblyBtn.textContent = 'Exporting…';
+            exportStepAssemblyBtn.disabled = true;
+            setTimeout(() => {
+                try {
+                    const projectName = document.getElementById('project-name')?.value || 'Project';
+                    const config = document.getElementById('gear-config')?.value || 'Assembly';
+                    const filename = `${projectName}_${config}_3D_Assembly.step`.replace(/\s+/g, '_');
+                    _exportAssemblySTEP('canvas-assembly-3d', filename);
+                } finally {
+                    exportStepAssemblyBtn.textContent = origText;
+                    exportStepAssemblyBtn.disabled = false;
+                }
+            }, 15);
         });
     }
 }

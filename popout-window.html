@@ -6,34 +6,60 @@
     <title>Gear Graphics</title>
     <style>
         :root {
-            --bg: #0d1117;
-            --border: rgba(48, 54, 61, 0.9);
-            --input-bg: #010409;
-            --input-border: #30363d;
-            --text: #c9d1d9;
-            --muted: #8b949e;
+            --bg-color: #c5cbd3;
+            --card-bg: #d7dce2;
+            --panel-bg: #e2e6eb;
+            --surface-raised: #cdd3db;
+            --viewport-bg: #d0d5dd;
+            --card-border: #aab2bd;
+            --input-border: #9da6b3;
+            --primary-color: #ff800d;
+            --primary-hover: #e87000;
+            --primary-text-on: #141517;
+            --text-main: #1b1f26;
+            --text-muted: #4b5563;
+            --font-family: 'Roboto', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --transition: 0.16s ease;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            font-family: 'Outfit', sans-serif;
-            background: var(--bg);
-            color: var(--text);
+            font-family: var(--font-family);
+            background: var(--bg-color);
+            color: var(--text-main);
             display: flex;
             flex-direction: column;
             align-items: center;
             height: 100vh;
-            padding: 12px 14px 14px;
+            padding: 12px 14px 12px;
+            overflow: hidden;
+        }
+
+        .popout-frame {
+            width: 100%;
+            height: 100%;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 6px;
+            padding: 10px 12px 10px;
+            box-shadow: 0 2px 8px rgba(27, 31, 38, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             overflow: hidden;
         }
 
         h2 {
-            font-size: 1rem;
-            font-weight: 500;
-            color: var(--text);
-            margin-bottom: 8px;
-            letter-spacing: 0.02em;
+            width: 100%;
+            text-align: center;
+            font-size: 0.96rem;
+            font-weight: 600;
+            color: var(--text-main);
+            padding-bottom: 7px;
+            margin-bottom: 9px;
+            border-bottom: 1px solid var(--card-border);
+            letter-spacing: 0.01em;
             flex-shrink: 0;
         }
 
@@ -43,10 +69,10 @@
             flex: 1;
             overflow: hidden;
             position: relative;
-            border: 1px solid var(--border);
-            border-radius: 6px;
+            border: 1px solid var(--card-border);
+            border-radius: 4px;
             cursor: grab;
-            background: #0a0e14;
+            background: var(--viewport-bg);
         }
 
         #viewport:active { cursor: grabbing; }
@@ -70,60 +96,75 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: var(--muted);
+            color: var(--text-muted);
             font-style: italic;
             font-size: 0.88rem;
             text-align: center;
             padding: 20px;
         }
 
+        .footer-bar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 9px;
+            flex-shrink: 0;
+        }
+
         .btn-row {
             display: flex;
             flex-wrap: wrap;
             gap: 7px;
-            margin-top: 8px;
-            justify-content: center;
-            flex-shrink: 0;
+            align-items: center;
         }
 
         button {
-            background: var(--input-bg);
-            color: var(--text);
+            background: var(--panel-bg);
+            color: var(--text-main);
             border: 1px solid var(--input-border);
-            border-radius: 6px;
+            border-radius: 4px;
             padding: 4px 11px;
-            font-size: 0.78rem;
+            font-size: 0.8rem;
+            font-weight: 500;
             font-family: inherit;
             cursor: pointer;
-            transition: background 0.15s;
+            transition: background var(--transition), border-color var(--transition), color var(--transition);
         }
 
-        button:hover { background: #1f2937; color: #fff; }
+        button:hover {
+            background: var(--primary-color);
+            color: var(--primary-text-on);
+            border-color: var(--primary-hover);
+        }
 
         #status {
-            margin-top: 7px;
-            font-size: 0.72rem;
-            color: var(--muted);
-            font-style: italic;
-            flex-shrink: 0;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+            margin-left: auto;
         }
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <h2 id="popout-title">Gear Graphics</h2>
+    <div class="popout-frame">
+        <h2 id="popout-title">Gear Graphics</h2>
 
-    <div id="viewport">
-        <div id="placeholder">Waiting for data from main window…</div>
-        <img id="view-img" alt="Gear graphic">
+        <div id="viewport" title="Scroll to zoom, drag to pan, double-click to reset view">
+            <div id="placeholder">Waiting for data from main window…</div>
+            <img id="view-img" alt="Gear graphic">
+        </div>
+
+        <div class="footer-bar">
+            <div class="btn-row">
+                <button id="btn-fit" title="Reset zoom and pan to fit window">Reset / Fit</button>
+            </div>
+            <div id="status">Connecting to main window…</div>
+        </div>
     </div>
-
-    <div class="btn-row">
-        <button id="btn-fit">Reset / Fit</button>
-    </div>
-
-    <div id="status">Connecting to main window…</div>
 
     <script>
     // ─────────────────────────────────────────────────────────────────────────
@@ -205,6 +246,7 @@
     });
 
     document.getElementById('btn-fit').addEventListener('click', fitToWindow);
+    viewport.addEventListener('dblclick', fitToWindow);
 
     // ── Receive image data via postMessage ────────────────────────────────────
     window.addEventListener('message', function (e) {

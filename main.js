@@ -629,22 +629,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const applyProfile = () => {
             const profile = REFERENCE_PROFILES[refProfileSelect.value]?.values;
+            dedendumInput.readOnly = false;
+            rootRadiusInput.readOnly = false;
+            addendumInput.readOnly = false;
             if (profile) {
                 dedendumInput.value = profile.dedendum;
                 rootRadiusInput.value = profile.rootRadius;
                 addendumInput.value = profile.addendum;
-                dedendumInput.readOnly = true;
-                rootRadiusInput.readOnly = true;
-                addendumInput.readOnly = true;
-            } else {
-                // Manual input — keep existing values, just unlock
-                dedendumInput.readOnly = false;
-                rootRadiusInput.readOnly = false;
-                addendumInput.readOnly = false;
+            }
+        };
+
+        const switchToManualIfEdited = () => {
+            if (refProfileSelect.value === 'manual') return;
+            const profile = REFERENCE_PROFILES[refProfileSelect.value]?.values;
+            if (!profile) return;
+            const dVal = parseFloat(dedendumInput.value);
+            const rVal = parseFloat(rootRadiusInput.value);
+            const aVal = parseFloat(addendumInput.value);
+            if (Math.abs(dVal - profile.dedendum) > 1e-6 ||
+                Math.abs(rVal - profile.rootRadius) > 1e-6 ||
+                Math.abs(aVal - profile.addendum) > 1e-6 ||
+                isNaN(dVal) || isNaN(rVal) || isNaN(aVal)) {
+                refProfileSelect.value = 'manual';
             }
         };
 
         refProfileSelect.addEventListener('change', applyProfile);
+        [dedendumInput, rootRadiusInput, addendumInput].forEach(inp => {
+            inp.addEventListener('input', switchToManualIfEdited);
+        });
         // Apply on page load
         applyProfile();
     }
@@ -7170,6 +7183,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (typeof _exportGearSTL === 'function') {
                     _exportGearSTL(canvasId, filename);
                 }
+            });
+        }
+
+        const stepBtn = document.getElementById('export-step-' + i);
+        if (stepBtn) {
+            stepBtn.addEventListener('click', () => {
+                if (typeof _exportGearSTEP !== 'function') return;
+                const origText = stepBtn.textContent;
+                stepBtn.textContent = 'Exporting…';
+                stepBtn.disabled = true;
+                setTimeout(() => {
+                    try {
+                        flushPending3DGraphics();
+                        const canvasId = 'canvas-3d-' + i;
+                        const projectName = document.getElementById('project-name').value || 'Project';
+                        const filename = `${projectName}_Gear${i}.step`.replace(/\s+/g, '_');
+                        _exportGearSTEP(canvasId, filename);
+                    } finally {
+                        stepBtn.textContent = origText;
+                        stepBtn.disabled = false;
+                    }
+                }, 15);
             });
         }
     }

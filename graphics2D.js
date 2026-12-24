@@ -2087,6 +2087,7 @@ function initGraphicsHandlers() {
         canvas.style.cursor = 'grab';
 
         // Double-click to reset view
+        canvas.title = 'Scroll to zoom, drag to pan, double-click to reset view';
         canvas.addEventListener('dblclick', (e) => {
             e.preventDefault();
             resetGearView(id);
