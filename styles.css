@@ -273,7 +273,7 @@ header p {
     box-shadow: none;
 }
 
-/* ROUGH SIZING MODAL */
+/* PRELIMINARY SIZING MODAL */
 .rs-modal-overlay {
     position: fixed;
     inset: 0;

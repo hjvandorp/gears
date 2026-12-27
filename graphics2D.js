@@ -574,8 +574,8 @@ function _drawGear2D(canvas, points, geom, di, holePattern) {
 
     // 0. Draw Polar Grid (Concentric Circles)
     if (state.showGrid && dia > 0) {
-        ctx.lineWidth = 0.5 / currentScale;
-        ctx.strokeStyle = '#d2d7df';
+        ctx.lineWidth = 0.75 / currentScale;
+        ctx.strokeStyle = '#647080';
 
         const maxDimMM = Math.max(W, H) / currentScale;
         // Target between 3 and 5 divisions across the largest dimension
@@ -621,8 +621,8 @@ function _drawGear2D(canvas, points, geom, di, holePattern) {
         // Draw Diameter Labels
         ctx.save();
         ctx.scale(1 / currentScale, -1 / currentScale); // Revert scale for text rendering
-        ctx.fillStyle = '#9aa0a6';
-        ctx.font = '10px sans-serif';
+        ctx.fillStyle = '#374151';
+        ctx.font = '10px Roboto, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
@@ -688,7 +688,7 @@ function _drawGear2D(canvas, points, geom, di, holePattern) {
 
                 const text = '\u00d8' + val + (isUSGrid ? ' in' : '');
 
-                ctx.fillStyle = '#9aa0a6';
+                ctx.fillStyle = '#374151';
                 ctx.fillText(text, pos.x, pos.y);
             }
         }

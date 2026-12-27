@@ -7224,6 +7224,25 @@ document.addEventListener('DOMContentLoaded', () => {
         generateReport(currentPower);
     });
 
+    // About Modal
+    const aboutModal = document.getElementById('about-modal');
+    const openAboutBtn = document.getElementById('open-about-btn');
+    const aboutCloseBtn = document.getElementById('about-close-btn');
+    const aboutOkBtn = document.getElementById('about-ok-btn');
+    if (aboutModal && openAboutBtn) {
+        const openAboutModal = () => { aboutModal.hidden = false; };
+        const closeAboutModal = () => { aboutModal.hidden = true; };
+        openAboutBtn.addEventListener('click', openAboutModal);
+        if (aboutCloseBtn) aboutCloseBtn.addEventListener('click', closeAboutModal);
+        if (aboutOkBtn) aboutOkBtn.addEventListener('click', closeAboutModal);
+        aboutModal.addEventListener('click', (e) => {
+            if (e.target === aboutModal) closeAboutModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !aboutModal.hidden) closeAboutModal();
+        });
+    }
+
     // Refresh tabs when unit system changes
     if (typeof Units !== 'undefined' && typeof Units.onChange === 'function') {
         Units.onChange(() => {

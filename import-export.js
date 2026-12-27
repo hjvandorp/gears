@@ -271,7 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Snapshot initial post-init DOM defaults once so presets and rough sizing can cleanly reset missing fields
+    // Snapshot initial post-init DOM defaults once so presets and preliminary sizing can cleanly reset missing fields
     let initialFieldDefaults = null;
     function captureInitialDefaults() {
         if (initialFieldDefaults) return;
