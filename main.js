@@ -526,27 +526,50 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initial trigger to sync UI with default configuration
     gearConfig.dispatchEvent(new Event('change'));
 
-    // Manufacturing Process Logic (Cutter Teeth)
+    // Manufacturing Process Logic (Cutter Teeth & Cutter Profile Shift x0)
     for (let i = 1; i <= 4; i++) {
         const toolSelect = document.getElementById('tool-type-' + i);
         const cutterInput = document.getElementById('cutter-teeth-' + i);
+        const cutterX0Input = document.getElementById('cutter-x0-' + i);
         const alphaP0Input = document.getElementById('alpha-p0-' + i);
         const zInput = document.getElementById('z' + i);
 
         if (toolSelect && cutterInput && alphaP0Input) {
             const updateCutter = () => {
                 const cutterGroup = cutterInput.closest('.input-group');
+                const cutterX0Group = cutterX0Input ? cutterX0Input.closest('.input-group') : null;
                 const alphaGroup = alphaP0Input.closest('.input-group');
                 if (toolSelect.value === 'hob') {
                     if (cutterGroup) cutterGroup.classList.add('hidden');
+                    if (cutterX0Group) cutterX0Group.classList.add('hidden');
                     if (alphaGroup) alphaGroup.classList.remove('hidden');
                 } else {
                     if (cutterGroup) cutterGroup.classList.remove('hidden');
+                    if (cutterX0Group) cutterX0Group.classList.remove('hidden');
                     if (alphaGroup) alphaGroup.classList.add('hidden');
                 }
             };
 
             toolSelect.addEventListener('change', updateCutter);
+
+            if (cutterX0Input) {
+                cutterX0Input.addEventListener('input', () => {
+                    cutterX0Input.dataset.userModified = 'true';
+                });
+                cutterX0Input.addEventListener('change', () => {
+                    if (cutterX0Input.value.trim() === '') {
+                        cutterX0Input.dataset.userModified = 'false';
+                    } else if (cutterX0Input.dataset.recValue !== undefined) {
+                        const cur = parseFloat(cutterX0Input.value);
+                        const rec = parseFloat(cutterX0Input.dataset.recValue);
+                        if (!isNaN(cur) && (isNaN(rec) || Math.abs(cur - rec) > 1e-6)) {
+                            cutterX0Input.dataset.userModified = 'true';
+                        }
+                    } else {
+                        cutterX0Input.dataset.userModified = 'true';
+                    }
+                });
+            }
 
             if (zInput) {
                 const updateToolTypeOptions = () => {
@@ -596,23 +619,78 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Reference Profile Autofill Logic (ISO 53)
+    // Reference Profile Autofill Logic (ISO 53 & Full Fillet)
     const REFERENCE_PROFILES = {
         'manual': { label: 'Manual Input', values: null },
-        'iso-53a': { label: 'ISO 53 Profile A', values: { dedendum: 1.25, rootRadius: 0.38, addendum: 1.00 } },
-        'iso-53b': { label: 'ISO 53 Profile B', values: { dedendum: 1.25, rootRadius: 0.30, addendum: 1.00 } },
-        'iso-53c': { label: 'ISO 53 Profile C', values: { dedendum: 1.25, rootRadius: 0.25, addendum: 1.00 } },
-        'iso-53d': { label: 'ISO 53 Profile D', values: { dedendum: 1.40, rootRadius: 0.39, addendum: 1.00 } },
-        'B92.1-1996-30Flat-Side': { label: 'ANSI B92.1-1996 30° Flat Root Side Fit', values: { dedendum: 0.675, rootRadius: 0.2, addendum: 0.5 } },
+        'iso-53a': { label: 'ISO 53 Profile A', requiredAlphaN: 20, values: { alphaP0: 20, dedendum: 1.25, rootRadius: 0.38, addendum: 1.00 } },
+        'iso-53b': { label: 'ISO 53 Profile B', requiredAlphaN: 20, values: { alphaP0: 20, dedendum: 1.25, rootRadius: 0.30, addendum: 1.00 } },
+        'iso-53c': { label: 'ISO 53 Profile C', requiredAlphaN: 20, values: { alphaP0: 20, dedendum: 1.25, rootRadius: 0.25, addendum: 1.00 } },
+        'iso-53d': { label: 'ISO 53 Profile D', requiredAlphaN: 20, values: { alphaP0: 20, dedendum: 1.40, rootRadius: 0.39, addendum: 1.00 } },
+        'ff-14.5': { label: 'FF14.5', requiredAlphaN: 14.5, values: { alphaP0: 14.5, dedendum: 1.335, rootRadius: 0.568, addendum: 1.000 } },
+        'ff-20.0': { label: 'FF20.0', requiredAlphaN: 20, values: { alphaP0: 20, dedendum: 1.335, rootRadius: 0.427, addendum: 1.000 } },
+        'agma-stub': { label: 'AGMA Stub', requiredAlphaN: 20, values: { alphaP0: 20, dedendum: 1.00, rootRadius: 0.20, addendum: 0.80 } },
+        'ff-22.5': { label: 'FF22.5', requiredAlphaN: 22.5, values: { alphaP0: 22.5, dedendum: 1.335, rootRadius: 0.347, addendum: 1.000 } },
+        'ff-25.0': { label: 'FF25.0', requiredAlphaN: 25, values: { alphaP0: 25, dedendum: 1.335, rootRadius: 0.255, addendum: 1.000 } },
+    };
+
+    const pressureAngleInput = document.getElementById('pressure-angle');
+    const refProfileSelects = [];
+    const alphaP0Inputs = [];
+
+    const syncDefaultAlphaP0 = () => {
+        if (!pressureAngleInput) return;
+        const alphaNVal = pressureAngleInput.value;
+        alphaP0Inputs.forEach(alphaP0Input => {
+            if (alphaP0Input.dataset.userModified !== 'true') {
+                alphaP0Input.value = alphaNVal;
+            }
+        });
+    };
+
+    const updateReferenceProfileAvailability = () => {
+        const alphaN = pressureAngleInput ? parseFloat(pressureAngleInput.value) : NaN;
+        refProfileSelects.forEach(refProfileSelect => {
+            Array.from(refProfileSelect.options).forEach(opt => {
+                const entry = REFERENCE_PROFILES[opt.value];
+                if (entry && entry.requiredAlphaN !== undefined) {
+                    const allowed = !isNaN(alphaN) && Math.abs(alphaN - entry.requiredAlphaN) < 1e-6;
+                    opt.disabled = !allowed;
+                }
+            });
+            const selectedEntry = REFERENCE_PROFILES[refProfileSelect.value];
+            if (selectedEntry && selectedEntry.requiredAlphaN !== undefined) {
+                const allowed = !isNaN(alphaN) && Math.abs(alphaN - selectedEntry.requiredAlphaN) < 1e-6;
+                if (!allowed) {
+                    refProfileSelect.value = 'manual';
+                }
+            }
+        });
     };
 
     for (let i = 1; i <= 4; i++) {
         const refProfileSelect = document.getElementById('reference-profile-' + i);
+        const alphaP0Input = document.getElementById('alpha-p0-' + i);
         const dedendumInput = document.getElementById('dedendum-coeff-' + i);
         const rootRadiusInput = document.getElementById('root-radius-coeff-' + i);
         const addendumInput = document.getElementById('addendum-coeff-' + i);
 
         if (!refProfileSelect || !dedendumInput || !rootRadiusInput || !addendumInput) continue;
+
+        refProfileSelects.push(refProfileSelect);
+        if (alphaP0Input) {
+            alphaP0Inputs.push(alphaP0Input);
+            alphaP0Input.addEventListener('input', () => {
+                alphaP0Input.dataset.userModified = 'true';
+            });
+            alphaP0Input.addEventListener('change', () => {
+                if (!pressureAngleInput) return;
+                const p0Val = parseFloat(alphaP0Input.value);
+                const nVal = parseFloat(pressureAngleInput.value);
+                if (!isNaN(p0Val) && (isNaN(nVal) || Math.abs(p0Val - nVal) > 1e-6)) {
+                    alphaP0Input.dataset.userModified = 'true';
+                }
+            });
+        }
 
         // Populate options from REFERENCE_PROFILES so all 4 gears always stay in sync
         const currentVal = refProfileSelect.value;
@@ -633,16 +711,32 @@ document.addEventListener('DOMContentLoaded', () => {
             rootRadiusInput.readOnly = false;
             addendumInput.readOnly = false;
             if (profile) {
+                if (alphaP0Input && profile.alphaP0 !== undefined) {
+                    alphaP0Input.value = profile.alphaP0;
+                    alphaP0Input.dataset.userModified = 'false';
+                }
                 dedendumInput.value = profile.dedendum;
                 rootRadiusInput.value = profile.rootRadius;
                 addendumInput.value = profile.addendum;
             }
         };
 
-        const switchToManualIfEdited = () => {
+        const switchToManualIfEdited = (e) => {
             if (refProfileSelect.value === 'manual') return;
             const profile = REFERENCE_PROFILES[refProfileSelect.value]?.values;
             if (!profile) return;
+            if (alphaP0Input) {
+                const alphaP0Val = parseFloat(alphaP0Input.value);
+                if (profile.alphaP0 !== undefined) {
+                    if (isNaN(alphaP0Val) || Math.abs(alphaP0Val - profile.alphaP0) > 1e-6) {
+                        refProfileSelect.value = 'manual';
+                        return;
+                    }
+                } else if (e && e.target === alphaP0Input) {
+                    refProfileSelect.value = 'manual';
+                    return;
+                }
+            }
             const dVal = parseFloat(dedendumInput.value);
             const rVal = parseFloat(rootRadiusInput.value);
             const aVal = parseFloat(addendumInput.value);
@@ -655,12 +749,327 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         refProfileSelect.addEventListener('change', applyProfile);
-        [dedendumInput, rootRadiusInput, addendumInput].forEach(inp => {
+        [alphaP0Input, dedendumInput, rootRadiusInput, addendumInput].filter(Boolean).forEach(inp => {
             inp.addEventListener('input', switchToManualIfEdited);
+            inp.addEventListener('change', switchToManualIfEdited);
         });
         // Apply on page load
         applyProfile();
     }
+
+    const onPressureAngleChange = () => {
+        updateReferenceProfileAvailability();
+        syncDefaultAlphaP0();
+    };
+
+    if (pressureAngleInput) {
+        pressureAngleInput.addEventListener('input', onPressureAngleChange);
+        pressureAngleInput.addEventListener('change', onPressureAngleChange);
+    }
+    onPressureAngleChange();
+
+    // Dynamic Profile Tab Derived Values (Max Root Radius Coeff & Recommended Cutter Profile Shift x0)
+    const formatRecX0 = (val) => {
+        const rounded2 = Math.round(val * 100) / 100;
+        return Math.abs(val - rounded2) > 1e-4 ? val.toFixed(4) : val.toFixed(2);
+    };
+
+    function updateProfileTabDerivedValues() {
+        if (typeof equivalentGearAlphaN0 !== 'function' ||
+            typeof calculateGeneratingProfileShift !== 'function' ||
+            typeof calculateRootDiameter !== 'function' ||
+            typeof calculateTipDiameter !== 'function') {
+            return;
+        }
+
+        const config = gearConfig ? gearConfig.value : 'pair';
+        const mn = Units.readInputMetric('module', 'pitch');
+        const alphaN = parseFloat(document.getElementById('pressure-angle')?.value);
+        const beta = parseFloat(document.getElementById('helix-angle')?.value) || 0;
+        const gearZs = [1, 2, 3, 4].map(i => parseFloat(document.getElementById('z' + i)?.value));
+        const x1Val = parseFloat(document.getElementById('x1')?.value);
+        const aw1Val = Units.readInputMetric('aw1', 'length');
+        const aw2Val = (config === 'planetary') ? aw1Val : Units.readInputMetric('aw2', 'length');
+        const aw3Val = Units.readInputMetric('aw3', 'length');
+
+        const canBase = !isNaN(mn) && mn > 0 && !isNaN(alphaN) && alphaN > 0;
+        let alphaT = NaN;
+        if (canBase) {
+            const alphaNRad = alphaN * Math.PI / 180;
+            const betaRad = beta * Math.PI / 180;
+            alphaT = Math.atan(Math.tan(alphaNRad) / Math.cos(betaRad)) * 180 / Math.PI;
+        }
+
+        // Solve nominal profile shifts x1..x4
+        const xNomArr = [x1Val, NaN, NaN, NaN];
+        if (canBase && !isNaN(x1Val) && !isNaN(gearZs[0]) && !isNaN(gearZs[1]) && !isNaN(aw1Val) && aw1Val > 0) {
+            const awRes1 = calculateWorkingTransversePressureAngle(gearZs[0], gearZs[1], mn, alphaT, aw1Val, beta);
+            if (awRes1.success) {
+                const x2Res = calculateProfileShiftCoefficient2(gearZs[0], gearZs[1], awRes1.value, alphaT, alphaN, x1Val);
+                if (x2Res.success) xNomArr[1] = x2Res.value;
+            }
+        }
+        if ((config === '3-train' || config === '4-train' || config === 'planetary') &&
+            canBase && !isNaN(xNomArr[1]) && !isNaN(gearZs[1]) && !isNaN(gearZs[2]) && !isNaN(aw2Val) && aw2Val > 0) {
+            const awRes2 = calculateWorkingTransversePressureAngle(gearZs[1], gearZs[2], mn, alphaT, aw2Val, beta);
+            if (awRes2.success) {
+                const x3Res = calculateProfileShiftCoefficient2(gearZs[1], gearZs[2], awRes2.value, alphaT, alphaN, xNomArr[1]);
+                if (x3Res.success) xNomArr[2] = x3Res.value;
+            }
+        }
+        if (config === '4-train' &&
+            canBase && !isNaN(xNomArr[2]) && !isNaN(gearZs[2]) && !isNaN(gearZs[3]) && !isNaN(aw3Val) && aw3Val > 0) {
+            const awRes3 = calculateWorkingTransversePressureAngle(gearZs[2], gearZs[3], mn, alphaT, aw3Val, beta);
+            if (awRes3.success) {
+                const x4Res = calculateProfileShiftCoefficient2(gearZs[2], gearZs[3], awRes3.value, alphaT, alphaN, xNomArr[2]);
+                if (x4Res.success) xNomArr[3] = x4Res.value;
+            }
+        }
+
+        const cosBeta = Math.cos(Math.abs(beta) * Math.PI / 180);
+        const tanAlphaN = canBase ? Math.tan(alphaN * Math.PI / 180) : NaN;
+
+        for (let i = 1; i <= 4; i++) {
+            const maxRootEl = document.getElementById('max-root-radius-coeff-' + i);
+            const recX0El = document.getElementById('rec-cutter-x0-' + i);
+            const cutterX0El = document.getElementById('cutter-x0-' + i);
+            const toolTypeEl = document.getElementById('tool-type-' + i);
+            const alphaP0El = document.getElementById('alpha-p0-' + i);
+            const cutterTeethEl = document.getElementById('cutter-teeth-' + i);
+            const hfPCoeffEl = document.getElementById('dedendum-coeff-' + i);
+            const rhoFpCoeffEl = document.getElementById('root-radius-coeff-' + i);
+            const haPCoeffEl = document.getElementById('addendum-coeff-' + i);
+
+            const zVal = gearZs[i - 1];
+            const xNom = xNomArr[i - 1];
+            const toolType = toolTypeEl ? toolTypeEl.value : 'hob';
+            const z0 = (toolType === 'hob') ? 1e6 : parseFloat(cutterTeethEl?.value);
+            const alphaP0 = parseFloat(alphaP0El?.value) || alphaN || 20;
+            const hfPCoeff = parseFloat(hfPCoeffEl?.value);
+            const haPCoeff = parseFloat(haPCoeffEl?.value);
+            const rhoFpCoeff = parseFloat(rhoFpCoeffEl?.value) || 0;
+
+            if (!canBase || isNaN(zVal) || zVal === 0 || isNaN(xNom) || isNaN(z0) || z0 <= 0 ||
+                isNaN(hfPCoeff) || isNaN(haPCoeff) || (zVal < 0 && z0 >= Math.abs(zVal))) {
+                if (maxRootEl) maxRootEl.textContent = '--';
+                if (recX0El) recX0El.textContent = '--';
+                continue;
+            }
+
+            const snUpper = Units.readInputMetric('sn-tol-upper-' + i, 'length') || 0;
+            const tipAltVal = Units.readInputMetric('tip-alteration-' + i, 'length') || 0;
+            const kCoeff = tipAltVal / mn;
+
+            const xEMaxRes = calculateGeneratingProfileShift(xNom, snUpper, mn, alphaN);
+            if (!xEMaxRes.success) {
+                if (maxRootEl) maxRootEl.textContent = '--';
+                if (recX0El) recX0El.textContent = '--';
+                continue;
+            }
+
+            const d = (Math.abs(zVal) * mn) / cosBeta;
+            const dbRes = calculateBaseDiameter(d, alphaT);
+            const dfRes = calculateRootDiameter(d, zVal, hfPCoeff, xEMaxRes.value, mn);
+            const daRes = calculateTipDiameter(d, zVal, haPCoeff, xNom, kCoeff, mn);
+
+            if (!dbRes.success || !dfRes.success || !daRes.success) {
+                if (maxRootEl) maxRootEl.textContent = '--';
+                if (recX0El) recX0El.textContent = '--';
+                continue;
+            }
+
+            const snMax = mn * (Math.PI / 2 + 2 * xEMaxRes.value * tanAlphaN);
+            const userX0 = (toolType === 'shaper' && cutterX0El && cutterX0El.dataset.userModified === 'true' &&
+                cutterX0El.value.trim() !== '' && !isNaN(parseFloat(cutterX0El.value)))
+                ? parseFloat(cutterX0El.value)
+                : null;
+
+            const eqRes = equivalentGearAlphaN0(
+                zVal, mn, alphaN, beta, d, dbRes.value,
+                snMax, dfRes.value, daRes.value,
+                alphaP0, haPCoeff, hfPCoeff, rhoFpCoeff, z0, toolType, userX0
+            );
+
+            const maxRho = eqRes.success ? eqRes.value.rhoaP_coeff_max : eqRes.rhoaP_coeff_max;
+            if (maxRootEl) {
+                maxRootEl.textContent = (maxRho !== undefined && isFinite(maxRho)) ? maxRho.toFixed(4) : '--';
+            }
+
+            if (toolType === 'shaper') {
+                const recX0 = eqRes.success ? eqRes.value.recommended_shaper_x0 : eqRes.recommended_shaper_x0;
+                if (recX0 !== undefined && isFinite(recX0)) {
+                    const recStr = formatRecX0(recX0);
+                    if (recX0El) recX0El.textContent = recStr;
+                    if (cutterX0El) {
+                        cutterX0El.dataset.recValue = recStr;
+                        if (cutterX0El.dataset.userModified !== 'true') {
+                            cutterX0El.value = recStr;
+                        }
+                    }
+                } else if (recX0El) {
+                    recX0El.textContent = '--';
+                }
+            } else if (recX0El) {
+                recX0El.textContent = '--';
+            }
+        }
+    }
+
+    // Direct Profile Shift Input vs. Center Distance Mode (Gears 2, 3, 4)
+    function updateProfileShiftInputModes() {
+        const config = gearConfig ? gearConfig.value : 'pair';
+        const specs = [
+            { g: 2, awId: 'aw1', allowInPlanetary: true },
+            { g: 3, awId: 'aw2', allowInPlanetary: false },
+            { g: 4, awId: 'aw3', allowInPlanetary: false },
+        ];
+        specs.forEach(({ g, awId, allowInPlanetary }) => {
+            const cb = document.getElementById(`x${g}-input-mode`);
+            const toggleWrap = document.getElementById(`x${g}-input-toggle-wrap`);
+            const xInput = document.getElementById(`x${g}`);
+            const xOutWrap = document.getElementById(`x${g}-out-wrap`);
+            const xOut = document.getElementById(`x${g}-out`);
+            const awEl = document.getElementById(awId);
+            if (!cb || !xInput || !xOutWrap) return;
+
+            if (config === 'planetary' && !allowInPlanetary) {
+                if (toggleWrap) toggleWrap.classList.add('hidden');
+                if (cb.checked) cb.checked = false;
+            } else if (toggleWrap) {
+                toggleWrap.classList.remove('hidden');
+            }
+
+            const direct = cb.checked;
+            if (direct) {
+                // Pre-fill direct input from current calculated output if empty
+                if (xInput.value.trim() === '' && xOut) {
+                    const parsed = parseFloat(xOut.textContent);
+                    if (!isNaN(parsed)) xInput.value = parsed.toFixed(4);
+                }
+                xInput.classList.remove('hidden');
+                xOutWrap.classList.add('hidden');
+                if (awEl) {
+                    awEl.readOnly = true;
+                    awEl.style.backgroundColor = '#f1f5f9';
+                }
+            } else {
+                xInput.classList.add('hidden');
+                xOutWrap.classList.remove('hidden');
+                if (awEl) {
+                    awEl.readOnly = false;
+                    awEl.style.backgroundColor = '';
+                }
+            }
+        });
+    }
+
+    function syncCenterDistancesFromProfileShifts() {
+        if (typeof calculateTightMeshCenterDistance !== 'function') return;
+        const config = gearConfig ? gearConfig.value : 'pair';
+        const mn = Units.readInputMetric('module', 'pitch');
+        const alphaN = parseFloat(document.getElementById('pressure-angle')?.value);
+        const beta = parseFloat(document.getElementById('helix-angle')?.value) || 0;
+        const gearZs = [1, 2, 3, 4].map(i => parseFloat(document.getElementById('z' + i)?.value));
+        const x1Val = parseFloat(document.getElementById('x1')?.value);
+
+        const canBase = !isNaN(mn) && mn > 0 && !isNaN(alphaN) && alphaN > 0;
+        const alphaT = canBase
+            ? Math.atan(Math.tan(alphaN * Math.PI / 180) / Math.cos(beta * Math.PI / 180)) * 180 / Math.PI
+            : NaN;
+
+        const xArr = [x1Val, NaN, NaN, NaN];
+        const meshes = [
+            { active: true, a: 1, b: 2, awId: 'aw1' },
+            { active: (config === '3-train' || config === '4-train' || config === 'planetary'), a: 2, b: 3, awId: 'aw2' },
+            { active: (config === '4-train'), a: 3, b: 4, awId: 'aw3' },
+        ];
+
+        meshes.forEach(({ active, a, b, awId }) => {
+            if (!active) return;
+            const cb = document.getElementById(`x${b}-input-mode`);
+            const xBEl = document.getElementById(`x${b}`);
+            const awEl = document.getElementById(awId);
+            const zA = gearZs[a - 1], zB = gearZs[b - 1];
+            const xA = xArr[a - 1];
+
+            if (cb && cb.checked && xBEl) {
+                const xB = parseFloat(xBEl.value);
+                xArr[b - 1] = xB;
+                if (awEl) {
+                    if (canBase && !isNaN(zA) && !isNaN(zB) && !isNaN(xA) && !isNaN(xB)) {
+                        const res = calculateTightMeshCenterDistance(zA, zB, mn, alphaN, alphaT, beta, xA, xB);
+                        if (res.success && isFinite(res.value)) {
+                            Units.setInputMetric(awEl, res.value, 'length');
+                        } else {
+                            awEl.value = '';
+                            Units.clearInputCache(awEl);
+                        }
+                    }
+                }
+            } else if (awEl) {
+                const awVal = (config === 'planetary' && awId === 'aw2')
+                    ? Units.readInputMetric('aw1', 'length')
+                    : Units.readInputMetric(awId, 'length');
+                if (canBase && !isNaN(zA) && !isNaN(zB) && !isNaN(xA) && !isNaN(awVal) && awVal > 0) {
+                    const awRes = calculateWorkingTransversePressureAngle(zA, zB, mn, alphaT, awVal, beta);
+                    if (awRes.success) {
+                        const xBRes = calculateProfileShiftCoefficient2(zA, zB, awRes.value, alphaT, alphaN, xA);
+                        if (xBRes.success) xArr[b - 1] = xBRes.value;
+                    }
+                }
+            }
+        });
+
+        // In planetary mode, keep aw2 synced with aw1
+        if (config === 'planetary') {
+            const aw1El = document.getElementById('aw1');
+            const aw2El = document.getElementById('aw2');
+            if (aw1El && aw2El) {
+                aw2El.value = aw1El.value;
+                aw2El.dataset.metricVal = aw1El.dataset.metricVal || '';
+                aw2El.dataset.displayStr = aw1El.dataset.displayStr || '';
+            }
+        }
+    }
+
+    ['x2-input-mode', 'x3-input-mode', 'x4-input-mode'].forEach(id => {
+        const cb = document.getElementById(id);
+        if (!cb) return;
+        cb.addEventListener('change', () => {
+            updateProfileShiftInputModes();
+            syncCenterDistancesFromProfileShifts();
+            updateProfileTabDerivedValues();
+        });
+    });
+    if (gearConfig) {
+        gearConfig.addEventListener('change', () => {
+            updateProfileShiftInputModes();
+            syncCenterDistancesFromProfileShifts();
+        });
+    }
+    ['module', 'pressure-angle', 'helix-angle', 'z1', 'z2', 'z3', 'z4', 'x1', 'x2', 'x3', 'x4', 'aw1', 'aw2', 'aw3'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', syncCenterDistancesFromProfileShifts);
+        el.addEventListener('change', syncCenterDistancesFromProfileShifts);
+    });
+    updateProfileShiftInputModes();
+
+    const profileDerivedTriggerIds = [
+        'gear-config', 'module', 'pressure-angle', 'helix-angle', 'aw1', 'aw2', 'aw3',
+        'z1', 'z2', 'z3', 'z4', 'x1', 'x2', 'x3', 'x4',
+        'tool-type-1', 'alpha-p0-1', 'cutter-teeth-1', 'cutter-x0-1', 'reference-profile-1', 'dedendum-coeff-1', 'root-radius-coeff-1', 'addendum-coeff-1', 'tip-alteration-1', 'sn-tol-upper-1',
+        'tool-type-2', 'alpha-p0-2', 'cutter-teeth-2', 'cutter-x0-2', 'reference-profile-2', 'dedendum-coeff-2', 'root-radius-coeff-2', 'addendum-coeff-2', 'tip-alteration-2', 'sn-tol-upper-2',
+        'tool-type-3', 'alpha-p0-3', 'cutter-teeth-3', 'cutter-x0-3', 'reference-profile-3', 'dedendum-coeff-3', 'root-radius-coeff-3', 'addendum-coeff-3', 'tip-alteration-3', 'sn-tol-upper-3',
+        'tool-type-4', 'alpha-p0-4', 'cutter-teeth-4', 'cutter-x0-4', 'reference-profile-4', 'dedendum-coeff-4', 'root-radius-coeff-4', 'addendum-coeff-4', 'tip-alteration-4', 'sn-tol-upper-4',
+    ];
+    profileDerivedTriggerIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', updateProfileTabDerivedValues);
+        el.addEventListener('change', updateProfileTabDerivedValues);
+    });
+    updateProfileTabDerivedValues();
 
     // ISO 6336-5 Material Configuration and Logic
     const ISO_MATERIALS = [
@@ -1441,6 +1850,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
+        // If any gear uses direct profile shift input, compute its center distance before reading aw1..aw3
+        syncCenterDistancesFromProfileShifts();
+
         const aw1 = Units.readInputMetric('aw1', 'length');
         const aw2 = Units.readInputMetric('aw2', 'length');
         const aw3 = Units.readInputMetric('aw3', 'length');
@@ -2186,28 +2598,9 @@ document.addEventListener('DOMContentLoaded', () => {
         // Update UI
         [1, 2, 3, 4].forEach(i => {
             const spanMain = document.getElementById('sn-min-backlash-' + i);
-            const spanAlpha = document.getElementById('backlash-alpha-' + i);
-            const spanSumFrt = document.getElementById('backlash-sumfrt-' + i);
-            const spanDsT = document.getElementById('backlash-dst-' + i);
-            const spanDsN = document.getElementById('backlash-dsn-' + i);
-
             if (spanMain) {
                 const val = requiredReductions[i - 1];
-                const detail = backlashDetails[i - 1];
-
                 spanMain.textContent = val > 0 ? Units.format(val, 'length', 4) : '--';
-
-                if (detail && val > 0) {
-                    if (spanAlpha) spanAlpha.textContent = `${detail.alphaWt.toFixed(3)}°`;
-                    if (spanSumFrt) spanSumFrt.textContent = Units.format(detail.sumFrt, 'micro', 2);
-                    if (spanDsT) spanDsT.textContent = Units.format(detail.dsT, 'length', 4);
-                    if (spanDsN) spanDsN.textContent = Units.format(detail.dsN, 'length', 4);
-                } else {
-                    if (spanAlpha) spanAlpha.textContent = '--';
-                    if (spanSumFrt) spanSumFrt.textContent = '--';
-                    if (spanDsT) spanDsT.textContent = '--';
-                    if (spanDsN) spanDsN.textContent = '--';
-                }
             }
         });
 
@@ -2391,8 +2784,14 @@ document.addEventListener('DOMContentLoaded', () => {
                                     diRecEl.textContent = Units.format(diRec, 'length', 3);
                                 }
 
-                                const dffRes1 = calculateRootFormDiameterPinionCutter(zVal, mn, alphaN, beta, d, db, snMax, dF, dA, alphaP0, haPCoeff, hfPCoeff, rhoFpCoeff, z0, toolType);
-                                const dffRes2 = calculateRootFormDiameterPinionCutter(zVal, mn, alphaN, beta, d, db, snMin, dF, dA, alphaP0, haPCoeff, hfPCoeff, rhoFpCoeff, z0, toolType);
+                                const cutterX0El = document.getElementById('cutter-x0-' + i);
+                                const recX0El = document.getElementById('rec-cutter-x0-' + i);
+                                const userX0 = (toolType === 'shaper' && cutterX0El && cutterX0El.value.trim() !== '' && !isNaN(parseFloat(cutterX0El.value)))
+                                    ? parseFloat(cutterX0El.value)
+                                    : null;
+
+                                const dffRes1 = calculateRootFormDiameterPinionCutter(zVal, mn, alphaN, beta, d, db, snMax, dF, dA, alphaP0, haPCoeff, hfPCoeff, rhoFpCoeff, z0, toolType, userX0);
+                                const dffRes2 = calculateRootFormDiameterPinionCutter(zVal, mn, alphaN, beta, d, db, snMin, dF, dA, alphaP0, haPCoeff, hfPCoeff, rhoFpCoeff, z0, toolType, userX0);
 
                                 if (dffRes1.success && dffRes2.success) {
                                     const v1 = dffRes1.value;
@@ -2425,12 +2824,24 @@ document.addEventListener('DOMContentLoaded', () => {
                                     const eqResult = equivalentGearAlphaN0(
                                         zVal, mn, alphaN, beta, d, db,
                                         snMax, dF, dA,
-                                        alphaP0, haPCoeff, hfPCoeff, rhoFpCoeff, z0, toolType
+                                        alphaP0, haPCoeff, hfPCoeff, rhoFpCoeff, z0, toolType, userX0
                                     );
                                     if (eqResult.success) {
                                         const maxRootRadiusCoeffEl = document.getElementById('max-root-radius-coeff-' + i);
                                         if (maxRootRadiusCoeffEl) {
                                             maxRootRadiusCoeffEl.textContent = eqResult.value.rhoaP_coeff_max.toFixed(4);
+                                        }
+                                        if (toolType === 'shaper' && isFinite(eqResult.value.recommended_shaper_x0)) {
+                                            const recStr = formatRecX0(eqResult.value.recommended_shaper_x0);
+                                            if (recX0El) recX0El.textContent = recStr;
+                                            if (cutterX0El) {
+                                                cutterX0El.dataset.recValue = recStr;
+                                                if (cutterX0El.dataset.userModified !== 'true') {
+                                                    cutterX0El.value = recStr;
+                                                }
+                                            }
+                                        } else if (recX0El) {
+                                            recX0El.textContent = '--';
                                         }
                                         const diVal = Units.readInputMetric('di' + i, 'length') || 0;
                                         const holeCircle = Units.readInputMetric('hole-circle-' + i, 'length') || 0;

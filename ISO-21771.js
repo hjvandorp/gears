@@ -1078,10 +1078,10 @@ function buildSlidingPlotsHTML(entry, options = {}) {
  * @param {string} toolType    - Manufacturing process ('hob' or 'shaper')
  * @returns {{ success: boolean, value: number, error?: string }}
  */
-function calculateRootFormDiameterPinionCutter(z, mn, alpha_n, beta, d, db, sn, dF, dA, alpha_P0, haP0_coeff, hfP0_coeff, rhoaP_coeff, z0, toolType) {
+function calculateRootFormDiameterPinionCutter(z, mn, alpha_n, beta, d, db, sn, dF, dA, alpha_P0, haP0_coeff, hfP0_coeff, rhoaP_coeff, z0, toolType, userX0 = null) {
 
     // --- 1. Delegate all kinematic solving to equivalentGearAlphaN0 ---
-    const eqResult = equivalentGearAlphaN0(z, mn, alpha_n, beta, d, db, sn, dF, dA, alpha_P0, haP0_coeff, hfP0_coeff, rhoaP_coeff, z0, toolType);
+    const eqResult = equivalentGearAlphaN0(z, mn, alpha_n, beta, d, db, sn, dF, dA, alpha_P0, haP0_coeff, hfP0_coeff, rhoaP_coeff, z0, toolType, userX0);
     if (!eqResult.success) {
         return { success: false, error: eqResult.error || 'equivalentGearAlphaN0 failed.' };
     }
@@ -1530,7 +1530,7 @@ function calculateSpanMeasurementDiameter(db, Wkm, beta, alpha_t) {
 // FOR THE CUTTING TOOL, ONLY THE EQUIVALENT PINION CUTTER GEOMETRY IS CALCULATED.
 // FOR GEARS PRODUCED BY A RACK-TYPE CUTTER OR HOB, WE APPROXIMATE THE RACK-CUTTER AS A PINION CUTTER WITH Z0 > 1000.
 // -------------------------------------------------------------------------
-function equivalentGearAlphaN0(z, mn, alpha_n, beta, d, db, sn, dF, dA, alpha_P0, haP0_coeff, hfP0_coeff, rhoaP_coeff, z0, toolType) {
+function equivalentGearAlphaN0(z, mn, alpha_n, beta, d, db, sn, dF, dA, alpha_P0, haP0_coeff, hfP0_coeff, rhoaP_coeff, z0, toolType, userX0 = null) {
     if (isNaN(z) || isNaN(mn) || isNaN(alpha_n) || isNaN(beta) || isNaN(d) || isNaN(db) ||
         isNaN(sn) || isNaN(dF) || isNaN(dA) || isNaN(alpha_P0) || isNaN(haP0_coeff) ||
         isNaN(hfP0_coeff) || isNaN(rhoaP_coeff) || isNaN(z0) || z === 0 || mn <= 0 || z0 === 0) {
@@ -1612,59 +1612,98 @@ function equivalentGearAlphaN0(z, mn, alpha_n, beta, d, db, sn, dF, dA, alpha_P0
     let gen_d0, gen_da0, gen_st0, gen_alpha_at0, gen_st_a0;
     let kin_iterations = 0;
     // Shaper-only diagnostics (NaN for hob path)
-    let shaper_x0 = NaN, shaper_gen_aw0 = NaN;
+    let shaper_x0 = NaN, recommended_shaper_x0 = NaN, shaper_gen_aw0 = NaN;
 
     if (toolType === 'shaper') {
-        shaper_x0 = 0;
-        gen_da0 = da0;
-        shaper_gen_aw0 = 0.5 * (Math.abs(dF) + sign * gen_da0);
+        // Solve exact ISO 21771 generating kinematics from true cutter profile shift coefficient x0
+        const solveShaperFromX0 = (candX0) => {
+            const invGenAlphaT = inv(alphaTRad) + (2 * (xE + candX0) * Math.tan(alphaNRad)) / (z + z0);
+            if (!isFinite(invGenAlphaT) || invGenAlphaT < 0) return null;
+            const invRes = inverseInvolute(invGenAlphaT);
+            if (!invRes || !invRes.success) return null;
+            const c_alpha_t = invRes.value * (Math.PI / 180);
+            const cosGen = Math.cos(c_alpha_t);
+            if (cosGen <= 1e-9) return null;
+            const c_aw0 = 0.5 * Math.abs(db + sign * db0) / cosGen;
+            const c_da0 = sign * (2 * c_aw0 - Math.abs(dF));
+            if (!(c_da0 > db0)) return null;
+            const c_df0 = d0 - 2 * mn * (hfP0_coeff + 0.03) + 2 * candX0 * mn;
+            const c_d = db / cosGen;
+            const c_d0 = db0 / cosGen;
+            const c_mt = c_d0 / z0;
+            // Signed involute transfer from reference circle d to generating pitch circle gen_d:
+            // External (sign = +1): tooth thins as diameter grows; Internal (sign = -1): tooth thickens as diameter grows.
+            const c_st = c_d * (st / d + sign * (inv(alphaTRad) - inv(c_alpha_t)));
+            // Exact zero-backlash meshing identity at the generating pitch circles (gen_d, gen_d0)
+            const c_st0 = Math.PI * c_mt - c_st;
+            const c_alpha_at0 = safeAcos(db0 / c_da0);
+            const c_st_a0 = c_da0 * (c_st0 / c_d0 + inv(c_alpha_t) - inv(c_alpha_at0));
+            return { c_alpha_t, c_aw0, c_da0, c_df0, c_d, c_d0, c_mt, c_st, c_st0, c_alpha_at0, c_st_a0 };
+        };
 
-        for (let candidate_x0 = 0; candidate_x0 <= 2.0; candidate_x0 += 0.01) {
-            const c_da0 = da0 + 2 * candidate_x0 * mn;
-            const c_df0 = d0 - 2 * mn * (hfP0_coeff + 0.03) + 2 * candidate_x0 * mn;
-            const c_aw0 = 0.5 * (Math.abs(dF) + sign * c_da0);
-
-            if (c_df0 < db0) continue;
-
+        const isValidCandidate = (sol) => {
+            if (!sol) return false;
+            if (sol.c_df0 < db0 - 1e-9) return false;
+            if (sol.c_st_a0 <= 1e-6) return false;
             const absDA = Math.abs(dA);
             const clearance = (sign === 1)
-                ? c_aw0 - 0.5 * c_df0 - 0.5 * absDA
-                : 0.5 * absDA - c_aw0 - 0.5 * c_df0;
+                ? sol.c_aw0 - 0.5 * sol.c_df0 - 0.5 * absDA
+                : 0.5 * absDA - sol.c_aw0 - 0.5 * sol.c_df0;
+            return clearance >= 0.03 * mn - 1e-5;
+        };
 
-            if (clearance >= 0.03 * mn - 1e-5) {
-                shaper_x0 = candidate_x0;
-                gen_da0 = c_da0;
-                shaper_gen_aw0 = c_aw0;
+        recommended_shaper_x0 = NaN;
+        for (let step = 0; step <= 200; step++) {
+            const candidate_x0 = step * 0.01;
+            if (isValidCandidate(solveShaperFromX0(candidate_x0))) {
+                recommended_shaper_x0 = candidate_x0;
                 break;
             }
         }
-        if (shaper_x0 === 0 && d0 - 2 * mn * (hfP0_coeff + 0.03) < db0) {
-            shaper_x0 = Math.max(0, 0.5 * (db0 + 2 * mn * (hfP0_coeff + 0.03) - d0) / mn);
-            gen_da0 = da0 + 2 * shaper_x0 * mn;
-            shaper_gen_aw0 = 0.5 * (Math.abs(dF) + sign * gen_da0);
+        if (isNaN(recommended_shaper_x0)) {
+            for (let step = 1; step <= 200; step++) {
+                const candidate_x0 = -step * 0.01;
+                if (isValidCandidate(solveShaperFromX0(candidate_x0))) {
+                    recommended_shaper_x0 = candidate_x0;
+                    break;
+                }
+            }
+        }
+        if (isNaN(recommended_shaper_x0)) {
+            recommended_shaper_x0 = Math.max(0, 0.5 * (db0 + 2 * mn * (hfP0_coeff + 0.03) - d0) / mn);
         }
 
-        gen_alpha_t = safeAcos(Math.abs(db + sign * db0) / (2 * shaper_gen_aw0));
-        gen_d = db / Math.cos(gen_alpha_t);
-        gen_d0 = db0 / Math.cos(gen_alpha_t);
-        gen_mt = gen_d0 / z0;
+        const hasUserX0 = (userX0 !== null && userX0 !== undefined && !isNaN(userX0));
+        shaper_x0 = hasUserX0 ? userX0 : recommended_shaper_x0;
+        const sol = solveShaperFromX0(shaper_x0);
+        if (!sol) {
+            return {
+                success: false,
+                error: `Shaper cutter profile shift x0 = ${shaper_x0.toFixed(4)} does not yield a valid generating mesh with this gear. Try x0 near ${recommended_shaper_x0.toFixed(2)}.`,
+                recommended_shaper_x0,
+                rhoaP_coeff_max
+            };
+        }
+
+        gen_alpha_t = sol.c_alpha_t;
+        shaper_gen_aw0 = sol.c_aw0;
+        gen_da0 = sol.c_da0;
+        gen_d = sol.c_d;
+        gen_d0 = sol.c_d0;
+        gen_mt = sol.c_mt;
 
         gen_beta = (beta === 0 || !isFinite(pz)) ? 0 : Math.atan(gen_d * Math.PI / pz);
         gen_mn = gen_mt * Math.cos(gen_beta);
 
-        // Signed involute transfer from reference circle d to generating pitch circle gen_d:
-        // External (sign = +1): tooth thins as diameter grows; Internal (sign = -1): tooth thickens as diameter grows.
-        gen_st = gen_d * (st / d + sign * (inv(alphaTRad) - inv(gen_alpha_t)));
-        // Exact zero-backlash meshing identity at the generating pitch circles (gen_d, gen_d0):
-        // The cutter tooth fills the gear space width at gen_d for all shaper_x0 and both external/internal gears.
-        gen_st0 = Math.PI * gen_mt - gen_st;
+        gen_st = sol.c_st;
+        gen_st0 = sol.c_st0;
 
         gen_xE = (gen_st / gen_mt - Math.PI / 2) / (2 * Math.tan(gen_alpha_t));
         gen_haP0_coeff = sign * (gen_d - Math.abs(dF)) / (2 * gen_mn);
         gen_hfP0_coeff = haP0_coeff + hfP0_coeff - gen_haP0_coeff;
 
-        gen_alpha_at0 = safeAcos(db0 / gen_da0);
-        gen_st_a0 = gen_da0 * (gen_st0 / gen_d0 + inv(gen_alpha_t) - inv(gen_alpha_at0));
+        gen_alpha_at0 = sol.c_alpha_at0;
+        gen_st_a0 = sol.c_st_a0;
     } else {
         // Hob/Rack: iterative calculation for generating kinematics
         let alphaP0Rad = alpha_P0 * (Math.PI / 180);
@@ -1752,7 +1791,7 @@ function equivalentGearAlphaN0(z, mn, alpha_n, beta, d, db, sn, dF, dA, alpha_P0
         // Final guard: the cutter root must stay at or above its base circle, otherwise the flanks
         // would dip below the base circle.
         if (gen_df0 < db0 - 1e-9) {
-            return { success: false, error: 'Shaper cutter root diameter would fall below the cutter base circle while keeping clearance to the gear tip. Choose a different cutter tooth count.' };
+            return { success: false, error: 'Shaper cutter root diameter would fall below the cutter base circle while keeping clearance to the gear tip. Choose a different cutter tooth count or cutter profile shift x0.', recommended_shaper_x0, rhoaP_coeff_max };
         }
     }
 
@@ -1806,7 +1845,7 @@ function equivalentGearAlphaN0(z, mn, alpha_n, beta, d, db, sn, dF, dA, alpha_P0
             // Generating cutter results
             gen_d0, gen_da0, gen_df0, gen_st0, gen_alpha_at0, gen_st_a0,
             gen_rhoaP_max, gen_rhoaP_coeff_max, actual_gen_fillet, gen_dFa0_act,
-            shaper_gen_aw0, shaper_x0,
+            shaper_gen_aw0, shaper_x0, recommended_shaper_x0,
         },
         steps
     };

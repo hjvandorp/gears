@@ -121,13 +121,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const fields = [
         'project-name', 'gear-config', 'module', 'pressure-angle', 'helix-angle', 'num-planets', 'aw1', 'aw2', 'aw3',
         'z1', 'b1', 'x1', 'di1', 'hole-circle-1', 'hole-diameter-1', 'num-holes-1', 'dsh-1', 'l-span-1', 's-offset-1', 'mount-type-1', 'mat1', 'mat-qual-1', 'mat-hard-1', 'core-hard-1', 'chd-1',
-        'z2', 'b2', 'di2', 'hole-circle-2', 'hole-diameter-2', 'num-holes-2', 'dsh-2', 'l-span-2', 's-offset-2', 'mount-type-2', 'mat2', 'mat-qual-2', 'mat-hard-2', 'core-hard-2', 'chd-2',
-        'z3', 'b3', 'di3', 'hole-circle-3', 'hole-diameter-3', 'num-holes-3', 'dsh-3', 'l-span-3', 's-offset-3', 'mount-type-3', 'mat3', 'mat-qual-3', 'mat-hard-3', 'core-hard-3', 'chd-3',
-        'z4', 'b4', 'di4', 'hole-circle-4', 'hole-diameter-4', 'num-holes-4', 'dsh-4', 'l-span-4', 's-offset-4', 'mount-type-4', 'mat4', 'mat-qual-4', 'mat-hard-4', 'core-hard-4', 'chd-4',
-        'tool-type-1', 'alpha-p0-1', 'cutter-teeth-1', 'reference-profile-1', 'dedendum-coeff-1', 'root-radius-coeff-1', 'addendum-coeff-1', 'tip-alteration-1',
-        'tool-type-2', 'alpha-p0-2', 'cutter-teeth-2', 'reference-profile-2', 'dedendum-coeff-2', 'root-radius-coeff-2', 'addendum-coeff-2', 'tip-alteration-2',
-        'tool-type-3', 'alpha-p0-3', 'cutter-teeth-3', 'reference-profile-3', 'dedendum-coeff-3', 'root-radius-coeff-3', 'addendum-coeff-3', 'tip-alteration-3',
-        'tool-type-4', 'alpha-p0-4', 'cutter-teeth-4', 'reference-profile-4', 'dedendum-coeff-4', 'root-radius-coeff-4', 'addendum-coeff-4', 'tip-alteration-4',
+        'z2', 'b2', 'x2-input-mode', 'x2', 'di2', 'hole-circle-2', 'hole-diameter-2', 'num-holes-2', 'dsh-2', 'l-span-2', 's-offset-2', 'mount-type-2', 'mat2', 'mat-qual-2', 'mat-hard-2', 'core-hard-2', 'chd-2',
+        'z3', 'b3', 'x3-input-mode', 'x3', 'di3', 'hole-circle-3', 'hole-diameter-3', 'num-holes-3', 'dsh-3', 'l-span-3', 's-offset-3', 'mount-type-3', 'mat3', 'mat-qual-3', 'mat-hard-3', 'core-hard-3', 'chd-3',
+        'z4', 'b4', 'x4-input-mode', 'x4', 'di4', 'hole-circle-4', 'hole-diameter-4', 'num-holes-4', 'dsh-4', 'l-span-4', 's-offset-4', 'mount-type-4', 'mat4', 'mat-qual-4', 'mat-hard-4', 'core-hard-4', 'chd-4',
+        'tool-type-1', 'alpha-p0-1', 'cutter-teeth-1', 'cutter-x0-1', 'reference-profile-1', 'dedendum-coeff-1', 'root-radius-coeff-1', 'addendum-coeff-1', 'tip-alteration-1',
+        'tool-type-2', 'alpha-p0-2', 'cutter-teeth-2', 'cutter-x0-2', 'reference-profile-2', 'dedendum-coeff-2', 'root-radius-coeff-2', 'addendum-coeff-2', 'tip-alteration-2',
+        'tool-type-3', 'alpha-p0-3', 'cutter-teeth-3', 'cutter-x0-3', 'reference-profile-3', 'dedendum-coeff-3', 'root-radius-coeff-3', 'addendum-coeff-3', 'tip-alteration-3',
+        'tool-type-4', 'alpha-p0-4', 'cutter-teeth-4', 'cutter-x0-4', 'reference-profile-4', 'dedendum-coeff-4', 'root-radius-coeff-4', 'addendum-coeff-4', 'tip-alteration-4',
         'quality-grade-1', 'da-tol-1', 'b-tol-1', 'sn-tol-upper-1', 'sn-tol-lower-1', 'df-allowance-1', 'dm-1', 'k-spanned-1', 'ra-1',
         'quality-grade-2', 'da-tol-2', 'b-tol-2', 'sn-tol-upper-2', 'sn-tol-lower-2', 'df-allowance-2', 'dm-2', 'k-spanned-2', 'ra-2',
         'quality-grade-3', 'da-tol-3', 'b-tol-3', 'sn-tol-upper-3', 'sn-tol-lower-3', 'df-allowance-3', 'dm-3', 'k-spanned-3', 'ra-3',
@@ -178,18 +178,18 @@ document.addEventListener('DOMContentLoaded', () => {
             const config = gearConfig ? gearConfig.value : 'pair';
 
             const gear3Fields = [
-                'z3', 'b3', 'di3', 'hole-circle-3', 'hole-diameter-3', 'num-holes-3', 'dsh-3', 'l-span-3', 's-offset-3', 'mount-type-3', 'mat3', 'mat-qual-3', 'mat-hard-3', 'core-hard-3', 'chd-3',
+                'z3', 'b3', 'x3-input-mode', 'x3', 'di3', 'hole-circle-3', 'hole-diameter-3', 'num-holes-3', 'dsh-3', 'l-span-3', 's-offset-3', 'mount-type-3', 'mat3', 'mat-qual-3', 'mat-hard-3', 'core-hard-3', 'chd-3',
                 'speed-3', 'torque-3', 'power-3',
-                'tool-type-3', 'alpha-p0-3', 'cutter-teeth-3', 'reference-profile-3', 'dedendum-coeff-3', 'root-radius-coeff-3', 'addendum-coeff-3', 'tip-alteration-3',
+                'tool-type-3', 'alpha-p0-3', 'cutter-teeth-3', 'cutter-x0-3', 'reference-profile-3', 'dedendum-coeff-3', 'root-radius-coeff-3', 'addendum-coeff-3', 'tip-alteration-3',
                 'quality-grade-3', 'da-tol-3', 'b-tol-3', 'sn-tol-upper-3', 'sn-tol-lower-3', 'df-allowance-3', 'dm-3', 'k-spanned-3',
                 'mod-type-3', 'mod-tip-en-3', 'mod-ca-3', 'mod-dca-3', 'mod-root-en-3', 'mod-cf-3', 'mod-dcf-3', 'mod-crown-3', 'mod-dcrown-3', 'mod-helix-type-3', 'mod-cbeta-3', 'mod-chbeta-3', 'mod-cend-3', 'mod-lend-3',
                 'rollout-offset-3', 'rollout-alpha-pr-3', 'rollout-residual-3'
             ];
 
             const gear4Fields = [
-                'z4', 'b4', 'di4', 'hole-circle-4', 'hole-diameter-4', 'num-holes-4', 'dsh-4', 'l-span-4', 's-offset-4', 'mount-type-4', 'mat4', 'mat-qual-4', 'mat-hard-4', 'core-hard-4', 'chd-4',
+                'z4', 'b4', 'x4-input-mode', 'x4', 'di4', 'hole-circle-4', 'hole-diameter-4', 'num-holes-4', 'dsh-4', 'l-span-4', 's-offset-4', 'mount-type-4', 'mat4', 'mat-qual-4', 'mat-hard-4', 'core-hard-4', 'chd-4',
                 'speed-4', 'torque-4', 'power-4',
-                'tool-type-4', 'alpha-p0-4', 'cutter-teeth-4', 'reference-profile-4', 'dedendum-coeff-4', 'root-radius-coeff-4', 'addendum-coeff-4', 'tip-alteration-4',
+                'tool-type-4', 'alpha-p0-4', 'cutter-teeth-4', 'cutter-x0-4', 'reference-profile-4', 'dedendum-coeff-4', 'root-radius-coeff-4', 'addendum-coeff-4', 'tip-alteration-4',
                 'quality-grade-4', 'da-tol-4', 'b-tol-4', 'sn-tol-upper-4', 'sn-tol-lower-4', 'df-allowance-4', 'dm-4', 'k-spanned-4',
                 'mod-type-4', 'mod-tip-en-4', 'mod-ca-4', 'mod-dca-4', 'mod-root-en-4', 'mod-cf-4', 'mod-dcf-4', 'mod-crown-4', 'mod-dcrown-4', 'mod-helix-type-4', 'mod-cbeta-4', 'mod-chbeta-4', 'mod-cend-4', 'mod-lend-4',
                 'rollout-offset-4', 'rollout-alpha-pr-4', 'rollout-residual-4'
@@ -198,12 +198,18 @@ document.addEventListener('DOMContentLoaded', () => {
             if (config === 'pair') {
                 [...gear3Fields, ...gear4Fields, 'aw2', 'aw3', 'aw-tol-2', 'aw-tol-3'].forEach(id => {
                     const el = document.getElementById(id);
-                    if (el) el.value = '';
+                    if (el) {
+                        if (el.type === 'checkbox') el.checked = false;
+                        else el.value = '';
+                    }
                 });
             } else if (config === '3-train' || config === 'planetary') {
                 [...gear4Fields, 'aw3', 'aw-tol-3'].forEach(id => {
                     const el = document.getElementById(id);
-                    if (el) el.value = '';
+                    if (el) {
+                        if (el.type === 'checkbox') el.checked = false;
+                        else el.value = '';
+                    }
                 });
             }
 
@@ -318,6 +324,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } else {
                 input.value = def ? def.value : '';
+                if (f.startsWith('alpha-p0-') || f.startsWith('cutter-x0-')) {
+                    delete input.dataset.userModified;
+                    delete input.dataset.recValue;
+                }
                 if (typeof Units !== 'undefined' && typeof Units.clearInputCache === 'function') {
                     Units.clearInputCache(input);
                 }

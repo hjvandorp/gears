@@ -101,20 +101,52 @@
             };
         }
 
-        const alphaPr = (alphaPrDeg != null && isFinite(alphaPrDeg)) ? alphaPrDeg * D2R : alpha - decrementDeg * D2R;
-        const delta = alpha - alphaPr;
-        if (!(alphaPr > 0)) return { success: false, error: 'Protuberance pressure angle must be greater than 0.' };
-        if (!(delta > 1e-4)) return { success: false, error: 'Protuberance pressure angle must be smaller than the regular cutter pressure angle (' + (alpha / D2R).toFixed(2) + '\u00b0).' };
         if (!(offset > 0)) return { success: false, error: 'Protuberance offset must be greater than 0.' };
 
-        const Xc = Xreg(Vc) + (offset - rho) / cosA;
-        const sP = Math.sin(alphaPr), cP = Math.cos(alphaPr);
-        const T = { X: Xc + rho * cP, Y: Vc + rho * sP };
-        const dRegT = offset - rho * (1 - Math.cos(delta));
-        if (!(dRegT > 1e-6)) return { success: false, error: 'Protuberance offset is too small for the chosen tip radius and protuberance pressure angle.' };
-        const tJ = dRegT / Math.sin(delta);
-        const J = { X: T.X + tJ * sP, Y: T.Y - tJ * cP };
-        if (J.Y <= Vlow) return { success: false, error: 'Protuberance extends beyond the usable cutter flank.' };
+        const tryRackAlphaPr = (aPr) => {
+            const delta = alpha - aPr;
+            if (!(aPr > 0) || !(delta > 1e-4)) return null;
+            const Xc = Xreg(Vc) + (offset - rho) / cosA;
+            const sP = Math.sin(aPr), cP = Math.cos(aPr);
+            const T = { X: Xc + rho * cP, Y: Vc + rho * sP };
+            const dRegT = offset - rho * (1 - Math.cos(delta));
+            if (!(dRegT > 1e-6)) return null;
+            const tJ = dRegT / Math.sin(delta);
+            const J = { X: T.X + tJ * sP, Y: T.Y - tJ * cP };
+            if (J.Y <= Vlow) return null;
+            return { aPr, Xc, sP, cP, T, J };
+        };
+
+        let rackSol = null;
+        if (alphaPrDeg != null && isFinite(alphaPrDeg)) {
+            const aPr = alphaPrDeg * D2R;
+            const delta = alpha - aPr;
+            if (!(aPr > 0)) return { success: false, error: 'Protuberance pressure angle must be greater than 0.' };
+            if (!(delta > 1e-4)) return { success: false, error: 'Protuberance pressure angle must be smaller than the regular cutter pressure angle (' + (alpha / D2R).toFixed(2) + '\u00b0).' };
+            rackSol = tryRackAlphaPr(aPr);
+            if (!rackSol) return { success: false, error: 'Protuberance offset is too small for the chosen tip radius and protuberance pressure angle, or extends beyond the usable cutter flank.' };
+        } else {
+            // Prefer the default decrement (10 deg) when valid; fall back to midpoint of feasible range
+            rackSol = tryRackAlphaPr(alpha - decrementDeg * D2R);
+            if (!rackSol) {
+                const maxDeg = alpha / D2R - 0.5;
+                const allFeas = [], goodFeas = [];
+                for (let deg = 1.0; deg <= maxDeg + 1e-9; deg += 0.5) {
+                    const cand = tryRackAlphaPr(deg * D2R);
+                    if (cand) {
+                        allFeas.push(cand);
+                        if (deg >= 10.0) goodFeas.push(cand);
+                    }
+                }
+                const pool = goodFeas.length > 0 ? goodFeas : allFeas;
+                if (pool.length > 0) {
+                    rackSol = pool[Math.floor(pool.length / 2)];
+                }
+            }
+            if (!rackSol) return { success: false, error: 'Protuberance offset cannot be realised on this hob/rack cutter (try a different offset or pressure angle).' };
+        }
+
+        const { aPr: alphaPr, Xc, sP, cP, T, J } = rackSol;
         const sMax = (J.Y - Vlow) / cosA;
         const sUp = Math.max(0, (haC - J.Y) / cosA);
         info.alphaPrDeg = alphaPr / D2R;
@@ -195,10 +227,10 @@
         const fixedAlpha = (alphaPrDeg != null && isFinite(alphaPrDeg)) ? alphaPrDeg * D2R : null;
         const decRad = decrementDeg * D2R;
 
-        const evalJ = (Rj) => {
+        const evalJ = (Rj, fixedA, decR) => {
             const thJ = thetaReg(Rj);
             const J = P(Rj, thJ);
-            const aPr = (fixedAlpha != null) ? fixedAlpha : alphaY(Rj) - decRad;
+            const aPr = (fixedA != null) ? fixedA : alphaY(Rj) - decR;
             if (!(aPr > 0)) return null;
             const e1 = er(thJ), e2 = et(thJ);
             const t = { x: Math.cos(aPr) * e1.x - Math.sin(aPr) * e2.x, y: Math.cos(aPr) * e1.y - Math.sin(aPr) * e2.y };
@@ -220,29 +252,54 @@
             return { delta: d, Rj, J, T, t, n, s, aPr, thJ, C, RT };
         };
 
-        // Bracket and bisect the junction radius so that the offset equals the target
-        const NS = 400;
-        const Rhi = Rc, Rlo = Math.max(Rlow, rb0 * 1.001);
-        let prev = null, bracket = null;
-        for (let i = 0; i <= NS; i++) {
-            const R = Rhi - (Rhi - Rlo) * (i / NS);
-            const ev = evalJ(R);
-            const f = ev ? ev.delta - offset : null;
-            if (f != null && prev && prev.f != null && (prev.f < 0) !== (f < 0)) { bracket = [prev.R, R]; break; }
-            prev = { R, f };
+        // Search full valid junction radius range up to da0/2 (tangent point T lies above Rc)
+        const Rhi = da0 / 2, Rlo = Math.max(Rlow, rb0 * 1.001);
+        const solvePinionForAngle = (fixedA, decR, ns = 400) => {
+            let prev = null, bracket = null;
+            for (let i = 0; i <= ns; i++) {
+                const R = Rhi - (Rhi - Rlo) * (i / ns);
+                const ev = evalJ(R, fixedA, decR);
+                const f = ev ? ev.delta - offset : null;
+                if (f != null && prev && prev.f != null && (prev.f < 0) !== (f < 0)) { bracket = [prev.R, R]; break; }
+                prev = { R, f };
+            }
+            if (!bracket) return null;
+            let a = bracket[0], b = bracket[1];
+            let fa = evalJ(a, fixedA, decR).delta - offset;
+            for (let it = 0; it < 60; it++) {
+                const m = 0.5 * (a + b);
+                const em = evalJ(m, fixedA, decR);
+                if (!em) break;
+                const fm = em.delta - offset;
+                if ((fm < 0) === (fa < 0)) { a = m; fa = fm; } else { b = m; }
+            }
+            return evalJ(0.5 * (a + b), fixedA, decR);
+        };
+
+        let sol = null;
+        if (fixedAlpha != null) {
+            sol = solvePinionForAngle(fixedAlpha, decRad, 400);
+        } else {
+            // Prefer the default decrement (10 deg) when valid; fall back to midpoint of feasible alpha_pr range
+            sol = solvePinionForAngle(null, decRad, 400);
+            if (!sol) {
+                const maxDeg = alphaY(Rhi) / D2R - 0.5;
+                const allFeas = [], goodFeas = [];
+                for (let deg = 1.0; deg <= maxDeg + 1e-9; deg += 0.5) {
+                    const cand = solvePinionForAngle(deg * D2R, decRad, 160);
+                    if (cand) {
+                        allFeas.push(deg);
+                        if (deg >= 10.0) goodFeas.push(deg);
+                    }
+                }
+                const pool = goodFeas.length > 0 ? goodFeas : allFeas;
+                if (pool.length > 0) {
+                    const midDeg = pool[Math.floor(pool.length / 2)];
+                    sol = solvePinionForAngle(midDeg * D2R, decRad, 400);
+                }
+            }
         }
-        if (!bracket) return { success: false, error: 'Protuberance offset cannot be realised on this shaper cutter (try a different offset or pressure angle).' };
-        let a = bracket[0], b = bracket[1];
-        let fa = evalJ(a).delta - offset;
-        for (let it = 0; it < 60; it++) {
-            const m = 0.5 * (a + b);
-            const em = evalJ(m);
-            if (!em) break;
-            const fm = em.delta - offset;
-            if ((fm < 0) === (fa < 0)) { a = m; fa = fm; } else { b = m; }
-        }
-        const sol = evalJ(0.5 * (a + b));
-        if (!sol) return { success: false, error: 'Protuberance solution failed.' };
+        if (!sol) return { success: false, error: 'Protuberance offset cannot be realised on this shaper cutter (try a different offset or pressure angle).' };
 
         const e1C = er(polarTh(sol.C)); // radial direction at C (tip-land normal)
         const nArcStart = e1C;
@@ -265,7 +322,7 @@
                 arc: arcPiece(sol.C, rho, nArcStart, sol.n, 60),
                 prot,
                 reg: regPiece(sol.Rj, Rlow, 300),
-                regExt: regPiece(sol.Rj, Math.max(sol.Rj + 1e-6, Rc), 60)
+                regExt: regPiece(sol.Rj, Math.max(sol.Rj + 1e-6, da0 / 2), 60)
             }
         };
     }
@@ -583,10 +640,36 @@
         const hWorkGear = (isFinite(gc.da) && isFinite(gc.df))
             ? Math.abs(Math.abs(gc.da) - Math.abs(gc.df)) / 2
             : ((isFinite(an.dTip) && isFinite(an.dRoot)) ? Math.abs(an.dTip - an.dRoot) / 2 : null);
-        const cutterNormal = buildCutterNormalSection(p, cut, { isRack, isInternal, offset: offsetT, rho, noProt, z0, alphaN: gc.alphaN || 20, hWork: hWorkGear });
+        const cutterNormal = buildCutterNormalSection(p, cut, { isRack, isInternal, offset: offsetT, stock: stockT, rho, noProt, z0, alphaN: gc.alphaN || 20, hWork: hWorkGear });
+
+        // Semi-finished and finished MdK (measurement over/between balls)
+        let mdkFin = null, mdkSF = null;
+        const dmVal = (isFinite(gc.dmVal) && gc.dmVal > 0) ? gc.dmVal : null;
+        const betaDeg = isFinite(gc.beta) ? Math.abs(gc.beta) : 0;
+        const alphaNDeg = isFinite(gc.alphaN) ? gc.alphaN : 20;
+        if (dmVal != null && isFinite(gc.st) && isFinite(gc.d) && gc.d > 0) {
+            const cosAlphaN = Math.cos(alphaNDeg * D2R);
+            const cosBetaRef = Math.cos(betaDeg * D2R);
+            const deltaSt = (stock > 0 && cosAlphaN > 1e-6 && cosBetaRef > 1e-6)
+                ? (2 * stock / (cosAlphaN * cosBetaRef))
+                : 0;
+            const stFin = gc.st;
+            const stSF = gc.st + deltaSt;
+            const mdkFn = isInternal
+                ? (typeof calculateDimensionBetweenBalls === 'function' ? calculateDimensionBetweenBalls : null)
+                : (typeof calculateDimensionOverBalls === 'function' ? calculateDimensionOverBalls : null);
+            if (mdkFn) {
+                const finRes = mdkFn(z, gc.d, betaDeg, alphaNDeg, stFin, dmVal);
+                const sfRes = mdkFn(z, gc.d, betaDeg, alphaNDeg, stSF, dmVal);
+                if (finRes && finRes.success && isFinite(finRes.value)) mdkFin = finRes.value;
+                if (sfRes && sfRes.success && isFinite(sfRes.value)) mdkSF = sfRes.value;
+            }
+        }
+
         return Object.assign({
             z, absZ, mn, db: Math.abs(gc.db), d: Math.abs(gc.d),
             isInternal, isRack, offset, stock, residual, dNf,
+            dmVal, mdkSF, mdkFin,
             toolInfo: cut.info, warnings, cutterPieces: cut.pieces, cutterNormal
         }, an);
     }
@@ -595,7 +678,7 @@
     // NORMAL CROSS SECTION OF THE CUTTING TOOL
     // -----------------------------------------------------------------------
     function buildCutterNormalSection(p, cut, meta) {
-        const { isRack, isInternal, offset, rho, noProt, z0, alphaN, hWork: hWorkIn } = meta;
+        const { isRack, isInternal, offset, stock, rho, noProt, z0, alphaN, hWork: hWorkIn } = meta;
         const cosB = Math.cos(p.gen_beta || 0);
         const pieces = cut.pieces;
         let h0, yPitch, rightFlank = [], regExtLine = [], junctionPt = null, tipArcCenter = null;
@@ -687,7 +770,8 @@
         if (!isRack && isFinite(p.gen_da0)) {
             da0 = p.gen_da0;
             if (isFinite(p.d0) && isFinite(p.gen_d0) && p.gen_d0 > 0 && isFinite(p.gen_st0) && isFinite(p.mt) && p.mt > 0) {
-                const st0Ref = p.d0 * (p.gen_st0 / p.gen_d0 + inv(p.gen_alpha_t) - inv(p.alphaTRad));
+                const st0Act = p.gen_st0 - 2 * (stock || 0) / Math.cos(p.gen_alpha_t);
+                const st0Ref = p.d0 * (st0Act / p.gen_d0 + inv(p.gen_alpha_t) - inv(p.alphaTRad));
                 const tanAN = Math.tan((alphaN || 20) * D2R);
                 if (tanAN > 1e-9) {
                     x0 = (st0Ref / p.mt - Math.PI / 2) / (2 * tanAN);
@@ -1030,6 +1114,22 @@
             legY += 11;
             legendSvg += `<text x="${legX + 26}" y="${legY}" font-size="8.4" fill="#475569">\u00d8 ${fmtLen(c.d, 3)} ${lenUnit}</text>`;
         });
+
+        // Semi-finished and finished MdK below Root Diameter
+        const sfMdkStr = (res.mdkSF != null && isFinite(res.mdkSF)) ? `${fmtLen(res.mdkSF, 3)} ${lenUnit}` : '--';
+        const finMdkStr = (res.mdkFin != null && isFinite(res.mdkFin)) ? `${fmtLen(res.mdkFin, 3)} ${lenUnit}` : '--';
+        legY += 20;
+        legendSvg += `<text x="${legX + 26}" y="${legY}" font-size="8.7" font-weight="600" fill="#2563eb">Semi-fin. MdK</text>`;
+        legY += 11;
+        legendSvg += `<text x="${legX + 26}" y="${legY}" font-size="8.4" fill="#475569">${sfMdkStr}</text>`;
+        legY += 18;
+        legendSvg += `<text x="${legX + 26}" y="${legY}" font-size="8.7" font-weight="600" fill="#16a34a">Fin. MdK</text>`;
+        legY += 11;
+        legendSvg += `<text x="${legX + 26}" y="${legY}" font-size="8.4" fill="#475569">${finMdkStr}</text>`;
+        if (res.dmVal != null && isFinite(res.dmVal)) {
+            legY += 13;
+            legendSvg += `<text x="${legX + 26}" y="${legY}" font-size="7.8" fill="#64748b">(dM = ${fmtLen(res.dmVal, 3)} ${lenUnit})</text>`;
+        }
 
         const clipId = 'r2d' + Math.floor(Math.random() * 1e6);
         return `

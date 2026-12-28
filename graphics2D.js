@@ -133,11 +133,20 @@ function calculateRootTrochoid(eqResult, mn, rhoaP_coeff, z, nPts = 200) {
         // --- EXACT RACK CUTTER GEOMETRY ---
         const r = Math.abs(p.gen_d) / 2;
         const ha_c = p.gen_haP0_coeff * p.gen_mn;
-        const v_c = ha_c - rho;
+        const v_c_raw = ha_c - rho;
+        // Guard against exact cusp singularity when the fillet centre lies on the pitch line (v_c === 0)
+        const v_c = (Math.abs(v_c_raw) < 1e-6) ? 1e-6 : v_c_raw;
 
         // Exact lateral offset of arc center for a straight rack
         const alpha_n = p.gen_alpha_t; // for a rack, alpha_t = alpha_n
-        const Xc = p.gen_st0 / 2 - (ha_c - rho) * Math.tan(alpha_n) - rho / Math.cos(alpha_n);
+        const Xc = p.gen_st0 / 2 - v_c_raw * Math.tan(alpha_n) - rho / Math.cos(alpha_n);
+
+        // When v_c > 0 the fillet centre is on the gear side of the pitch line (prolate trochoid)
+        // and +(Ty, -Tx) points along (C - P) toward the active cutting tip.
+        // When v_c < 0 (large tip radius / high positive profile shift so rho > ha_c) the fillet
+        // centre is on the cutter-body side of the pitch line (curtate trochoid), flipping (Tx, Ty)
+        // and therefore flipping the active normal sign.
+        const offsetSign = (isInternal ? -1 : 1) * (v_c < 0 ? -1 : 1);
 
         for (let i = 0; i <= sweepPts; i++) {
             const phi_g = phi_gap - phi_range / 2 + (i / sweepPts) * phi_range;
@@ -155,12 +164,8 @@ function calculateRootTrochoid(eqResult, mn, rhoaP_coeff, z, nPts = 200) {
             const nx = Ty / T_mag;
             const ny = -Tx / T_mag;
 
-            // For external gears, (x_traj + rho*n) is always the active outward cutting surface.
-            // For internal gears, (x_traj - rho*n) is the active inward cutting surface.
-            // The old radius-comparison heuristic flips when the backside of the cutter tip arc
-            // becomes radially closer to the gear centre than the active edge (e.g. low tooth counts).
-            const xp = isInternal ? (x_traj - rho * nx) : (x_traj + rho * nx);
-            const yp = isInternal ? (y_traj - rho * ny) : (y_traj + rho * ny);
+            const xp = x_traj + offsetSign * rho * nx;
+            const yp = y_traj + offsetSign * rho * ny;
 
             const rot = -Math.PI / absZ;
             points.push({
@@ -193,6 +198,10 @@ function calculateRootTrochoid(eqResult, mn, rhoaP_coeff, z, nPts = 200) {
         // Correct epicyclic rolling ratio: positive for external, negative for internal
         const rollingRatio = isInternal ? -(a / r2) : (a / r2);
 
+        // Same pitch-circle side flip as the rack case: when Rc < r2, the cutter fillet
+        // centre lies inside the cutter pitch circle, reversing the trajectory normal sign.
+        const offsetSign = (isInternal ? -1 : 1) * (Rc < r2 ? -1 : 1);
+
         for (let i = 0; i <= sweepPts; i++) {
             const phi_g = phi_gap - phi_range / 2 + (i / sweepPts) * phi_range;
             const theta = (phi_g - phi_gap) * rollingRatio + (phi_gap - Math.PI / 2);
@@ -209,15 +218,8 @@ function calculateRootTrochoid(eqResult, mn, rhoaP_coeff, z, nPts = 200) {
             const nx = Ty / T_mag;
             const ny = -Tx / T_mag;
 
-            const x1 = x_traj + rho * nx, y1 = y_traj + rho * ny;
-            const x2 = x_traj - rho * nx, y2 = y_traj - rho * ny;
-
-            // For external gears, (x_traj + rho*n) is always the active outward cutting surface.
-            // For internal gears, (x_traj - rho*n) is the active inward cutting surface.
-            // The old radius-comparison heuristic flips when the backside of the cutter tip arc
-            // becomes radially closer to the gear centre than the active edge (e.g. low tooth counts).
-            const xp = isInternal ? x2 : x1;
-            const yp = isInternal ? y2 : y1;
+            const xp = x_traj + offsetSign * rho * nx;
+            const yp = y_traj + offsetSign * rho * ny;
 
             points.push({ x: xp, y: yp });
         }
