@@ -767,14 +767,17 @@ function generateReport(currentPower) {
                 const sens = res.sensitivity;
                 const ac = res.acoustics;
                 const fl = res.faceLoad;
+                const dyn = res.dynamics;
+                const ltca = res.ltca;
+                const lspec = res.loadSpectrum;
                 const plotsHTML = buildModificationsPlotsHTML(res, { theme: 'light', width: 540 });
 
                 return `
                     <div class="report-keep-block">
-                        ${idx === 0 ? `<h2>5. Profile &amp; Helix Modifications (STE &amp; Deflection)</h2>${sysHeaderHTML}` : ''}
+                        ${idx === 0 ? `<h2>5. Profile &amp; Helix Modifications (LTCA, STE &amp; Dynamic TE)</h2>${sysHeaderHTML}` : ''}
                         <div class="mod-mesh-block">
                             <div class="mod-mesh-title">
-                                ${res.meshTitle} &mdash; ${mi.isHelical ? `Helical Multi-Slice (${mi.numSlices} slices)` : 'Spur (1 slice)'}${mi.isInternal ? ' &bull; Internal Ring' : ''} &bull; ${res.gear1Label}: ${mi.type1Label}, ${res.gear2Label}: ${mi.type2Label} @ ${res.load.loadPercent}% Load (F<sub>n</sub> = ${fmtForce(res.load.Fn)})
+                                ${res.meshTitle} &mdash; ${mi.isHelical ? `Helical Coupled 2.5D (${mi.numSlices} slices)` : (ltca && ltca.coupledSlices ? `Spur Coupled 2.5D (${mi.numSlices} slices)` : 'Spur (1 slice)')}${mi.isInternal ? ' &bull; Internal Ring' : ''} &bull; ${res.gear1Label}: ${mi.type1Label}, ${res.gear2Label}: ${mi.type2Label} @ ${res.load.loadPercent}% Load (F<sub>n</sub> = ${fmtForce(res.load.Fn)})
                             </div>
                             <table class="eng-table">
                                 <tbody>
@@ -782,6 +785,18 @@ function generateReport(currentPower) {
                                         <td class="col-param">Peak-to-Peak STE (Unmod / Mod / Opt)</td>
                                         <td class="col-num"><strong>${fmtMu2(s.baseStePP)}</strong> (${s.baseStePPArcsec.toFixed(1)}&Prime;) / <strong>${fmtMu2(s.modStePP)}</strong> (${s.modStePPArcsec.toFixed(1)}&Prime;) / <strong>${fmtMu2(s.optStePP)}</strong></td>
                                     </tr>
+                                    ${dyn ? `<tr>
+                                        <td class="col-param">Dynamic TE &amp; Resonance (Unmod / Mod / Opt)</td>
+                                        <td class="col-num"><strong>${fmtMu2(dyn.baseDtePP)}</strong> / <strong>${fmtMu2(dyn.modDtePP)}</strong> / <strong>${fmtMu2(dyn.optDtePP)}</strong> | K<sub>v</sub>=${dyn.modKv.toFixed(2)} | f<sub>n</sub>=${dyn.fnHz.toFixed(0)} Hz${dyn.freqRatio > 0 ? ` (f<sub>m</sub>/f<sub>n</sub>=${dyn.freqRatio.toFixed(2)})` : ''}</td>
+                                    </tr>` : ''}
+                                    ${ltca ? `<tr>
+                                        <td class="col-param">LTCA Peak Contact Stress (&sigma;<sub>H,max</sub>) &amp; &epsilon;<sub>eff</sub></td>
+                                        <td class="col-num"><strong>${Units ? Units.formatNum(ltca.sigmaHMaxMpa, 'stress', 0) : ltca.sigmaHMaxMpa.toFixed(0)} ${stressUnit}</strong> (Pitch: ${Units ? Units.formatNum(ltca.sigmaHPitchMpa, 'stress', 0) : ltca.sigmaHPitchMpa.toFixed(0)} ${stressUnit}) | &epsilon;<sub>eff</sub>=${ltca.loadedContactRatio.toFixed(2)}${ltca.cornerContactDetected ? ' | Tip-corner contact active' : ''}</td>
+                                    </tr>` : ''}
+                                    ${lspec ? `<tr>
+                                        <td class="col-param">Load-Spectrum RMS STE (25&ndash;100% Torque)</td>
+                                        <td class="col-num">Unmod: ${fmtMu2(lspec.rmsBaseStePP)} / Mod: <strong>${fmtMu2(lspec.rmsModStePP)}</strong> / Opt: <strong>${fmtMu2(lspec.rmsOptStePP)}</strong></td>
+                                    </tr>` : ''}
                                     ${sens ? `<tr>
                                         <td class="col-param">Sensitivity P-P STE (Min / Mean / Max)</td>
                                         <td class="col-num">${fmtMu2(sens.stePPMin)} / ${fmtMu2(sens.stePPMean)} / ${fmtMu2(sens.stePPMax)} (&Delta;C=&plusmn;${Units.formatNum(sens.deltaC1, 'micro', 1)}/${Units.formatNum(sens.deltaC2, 'micro', 1)}${sens.helixActive ? `, K<sub>H&beta;</sub>=${sens.khBetaMin.toFixed(3)}&ndash;${sens.khBetaMax.toFixed(3)}` : ''})</td>
@@ -1009,15 +1024,67 @@ function generateReport(currentPower) {
     }
 
     // =========================================================================
-    // SECTION 9: INSPECTION (Omitted unless Inspection TE results exist)
+    // SECTION 9: 2D FEA ROOT, RIM & FRACTURE ANALYSIS (Omitted if not run)
     // =========================================================================
     let sec9HTML = '';
+    if (window.feaResultsByGear) {
+        const feaEntries = Object.values(window.feaResultsByGear).filter(e => e && e.summary);
+        if (feaEntries.length > 0) {
+            const fmtSt = (v) => Units ? `${Units.formatNum(v, 'stress', 1)} ${stressUnit}` : `${v.toFixed(1)} MPa`;
+            const feaBlocks = feaEntries.map((fe, idx) => {
+                const s = fe.summary;
+                const cyc = fe.cycle;
+                const lefm = cyc && cyc.lefm;
+                return `
+                    <div class="report-keep-block">
+                        ${idx === 0 ? '<h2>9. 2D FEA Root, Rim &amp; Fracture Analysis</h2>' : ''}
+                        <div class="mod-mesh-block">
+                            <div class="mod-mesh-title">
+                                ${escHtml(fe.gearLabel)} &mdash; ${fe.isInternal ? 'Internal' : 'External'} T6 Mesh (${fe.nElems} elems, ${fe.nNodes} nodes) &bull; BC: ${escHtml(fe.bcMode)}${fe.holesCount > 0 ? ` &bull; ${fe.holesCount} ${fe.holeFunction === 'mounting' ? 'Bolt' : 'Lightening'} Hole(s)` : ''}
+                            </div>
+                            <table class="eng-table">
+                                <tbody>
+                                    <tr>
+                                        <td class="col-param">Peak Root Tensile / Compressive Stress (&sigma;<sub>F,FEA</sub>)</td>
+                                        <td class="col-num"><strong>${fmtSt(s.maxRootTensileMpa)}</strong> / ${fmtSt(s.maxRootCompMpa)}${fe.isoSigmaF ? ` (ISO 6336-3 &sigma;<sub>F</sub>: ${fmtSt(fe.isoSigmaF)})` : ''}</td>
+                                    </tr>
+                                    ${cyc ? `<tr>
+                                        <td class="col-param">Modified Goodman Fatigue SF (Root / Rim${cyc.holeFatigue ? ' / Hole' : ''})</td>
+                                        <td class="col-num"><strong>S<sub>root</sub>=${cyc.rootFatigue.minSF.toFixed(2)}</strong> / <strong>S<sub>rim</sub>=${cyc.rimFatigue.minSF.toFixed(2)}</strong>${cyc.holeFatigue ? ` / <strong>S<sub>hole</sub>=${cyc.holeFatigue.minSF.toFixed(2)}</strong>` : ''}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="col-param">Rim-Fracture Risk &amp; Backup Ratio (m<sub>B</sub>)</td>
+                                        <td class="col-num ${cyc.rimRiskLevel === 'high' ? 'status-fail' : (cyc.rimRiskLevel === 'moderate' ? 'status-warn' : 'status-pass')}"><strong>${escHtml(cyc.rimRiskLabel)}</strong> | m<sub>B</sub>=${s.backupRatio.toFixed(2)} | Rim/Root &sigma;<sub>a</sub>=${(cyc.rimAltRatio * 100).toFixed(0)}%</td>
+                                    </tr>` : ''}
+                                    ${lefm && lefm.root ? `<tr>
+                                        <td class="col-param">LEFM Crack Screening (a<sub>0</sub>=${lefm.a0Mm.toFixed(2)} mm)</td>
+                                        <td class="col-num">&Delta;K<sub>I</sub>=<strong>${lefm.root.deltaKI.toFixed(2)} MPa&radic;m</strong> (${lefm.root.propagating ? 'Propagating' : 'Arrested'}, &Delta;K<sub>th</sub>=${lefm.deltaKthMpaSqrtM.toFixed(1)}) | K<sub>Ic</sub> SF=${lefm.root.fractureSF.toFixed(1)} | Path: <strong>${escHtml(lefm.crackPathLabel)}</strong></td>
+                                    </tr>` : ''}
+                                    ${fe.meshQuality ? `<tr>
+                                        <td class="col-param">T6 Mesh Quality (${escHtml(fe.meshQuality.rating)})</td>
+                                        <td class="col-num">Worst AR=<strong>${fe.meshQuality.worstAspectRatio.toFixed(2)}</strong> | Mean Quality q=${fe.meshQuality.meanQuality.toFixed(2)} | q&lt;0.20: ${fe.meshQuality.poorPct.toFixed(2)}% | AR&gt;5: ${fe.meshQuality.arOver5Pct.toFixed(2)}% | Min &ang;=${fe.meshQuality.minAngleDeg.toFixed(1)}&deg;</td>
+                                    </tr>` : ''}
+                                </tbody>
+                            </table>
+                            ${fe.contourDataUrl ? `<div style="margin-top:8px;text-align:center;"><img src="${fe.contourDataUrl}" alt="2D FEA Contour" style="max-width:100%;max-height:320px;border:1px solid #cbd5e1;border-radius:4px;"/></div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            sec9HTML = `<section class="rep-section" id="sec-9">${feaBlocks}</section>`;
+        }
+    }
+
+    // =========================================================================
+    // SECTION 10: INSPECTION (Omitted unless Inspection TE results exist)
+    // =========================================================================
+    let sec10HTML = '';
     {
         const inspWrap = document.getElementById('insp-te-results-wrap');
         if (inspWrap && inspWrap.innerHTML.includes('<svg')) {
-            sec9HTML = `
-                <section class="rep-section" id="sec-9">
-                    <h2>9. Inspection &amp; As-Inspected Transmission Error</h2>
+            sec10HTML = `
+                <section class="rep-section" id="sec-10">
+                    <h2>10. Inspection &amp; As-Inspected Transmission Error</h2>
                     <div class="insp-report-wrap">${inspWrap.innerHTML}</div>
                 </section>
             `;
@@ -1036,7 +1103,8 @@ function generateReport(currentPower) {
         { html: sec6HTML, id: 'sec-6', label: '6. Manufacturing Data &amp; Tooling' },
         { html: sec7HTML, id: 'sec-7', label: '7. Operating Backlash Analysis' },
         { html: sec8HTML, id: 'sec-8', label: '8. Meshing Graphics' },
-        { html: sec9HTML, id: 'sec-9', label: '9. Inspection &amp; As-Inspected TE' }
+        { html: sec9HTML, id: 'sec-9', label: '9. 2D FEA Root, Rim &amp; Fracture' },
+        { html: sec10HTML, id: 'sec-10', label: '10. Inspection &amp; As-Inspected TE' }
     ].filter(e => Boolean(e.html));
 
     const tocHTML = tocEntries.length > 1 ? `
@@ -1583,6 +1651,7 @@ function generateReport(currentPower) {
         ${sec7HTML}
         ${sec8HTML}
         ${sec9HTML}
+        ${sec10HTML}
     </div>
 
     <script>

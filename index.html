@@ -67,7 +67,8 @@
                 <button class="tab-btn" data-tab="manufacturing">6. Manufacturing</button>
                 <button class="tab-btn" data-tab="backlash">7. Backlash</button>
                 <button class="tab-btn" data-tab="graphics">8. Graphics</button>
-                <button class="tab-btn" data-tab="inspection">9. Inspection</button>
+                <button class="tab-btn" data-tab="fea">9. FEA</button>
+                <button class="tab-btn" data-tab="inspection">10. Inspection</button>
             </div>
 
             <div class="tab-content active" id="basic-data">
@@ -3859,8 +3860,9 @@
                 <div class="gear-properties-section" style="margin-top: 0;">
                     <h3 class="section-title">Transmission Error &amp; Profile Modifications Analysis</h3>
                     <div id="mod-status-banner" class="mod-status-banner">
-                        Run <strong>Calculate All</strong> to resolve gear geometry and nominal loads — transmission
-                        error analysis updates automatically when this tab is active.
+                        Run <strong>Calculate All</strong> to resolve gear geometry and nominal loads, then click
+                        <strong>Calculate Modifications &amp; TE</strong> to run coupled LTCA, DTE, and optimal relief
+                        analysis.
                     </div>
 
                     <div class="mod-controls-grid">
@@ -3927,6 +3929,17 @@
                                             Psychoacoustic focuses mainly on 1f<sub>m</sub>, while RMS/Worst-Case
                                             remains best for dynamic tooth load control.
                                         </div>
+                                        <div style="margin-bottom:6px;">
+                                            <strong style="color:#1b1f26;">Dynamic TE (Operating RPM):</strong>
+                                            Minimizes steady-state <strong>Dynamic Transmission Error (DTE)</strong>
+                                            accounting for gear inertia, time-varying mesh stiffness, and resonance at
+                                            the active speed.
+                                        </div>
+                                        <div style="margin-bottom:6px;">
+                                            <strong style="color:#1b1f26;">Load-Spectrum STE (25–100%):</strong>
+                                            Optimizes relief across partial-to-full torque (25/50/75/100% F<sub>t</sub>
+                                            with load-scaled shaft deflection) instead of a single peak load.
+                                        </div>
                                         <div>
                                             <strong style="color:#1b1f26;">Multi-Mesh Trains:</strong>
                                             <strong>RMS</strong> gives the best overall balance;
@@ -3937,10 +3950,12 @@
                                 </span>
                             </label>
                             <select id="mod-opt-objective"
-                                title="Choose how the coupled multi-mesh optimizer balances STE across meshes sharing gears.">
+                                title="Choose how the coupled multi-mesh optimizer balances STE/DTE across meshes sharing gears.">
                                 <option value="rms" selected>Minimize RMS P-P STE (All Meshes)</option>
                                 <option value="worst">Minimize Worst-Case P-P STE</option>
                                 <option value="psychoacoustic">Minimize Psychoacoustic Impact (A-Weighted)</option>
+                                <option value="dynamic">Minimize Dynamic TE (Operating RPM)</option>
+                                <option value="load-spectrum">Minimize Load-Spectrum STE (25–100% Torque)</option>
                             </select>
                         </div>
                         <div class="input-group">
@@ -3974,10 +3989,18 @@
                         </div>
                     </div>
 
-                    <div class="mod-action-bar">
-                        <button type="button" id="apply-optimal-relief-btn" class="action-btn primary-btn">Apply Optimal
+                    <div class="mod-action-bar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <button type="button" id="calc-modifications-btn" class="action-btn primary-btn">Calculate
+                            Modifications &amp; TE</button>
+                        <button type="button" id="apply-optimal-relief-btn" class="action-btn">Apply Optimal
                             Modification</button>
                         <button type="button" id="reset-relief-btn" class="action-btn">Reset Values to 0</button>
+                        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.84rem;cursor:pointer;margin-left:4px;"
+                            title="When checked, any gear whose 2D FEA has been run on Tab 9 uses its FEA tooth+rim compliance instead of the analytical beam+Sainsot model.">
+                            <input type="checkbox" id="mod-use-fea-compliance" checked style="width:auto;cursor:pointer;">
+                            <span>Use 2D FEA Compliance (when computed)</span>
+                        </label>
+                        <span id="mod-progress-text" style="font-size:0.84rem;color:#4b5563;"></span>
                     </div>
                 </div>
 
@@ -4884,6 +4907,149 @@
                 </div>
             </div>
 
+            <!-- 2D FEA Tab (Milestone M1: Structured Q8 Mesher + Skyline Cholesky Solver + Contour Viewer) -->
+            <div class="tab-content" id="fea">
+                <div class="gear-properties-section" style="margin-top: 0;">
+                    <h3 class="section-title">2D Finite Element Analysis (Root Fillet &amp; Rim Stress)</h3>
+                    <div id="fea-status-banner" class="mod-status-banner">
+                        Run <strong>Calculate All</strong> first to resolve gear geometry and nominal loads, then click
+                        <strong>Run 2D FEA</strong> to build the T6 mesh and compute root/rim stresses.
+                    </div>
+
+                    <div class="mod-controls-grid">
+                        <div class="input-group">
+                            <label for="fea-gear-select">Gear to Analyze</label>
+                            <select id="fea-gear-select">
+                                <option value="1">Gear 1 (Pinion)</option>
+                                <option value="2">Gear 2 (Wheel)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="fea-load-pos">Load Application Position</label>
+                            <select id="fea-load-pos"
+                                title="Where along the active involute flank the normal mesh force Fn is applied.">
+                                <option value="hpstc" selected>HPSTC (Outer Single-Pair Contact)</option>
+                                <option value="pitch">Operating Pitch Diameter</option>
+                                <option value="lpstc">LPSTC (Inner Single-Pair Contact)</option>
+                                <option value="tip">Tooth Tip (Worst-Case Tip Load)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="fea-bc-mode">Boundary Condition</label>
+                            <select id="fea-bc-mode"
+                                title="Support constraint applied to the 2D sector mesh. Auto-selected per gear role (Idler/Planet defaults to Free-Rotating Bore).">
+                                <option value="fixed-bore" selected>Fixed Bore / Support Arc (Shaft / Ring OD)</option>
+                                <option value="free-bore-radial">Free-Rotating Bore + Radial Bearing (Idler / Planet)</option>
+                                <option value="fixed-bore-and-cuts">Fixed Bore + Sector Cut Faces</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="fea-formulation">2D Elasticity Formulation</label>
+                            <select id="fea-formulation">
+                                <option value="plane-strain" selected>Plane Strain (Thick Facewidth)</option>
+                                <option value="plane-stress">Plane Stress (Thin Gear / Web)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="fea-sector-teeth">Sector Size</label>
+                            <select id="fea-sector-teeth">
+                                <option value="3" selected>3-Tooth Sector (Fast)</option>
+                                <option value="5">5-Tooth Sector (Thin Rim)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="fea-mesh-density">Mesh Density (T6 Elements)</label>
+                            <select id="fea-mesh-density">
+                                <option value="standard" selected>Standard</option>
+                                <option value="fine">Fine</option>
+                                <option value="extra-fine">Extra Fine</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="fea-hole-func">Rim/Web Hole Function</label>
+                            <select id="fea-hole-func"
+                                title="Reads hole-circle, hole-diameter, and num-holes from 1. Basic Data. Lightening holes are free stress raisers; Mounting holes react the torque/load.">
+                                <option value="lightening" selected>Lightening Holes (Free Stress Raisers)</option>
+                                <option value="mounting">Mounting / Bolt Holes (Fixed Support)</option>
+                                <option value="ignore">Ignore Holes (Solid Rim)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="fea-hole-phase">Hole Alignment (Worst-Case Check)</label>
+                            <select id="fea-hole-phase"
+                                title="Angular alignment of the nearest rim/web hole relative to the loaded center tooth.">
+                                <option value="under-tooth" selected>Centered Under Loaded Tooth (0&deg;)</option>
+                                <option value="between-teeth">Centered Under Root Space (Half-Pitch)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="fea-starter-crack">LEFM Starter Crack a<sub>0</sub> (<span data-unit="length">mm</span>)</label>
+                            <input type="number" id="fea-starter-crack" min="0.05" max="2.0" step="0.05" value="0.25"
+                                title="Virtual surface starter-crack depth a0 used for Mode-I LEFM crack-growth screening (Delta K_I vs. Delta K_th) at the worst root fillet and hole boundary.">
+                        </div>
+                    </div>
+
+                    <div class="mod-action-bar" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px;">
+                        <button type="button" id="fea-run-btn" class="action-btn primary-btn">Run 2D FEA</button>
+                        <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.86rem;cursor:pointer;">
+                            <input type="checkbox" id="fea-hertz-spread" checked style="width:auto;cursor:pointer;">
+                            <span>Hertzian Contact Spread (b<sub>H</sub>)</span>
+                        </label>
+                        <span id="fea-progress-text" style="font-size:0.85rem;color:#4b5563;"></span>
+                    </div>
+                </div>
+
+                <div id="fea-summary-cards" class="mod-summary-grid" style="margin-top:10px;"></div>
+
+                <div class="gear-properties-section" style="margin-top: 10px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+                        <h3 class="section-title" style="margin:0;">2D Stress &amp; Deformation Contour</h3>
+                        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:0.85rem;">
+                            <label style="display:inline-flex;align-items:center;gap:5px;">
+                                <span>View:</span>
+                                <select id="fea-view-mode" style="width:auto;padding:4px 8px;">
+                                    <option value="primary" selected>Selected Load Position</option>
+                                    <option value="phase">Mesh-Cycle Phase Scrubber</option>
+                                    <option value="envelope">Cycle Max Envelope (Fatigue)</option>
+                                </select>
+                            </label>
+                            <label id="fea-phase-wrap" style="display:none;align-items:center;gap:5px;">
+                                <span>Phase:</span>
+                                <input type="range" id="fea-phase-slider" min="0" max="18" step="1" value="9" style="width:110px;">
+                                <span id="fea-phase-label" style="min-width:34px;font-weight:600;">50%</span>
+                            </label>
+                            <label style="display:inline-flex;align-items:center;gap:5px;">
+                                <span>Field:</span>
+                                <select id="fea-field-select" style="width:auto;padding:4px 8px;">
+                                    <option value="vonMises" selected>von Mises Stress</option>
+                                    <option value="sigma1">Max Principal (&sigma;1)</option>
+                                    <option value="sigma3">Min Principal (&sigma;3)</option>
+                                    <option value="dispMagUm">Displacement |u|</option>
+                                </select>
+                            </label>
+                            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+                                <input type="checkbox" id="fea-show-mesh" checked style="width:auto;cursor:pointer;">
+                                <span>Show T6 Mesh</span>
+                            </label>
+                            <label style="display:inline-flex;align-items:center;gap:5px;">
+                                <span>Deform:</span>
+                                <input type="range" id="fea-deform-scale" min="0" max="5" step="0.5" value="1" style="width:90px;">
+                            </label>
+                        </div>
+                    </div>
+                    <div style="border:1px solid #aab2bd;border-radius:8px;overflow:hidden;background:#f8fafc;position:relative;">
+                        <canvas id="fea-contour-canvas" width="940" height="720" style="width:100%;height:720px;display:block;cursor:grab;"></canvas>
+                    </div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:8px;">
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="action-btn" id="fea-box-zoom-btn" style="font-size:0.8rem;padding:4px 10px;">Box Zoom</button>
+                            <button type="button" class="action-btn" id="fea-export-png-btn" style="font-size:0.8rem;padding:4px 10px;">Export PNG</button>
+                        </div>
+                        <span id="fea-hover-probe" style="font-size:0.8rem;color:#4b5563;">Scroll to zoom &bull; Drag to pan &bull; Double-click to reset</span>
+                    </div>
+                </div>
+            </div>
+
             <!-- Inspection Tab -->
             <div class="tab-content" id="inspection">
                 <div class="gear-properties-section" style="margin-top: 0;">
@@ -5140,6 +5306,8 @@
     <script src="rollout.js"></script>
     <script src="manufacturing.js"></script>
     <script src="inspection.js"></script>
+    <script src="fea-mesher.js"></script>
+    <script src="fea-solver.js"></script>
     <script src="main.js"></script>
     <script src="presets.js"></script>
     <script src="preliminary-sizing.js"></script>

@@ -480,8 +480,8 @@ header p {
     border: 1px solid transparent;
     border-bottom: none;
     box-shadow: none;
-    padding: 0.5rem 0.95rem;
-    font-size: 0.88rem;
+    padding: 0.5rem 0.62rem;
+    font-size: 0.86rem;
     font-weight: 500;
     margin-top: 0;
     margin-bottom: -1px;
@@ -690,7 +690,7 @@ button {
 button.tab-btn {
     box-shadow: none;
     margin-top: 0;
-    padding: 0.5rem 0.95rem;
+    padding: 0.5rem 0.62rem;
     border-radius: 4px 4px 0 0;
 }
 

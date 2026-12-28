@@ -135,7 +135,9 @@
     const OPT_OBJECTIVE_LABELS = {
         'rms': 'Minimize RMS P-P STE (All Meshes)',
         'worst': 'Minimize Worst-Case P-P STE',
-        'psychoacoustic': 'Minimize Psychoacoustic Impact (A-Weighted)'
+        'psychoacoustic': 'Minimize Psychoacoustic Impact (A-Weighted)',
+        'dynamic': 'Minimize Dynamic TE (Operating RPM)',
+        'load-spectrum': 'Minimize Load-Spectrum STE (25–100% Torque)'
     };
 
     /**
@@ -577,8 +579,54 @@
     }
 
     // =========================================================================
-    // 5. 1D ITERATIVE MULTI-SLICE LOAD-SHARING SOLVER
+    // 5. COUPLED 2.5D LTCA LOAD-SHARING SOLVER (PLATE-BENDING + HERTZIAN)
     // =========================================================================
+
+    /**
+     * Builds a strictly symmetric, diagonally-dominant, band-limited axial plate-bending
+     * coupling kernel W[m * M + n] for M facewidth slices (band |m-n| <= 5).
+     * Blends local compliance (65%) with smooth exponential plate-bending coupling (35%)
+     * so uniform line load reproduces exact 2D unit compliance while localized loads
+     * spread smoothly without PGS checkerboard oscillation.
+     */
+    function buildAxialCouplingKernel(numSlices, bEff, hTooth) {
+        if (numSlices <= 1) return null;
+        const db = bEff / numSlices;
+        const Lc = Math.max(0.5, 0.50 * (hTooth || 5.0));
+        const rBand = 5;
+        const alphaCouple = 0.35;
+        const Wraw = new Float64Array(numSlices * numSlices);
+
+        for (let m = 0; m < numSlices; m++) {
+            let rowSum = 0;
+            const nLo = Math.max(0, m - rBand);
+            const nHi = Math.min(numSlices - 1, m + rBand);
+            for (let n = nLo; n <= nHi; n++) {
+                const dy = Math.abs(m - n) * db;
+                const val = Math.exp(-dy / Lc);
+                Wraw[m * numSlices + n] = val;
+                rowSum += val;
+            }
+            const invSum = rowSum > 1e-12 ? (1.0 / rowSum) : 1.0;
+            for (let n = nLo; n <= nHi; n++) {
+                const wNorm = Wraw[m * numSlices + n] * invSum;
+                Wraw[m * numSlices + n] = (n === m ? (1.0 - alphaCouple) : 0.0) + alphaCouple * wNorm;
+            }
+        }
+        // Symmetrize W = 0.5 * (Wraw + Wraw^T) so C is strictly SPD and diagonally dominant
+        const W = new Float64Array(numSlices * numSlices);
+        for (let m = 0; m < numSlices; m++) {
+            for (let n = Math.max(0, m - rBand); n <= Math.min(numSlices - 1, m + rBand); n++) {
+                W[m * numSlices + n] = 0.5 * (Wraw[m * numSlices + n] + Wraw[n * numSlices + m]);
+            }
+        }
+        return W;
+    }
+
+    /**
+     * Fast uncoupled active-set solver (exact for 1-slice spur; also serves as
+     * warm-start initializer for the coupled multi-slice PGS solver).
+     */
     function solvePhaseEquilibrium(contacts, Fn) {
         const n = contacts.length;
         if (n === 0 || Fn <= 0) {
@@ -637,25 +685,212 @@
         return { delta, totalStiffness: totalK, activeCount };
     }
 
-    function evaluateMeshCycle(precomp, modParams, numPhaseSteps, axialGapOverride) {
-        const { geom, kPairTable, sMin, sMax, ds, nTable, numSlices, sliceShifts, sliceScale, Fn, bEff } = precomp;
+    /**
+     * Coupled multi-slice LTCA contact equilibrium solver (Projected Gauss-Seidel
+     * with rigid-body shift). Couples tooth bending/foundation compliance axially
+     * within each tooth pair j via axialKernel W while keeping Hertzian contact
+     * compliance local. Solves:
+     *   C_h[i]*F[i] + sum_{k in pair j} W[m_i, m_k]*sqrt(C_t[i]*C_t[k])*F[k] + e[i] >= delta
+     *   F[i] >= 0,  sum(F[i]) = Fn
+     */
+    function solveCoupledPhaseEquilibrium(contacts, Fn, axialKernel, numSlices) {
+        const n = contacts.length;
+        if (n === 0 || Fn <= 0) {
+            return { delta: 0, totalStiffness: 0, activeCount: 0 };
+        }
+        // Warm-start with fast uncoupled active-set solution
+        const warm = solvePhaseEquilibrium(contacts, Fn);
+        if (!axialKernel || numSlices <= 1 || n <= 1) {
+            return warm;
+        }
+
+        // Build per-contact diagonal & pair-grouped index list for fast sweeps
+        const cDiag = new Float64Array(n);
+        const sqrtCt = new Float64Array(n);
+        const F = new Float64Array(n);
+        for (let i = 0; i < n; i++) {
+            const ct = contacts[i];
+            const sct = Math.sqrt(Math.max(0, ct.cTooth));
+            sqrtCt[i] = sct;
+            const wii = axialKernel[ct.m * numSlices + ct.m];
+            cDiag[i] = Math.max(1e-12, ct.cHertz + wii * ct.cTooth);
+            F[i] = ct.F;
+        }
+
+        // Group contacts by tooth pair j (contacts are already ordered by j)
+        const pairStarts = [];
+        const pairEnds = [];
+        let curStart = 0;
+        for (let i = 1; i <= n; i++) {
+            if (i === n || contacts[i].j !== contacts[curStart].j) {
+                pairStarts.push(curStart);
+                pairEnds.push(i);
+                curStart = i;
+            }
+        }
+
+        let delta = warm.delta;
+        const omega = 0.75; // Damped PGS on strictly diagonally-dominant SPD matrix (zero overshoot)
+
+        for (let iter = 0; iter < 40; iter++) {
+            let maxDiff = 0;
+            let sumF = 0;
+            let sumInvDiagActive = 0;
+
+            for (let g = 0; g < pairStarts.length; g++) {
+                const p0 = pairStarts[g];
+                const p1 = pairEnds[g];
+                for (let i = p0; i < p1; i++) {
+                    const mi = contacts[i].m;
+                    const miOffset = mi * numSlices;
+                    const scti = sqrtCt[i];
+                    let offDiag = 0;
+                    for (let k = p0; k < p1; k++) {
+                        if (k !== i && F[k] > 0) {
+                            const mk = contacts[k].m;
+                            if (Math.abs(mk - mi) <= 5) {
+                                offDiag += axialKernel[miOffset + mk] * scti * sqrtCt[k] * F[k];
+                            }
+                        }
+                    }
+                    const rhs = delta - contacts[i].e - offDiag;
+                    const fGS = rhs > 0 ? (rhs / cDiag[i]) : 0;
+                    let fNew = F[i] + omega * (fGS - F[i]);
+                    if (fNew < 0) fNew = 0;
+                    const diff = Math.abs(fNew - F[i]);
+                    if (diff > maxDiff) maxDiff = diff;
+                    F[i] = fNew;
+                    sumF += fNew;
+                    if (fNew > 0) sumInvDiagActive += 1.0 / cDiag[i];
+                }
+            }
+
+            // Update rigid-body approach delta to enforce sum(F) == Fn
+            const forceErr = Fn - sumF;
+            if (sumInvDiagActive > 1e-12) {
+                delta += 0.85 * (forceErr / sumInvDiagActive);
+            } else {
+                // No active contacts: push delta past minimum gap
+                let minE = Infinity;
+                let minC = 1;
+                for (let i = 0; i < n; i++) {
+                    if (contacts[i].e < minE) {
+                        minE = contacts[i].e;
+                        minC = cDiag[i];
+                    }
+                }
+                delta = minE + Fn * minC;
+            }
+
+            if (iter >= 4 && maxDiff < 1e-5 * (Fn / n) && Math.abs(forceErr) < 1e-5 * Fn) {
+                break;
+            }
+        }
+
+        // Final exact force conservation normalization
+        let finalSumF = 0;
+        let activeCount = 0;
+        for (let i = 0; i < n; i++) {
+            if (F[i] > 0) {
+                finalSumF += F[i];
+                activeCount++;
+            }
+        }
+        const scale = finalSumF > 1e-12 ? (Fn / finalSumF) : 0;
+        let totalK = 0;
+        for (let i = 0; i < n; i++) {
+            const fVal = F[i] * scale;
+            contacts[i].F = fVal;
+            if (fVal > 0) totalK += contacts[i].k;
+        }
+        // Re-evaluate consistent delta from active contacts
+        if (activeCount > 0 && Math.abs(scale - 1) > 1e-5) {
+            let dSum = 0;
+            for (let g = 0; g < pairStarts.length; g++) {
+                const p0 = pairStarts[g];
+                const p1 = pairEnds[g];
+                for (let i = p0; i < p1; i++) {
+                    if (contacts[i].F <= 0) continue;
+                    const miOffset = contacts[i].m * numSlices;
+                    const scti = sqrtCt[i];
+                    let defl = contacts[i].cHertz * contacts[i].F + contacts[i].e;
+                    for (let k = p0; k < p1; k++) {
+                        if (contacts[k].F > 0) {
+                            defl += axialKernel[miOffset + contacts[k].m] * scti * sqrtCt[k] * contacts[k].F;
+                        }
+                    }
+                    dSum += defl;
+                }
+            }
+            delta = dSum / activeCount;
+        }
+
+        return { delta, totalStiffness: totalK, activeCount };
+    }
+
+    /**
+     * Evaluates geometric tip-corner separation (um) outside theoretical path [sMin, sMax]
+     * for extended / premature corner contact under load.
+     */
+    function evalCornerSeparationUm(s, geom) {
+        if (s < geom.sA) {
+            const ds = geom.sA - s;
+            const rhoTip = Math.max(0.5, Math.abs(geom.T1T2 - geom.sA));
+            const cosAlphaTip = Math.min(1, geom.db2 / Math.max(geom.db2, geom.da2));
+            return 1000.0 * (ds * ds) / (2.0 * rhoTip) * Math.max(0.5, cosAlphaTip);
+        }
+        if (s > geom.sE) {
+            const ds = s - geom.sE;
+            const rhoTip = Math.max(0.5, Math.abs(geom.sE));
+            const cosAlphaTip = Math.min(1, geom.db1 / Math.max(geom.db1, geom.da1));
+            return 1000.0 * (ds * ds) / (2.0 * rhoTip) * Math.max(0.5, cosAlphaTip);
+        }
+        return 0;
+    }
+
+    function evaluateMeshCycle(precomp, modParams, numPhaseSteps, axialGapOverride, evalOptions) {
+        const {
+            geom, kPairTable, cToothTable, cHertzMm2PerN, axialKernel, EStarMpa,
+            sMin, sMax, ds, nTable, numSlices, sliceShifts, sliceScale, Fn, bEff
+        } = precomp;
+        const opts = evalOptions || {};
+        const computeContactMap = Boolean(opts.computeContactMap);
+        const includeCornerContact = opts.includeCornerContact !== false;
         const axialGaps = axialGapOverride || precomp.axialGaps || null;
         const p_bt = geom.p_bt;
         const N = numPhaseSteps || 120;
 
-        const interpK = (s) => {
-            if (s < sMin || s > sMax) return 0;
-            const u = (s - sMin) / ds;
+        const interpTable = (tbl, s) => {
+            const sc = Math.max(sMin, Math.min(sMax, s));
+            const u = (sc - sMin) / ds;
             const idx = Math.floor(u);
-            if (idx >= nTable - 1) return kPairTable[nTable - 1];
-            if (idx < 0) return kPairTable[0];
+            if (idx >= nTable - 1) return tbl[nTable - 1];
+            if (idx < 0) return tbl[0];
             const f = u - idx;
-            return kPairTable[idx] * (1 - f) + kPairTable[idx + 1] * f;
+            return tbl[idx] * (1 - f) + tbl[idx + 1] * f;
         };
 
+        // Extended path margin for premature tip-corner contact (only when enabled)
+        const sExtMargin = includeCornerContact ? Math.min(0.22 * p_bt, 0.45 * geom.mn) : 0;
+        const sLo = sMin - sExtMargin;
+        const sHi = sMax + sExtMargin;
+
         const maxShift = Math.abs(sliceShifts[sliceShifts.length - 1] || 0);
-        const jMin = Math.floor((sMin - maxShift - p_bt) / p_bt) - 1;
-        const jMax = Math.ceil((sMax + maxShift) / p_bt) + 1;
+        const jMin = Math.floor((sLo - maxShift - p_bt) / p_bt) - 1;
+        const jMax = Math.ceil((sHi + maxShift) / p_bt) + 1;
+
+        // 2D Flank Contact Pressure Map grid (profile bins x facewidth slices)
+        const nProfBins = computeContactMap ? 28 : 0;
+        const sigmaGrid = computeContactMap ? new Float64Array(nProfBins * numSlices) : null;
+        const loadGrid = computeContactMap ? new Float64Array(nProfBins * numSlices) : null;
+        let sigmaHMax = 0;
+        let sigmaHPitch = 0;
+        let cornerContactCount = 0;
+        let activePairsSum = 0;
+
+        const useCoupled = !opts.fastUncoupled && Boolean(axialKernel && numSlices > 1 && cToothTable);
+        const invSliceScale = sliceScale > 1e-12 ? (1.0 / sliceScale) : 0;
+        const cHertzSliceUmPerN = useCoupled ? (cHertzMm2PerN * 1e3 * invSliceScale) : 0;
 
         const phases = new Array(N);
         const sliceForceSum = new Float64Array(numSlices);
@@ -670,17 +905,31 @@
                 const sCenter = theta + j * p_bt;
                 for (let m = 0; m < numSlices; m++) {
                     const sm = sCenter + sliceShifts[m];
-                    if (sm >= sMin && sm <= sMax) {
-                        const kUnit = interpK(sm);
+                    if (sm >= sLo && sm <= sHi) {
+                        const isCorner = (sm < sMin || sm > sMax);
+                        const smClamped = isCorner ? (sm < sMin ? sMin : sMax) : sm;
+                        const kUnit = interpTable(kPairTable, smClamped);
                         if (kUnit > 0) {
-                            const eUm = evalTotalReliefAtS(sm, modParams, geom) + (axialGaps ? axialGaps[m] : 0);
-                            contacts.push({ j, m, s: sm, k: kUnit * sliceScale, e: eUm, F: 0 });
+                            const cornerGap = isCorner ? evalCornerSeparationUm(sm, geom) : 0;
+                            const eUm = evalTotalReliefAtS(smClamped, modParams, geom) + (axialGaps ? axialGaps[m] : 0) + cornerGap;
+                            const ctObj = {
+                                j, m, s: sm, isCorner,
+                                k: kUnit * sliceScale,
+                                e: eUm, F: 0
+                            };
+                            if (useCoupled) {
+                                ctObj.cTooth = interpTable(cToothTable, smClamped) * 1e3 * invSliceScale;
+                                ctObj.cHertz = cHertzSliceUmPerN;
+                            }
+                            contacts.push(ctObj);
                         }
                     }
                 }
             }
 
-            const sol = solvePhaseEquilibrium(contacts, Fn);
+            const sol = useCoupled
+                ? solveCoupledPhaseEquilibrium(contacts, Fn, axialKernel, numSlices)
+                : solvePhaseEquilibrium(contacts, Fn);
             const steUm = sol.delta;
             const kEffPerMm = (steUm > 1e-12 && bEff > 0) ? (Fn / (steUm * bEff)) : 0;
 
@@ -692,13 +941,37 @@
             kEffSum += kEffPerMm;
 
             const pairForces = {};
+            let phaseActivePairs = 0;
             for (let c = 0; c < contacts.length; c++) {
                 const ct = contacts[c];
-                pairForces[ct.j] = (pairForces[ct.j] || 0) + ct.F;
-                sliceForceSum[ct.m] += ct.F;
-            }
+                if (ct.F > 0) {
+                    if (!pairForces[ct.j]) phaseActivePairs++;
+                    pairForces[ct.j] = (pairForces[ct.j] || 0) + ct.F;
+                    sliceForceSum[ct.m] += ct.F;
+                    if (ct.isCorner) cornerContactCount++;
 
-            phases[idx] = { theta, phaseFrac: idx / N, steUm, kEffPerMm, pairForces };
+                    if (computeContactMap && EStarMpa > 0) {
+                        const sClamped = Math.max(sMin, Math.min(sMax, ct.s));
+                        const wLocal = ct.F * invSliceScale; // N/mm normal line load
+                        const rho1 = Math.max(0.5, sClamped);
+                        const rho2 = Math.max(0.5, Math.abs(geom.T1T2 - sClamped));
+                        const denom = Math.max(0.2, rho2 + geom.sign2 * rho1);
+                        const rhoEqN = Math.max(0.3, (rho1 * rho2 / denom) / Math.max(0.1, geom.cosBetaB));
+                        const sigH = Math.sqrt((wLocal * EStarMpa) / (Math.PI * rhoEqN));
+                        const pIdx = Math.min(nProfBins - 1, Math.max(0, Math.floor(((sClamped - sMin) / Math.max(1e-9, sMax - sMin)) * nProfBins)));
+                        const cell = pIdx * numSlices + ct.m;
+                        if (sigH > sigmaGrid[cell]) sigmaGrid[cell] = sigH;
+                        if (wLocal > loadGrid[cell]) loadGrid[cell] = wLocal;
+                        if (sigH > sigmaHMax) sigmaHMax = sigH;
+                        if (Math.abs(sClamped - geom.sC) <= 0.06 * geom.g_alpha && sigH > sigmaHPitch) {
+                            sigmaHPitch = sigH;
+                        }
+                    }
+                }
+            }
+            activePairsSum += phaseActivePairs;
+
+            phases[idx] = { theta, phaseFrac: idx / N, steUm, kEffPerMm, totalStiffness: sol.totalStiffness, pairForces };
         }
 
         // Compute face-width line load distribution w(y) in N/mm and KHbeta
@@ -718,6 +991,41 @@
         const khBetaCalc = (wMeanTarget > 1e-9) ? Math.max(1.0, wMax / wMeanTarget) : 1.0;
         const contactWidthPct = (activeSlices / numSlices) * 100;
 
+        let contactMap = null;
+        if (computeContactMap) {
+            let sigSum = 0, sigCount = 0;
+            let edgeMax = 0, midMax = 0;
+            for (let p = 0; p < nProfBins; p++) {
+                for (let m = 0; m < numSlices; m++) {
+                    const v = sigmaGrid[p * numSlices + m];
+                    if (v > 1e-3) {
+                        sigSum += v;
+                        sigCount++;
+                    }
+                    if (m === 0 || m === numSlices - 1) {
+                        if (v > edgeMax) edgeMax = v;
+                    } else if (m >= Math.floor(numSlices * 0.25) && m <= Math.floor(numSlices * 0.75)) {
+                        if (v > midMax) midMax = v;
+                    }
+                }
+            }
+            contactMap = {
+                grid: sigmaGrid,
+                loadGrid,
+                nProfBins,
+                numSlices,
+                sMin,
+                sMax,
+                bEff,
+                sigmaHMax,
+                sigmaHMean: sigCount > 0 ? (sigSum / sigCount) : 0,
+                sigmaHPitch: sigmaHPitch > 0 ? sigmaHPitch : sigmaHMax,
+                edgeRatio: (midMax > 1e-3 && numSlices > 2) ? (edgeMax / midMax) : 1.0,
+                loadedContactRatio: activePairsSum / N,
+                cornerContactDetected: cornerContactCount > 0
+            };
+        }
+
         return {
             phases,
             steMin,
@@ -727,6 +1035,9 @@
             kEffMin,
             kEffMax,
             kEffMean: kEffSum / N,
+            loadedContactRatio: activePairsSum / N,
+            cornerContactDetected: cornerContactCount > 0,
+            contactMap,
             faceLoad: {
                 slices: faceLoadSlices,
                 wMean: wMeanTarget,
@@ -810,6 +1121,360 @@
         }
 
         return { path, maxToothDeflUm: maxDefl, meanToothDeflUm: meanDeflSum / M };
+    }
+
+    // =========================================================================
+    // 5B. DYNAMIC TRANSMISSION ERROR (DTE) HARMONIC BALANCE & LOAD-SPECTRUM TE
+    // =========================================================================
+
+    /**
+     * Estimates polar mass moment of inertia I (kg*m^2) of a cylindrical gear blank.
+     */
+    function computeGearInertiaKgM2(gear, bEff) {
+        const isInternal = gear.z < 0;
+        const matKey = String(gear.matKey || 'Eh');
+        const rho = (matKey === 'GG' || matKey === 'GGG' || matKey === 'GTS_perl') ? 7200 : 7850;
+        const bM = Math.max(1e-3, (Number(gear.b) || bEff || 20) * 1e-3);
+        const dPitchM = Math.max(2e-3, Math.abs(Number(gear.d) || 50) * 1e-3);
+        if (isInternal) {
+            const dfM = Math.abs(Number(gear.df) || (Math.abs(gear.d) + 2.5 * (gear.mn || 2))) * 1e-3;
+            const dOutM = (gear.di && gear.di > Math.abs(gear.df || 0))
+                ? (gear.di * 1e-3)
+                : (dfM + 4 * (gear.mn || 2) * 1e-3);
+            const rOut = 0.5 * dOutM;
+            const rIn = 0.5 * dPitchM;
+            return Math.max(1e-6, 0.5 * Math.PI * rho * bM * Math.max(1e-12, Math.pow(rOut, 4) - Math.pow(rIn, 4)));
+        }
+        const rOut = 0.5 * dPitchM;
+        const diM = (gear.di && gear.di > 0 && gear.di < Math.abs(gear.df || gear.d))
+            ? (gear.di * 1e-3)
+            : (0.28 * dPitchM);
+        const rIn = Math.min(0.92 * rOut, 0.5 * diM);
+        return Math.max(1e-7, 0.5 * Math.PI * rho * bM * Math.max(1e-12, Math.pow(rOut, 4) - Math.pow(rIn, 4)));
+    }
+
+    /**
+     * Equivalent mesh mass along the line of action (kg):
+     *   m_eff = 1 / (r_b1^2 / I1 + r_b2^2 / I2)
+     */
+    function computeEquivalentMeshMass(g1, g2, bEff) {
+        const I1 = computeGearInertiaKgM2(g1, bEff);
+        const I2 = computeGearInertiaKgM2(g2, bEff);
+        const rb1M = Math.max(1e-3, 0.5 * Math.abs(Number(g1.db) || 40) * 1e-3);
+        const rb2M = Math.max(1e-3, 0.5 * Math.abs(Number(g2.db) || 40) * 1e-3);
+        const invMass = (rb1M * rb1M) / I1 + (rb2M * rb2M) / I2;
+        return invMass > 1e-12 ? (1.0 / invMass) : 1.0;
+    }
+
+    /**
+     * Small dense linear system solver A*x = b via Gaussian elimination with partial pivoting.
+     */
+    function solveLinearSystem(A, b) {
+        const n = b.length;
+        const M = new Float64Array(n * n);
+        const rhs = new Float64Array(n);
+        for (let i = 0; i < n * n; i++) M[i] = A[i];
+        for (let i = 0; i < n; i++) rhs[i] = b[i];
+
+        for (let col = 0; col < n; col++) {
+            let piv = col;
+            let maxVal = Math.abs(M[col * n + col]);
+            for (let row = col + 1; row < n; row++) {
+                const v = Math.abs(M[row * n + col]);
+                if (v > maxVal) { maxVal = v; piv = row; }
+            }
+            if (maxVal < 1e-18) continue;
+            if (piv !== col) {
+                for (let j = col; j < n; j++) {
+                    const tmp = M[col * n + j];
+                    M[col * n + j] = M[piv * n + j];
+                    M[piv * n + j] = tmp;
+                }
+                const tr = rhs[col];
+                rhs[col] = rhs[piv];
+                rhs[piv] = tr;
+            }
+            const diag = M[col * n + col];
+            for (let row = col + 1; row < n; row++) {
+                const factor = M[row * n + col] / diag;
+                if (factor === 0) continue;
+                for (let j = col; j < n; j++) {
+                    M[row * n + j] -= factor * M[col * n + j];
+                }
+                rhs[row] -= factor * rhs[col];
+            }
+        }
+
+        const x = new Float64Array(n);
+        for (let i = n - 1; i >= 0; i--) {
+            let s = rhs[i];
+            for (let j = i + 1; j < n; j++) s -= M[i * n + j] * x[j];
+            const d = M[i * n + i];
+            x[i] = Math.abs(d) > 1e-18 ? (s / d) : 0;
+        }
+        return x;
+    }
+
+    /**
+     * Harmonic Balance 1-DOF Dynamic Transmission Error (DTE) solver along the line of action:
+     *   m_eff * x''(t) + c_m * x'(t) + k_m(t) * x(t) = k_m(t) * delta_static(t)
+     * Captures BOTH parametric time-varying mesh stiffness k_m(t) AND profile/lead STE excitation.
+     */
+    function computeDynamicTE(cycle, mEffKg, meshFreqHz, Fn, zeta = 0.06, maxHarmonic = 6) {
+        const phases = (cycle && cycle.phases) ? cycle.phases : [];
+        const N = phases.length;
+        if (N < 8 || !(mEffKg > 0)) {
+            return {
+                dtePP: cycle ? cycle.stePP : 0,
+                dteMean: cycle ? cycle.steMean : 0,
+                dteAWeightedUm: 0,
+                kvDynamic: 1.0,
+                fnHz: 0,
+                freqRatio: 0,
+                dtePhases: phases.map(p => p.steUm)
+            };
+        }
+
+        const kArr = new Float64Array(N);
+        const fExArr = new Float64Array(N);
+        let kMean = 0;
+        for (let i = 0; i < N; i++) {
+            const km = (phases[i].totalStiffness && phases[i].totalStiffness > 1e-9)
+                ? phases[i].totalStiffness
+                : (Fn / Math.max(1e-6, phases[i].steUm));
+            kArr[i] = km;
+            fExArr[i] = km * phases[i].steUm;
+            kMean += km;
+        }
+        kMean /= N;
+
+        const kMeanNPerM = kMean * 1e6;
+        const fnHz = (kMeanNPerM > 0 && mEffKg > 0) ? (Math.sqrt(kMeanNPerM / mEffKg) / (2 * Math.PI)) : 0;
+
+        if (!(meshFreqHz > 0) || !(fnHz > 0)) {
+            return {
+                dtePP: cycle.stePP,
+                dteMean: cycle.steMean,
+                dteAWeightedUm: 0,
+                kvDynamic: 1.0,
+                fnHz,
+                freqRatio: 0,
+                dtePhases: phases.map(p => p.steUm)
+            };
+        }
+
+        const H = Math.min(maxHarmonic, Math.floor(N / 4));
+        const dim = 2 * H + 1;
+        const omega = 2 * Math.PI * meshFreqHz;
+        const cM_NsPerM = 2 * zeta * Math.sqrt(kMeanNPerM * mEffKg);
+        const mUm = mEffKg * 1e-6;
+        const cUm = cM_NsPerM * 1e-6;
+
+        const cosTab = new Float64Array((H + 1) * N);
+        const sinTab = new Float64Array((H + 1) * N);
+        for (let h = 0; h <= H; h++) {
+            for (let i = 0; i < N; i++) {
+                const ang = 2 * Math.PI * h * (i / N);
+                cosTab[h * N + i] = Math.cos(ang);
+                sinTab[h * N + i] = Math.sin(ang);
+            }
+        }
+
+        const A = new Float64Array(dim * dim);
+        const bVec = new Float64Array(dim);
+        const invN = 1.0 / N;
+
+        const basisVal = (idx, i) => {
+            if (idx === 0) return 1.0;
+            const h = Math.ceil(idx / 2);
+            return (idx % 2 === 1) ? cosTab[h * N + i] : sinTab[h * N + i];
+        };
+
+        for (let r = 0; r < dim; r++) {
+            const scale = (r === 0) ? invN : (2.0 * invN);
+            let rhsSum = 0;
+            for (let i = 0; i < N; i++) {
+                rhsSum += fExArr[i] * basisVal(r, i);
+            }
+            bVec[r] = scale * rhsSum;
+
+            for (let c = 0; c < dim; c++) {
+                let kProj = 0;
+                for (let i = 0; i < N; i++) {
+                    kProj += kArr[i] * basisVal(r, i) * basisVal(c, i);
+                }
+                A[r * dim + c] = scale * kProj;
+            }
+        }
+
+        for (let h = 1; h <= H; h++) {
+            const hw = h * omega;
+            const ic = 2 * h - 1;
+            const is = 2 * h;
+            A[ic * dim + ic] -= mUm * hw * hw;
+            A[is * dim + is] -= mUm * hw * hw;
+            A[ic * dim + is] += cUm * hw;
+            A[is * dim + ic] -= cUm * hw;
+        }
+
+        const coeffs = solveLinearSystem(A, bVec);
+
+        const dtePhases = new Array(N);
+        let xMin = Infinity, xMax = -Infinity, xSum = 0;
+        let fdMax = 0;
+
+        for (let i = 0; i < N; i++) {
+            let xVal = coeffs[0];
+            let xDot = 0;
+            for (let h = 1; h <= H; h++) {
+                const ah = coeffs[2 * h - 1];
+                const bh = coeffs[2 * h];
+                const ch = cosTab[h * N + i];
+                const sh = sinTab[h * N + i];
+                xVal += ah * ch + bh * sh;
+                xDot += (h * omega) * (-ah * sh + bh * ch);
+            }
+            dtePhases[i] = xVal;
+            if (xVal < xMin) xMin = xVal;
+            if (xVal > xMax) xMax = xVal;
+            xSum += xVal;
+
+            const fd = Fn + kArr[i] * (xVal - phases[i].steUm) + cUm * xDot;
+            if (fd > fdMax) fdMax = fd;
+        }
+
+        let aWeightedSq = 0;
+        for (let h = 1; h <= H; h++) {
+            const ah = coeffs[2 * h - 1];
+            const bh = coeffs[2 * h];
+            const amp = Math.sqrt(ah * ah + bh * bh);
+            const rms = amp / Math.SQRT2;
+            const wA = calcAWeighting(h * meshFreqHz);
+            aWeightedSq += (rms * wA) * (rms * wA);
+        }
+
+        return {
+            dtePP: Math.max(0, xMax - xMin),
+            dteMean: xSum / N,
+            dteAWeightedUm: Math.sqrt(aWeightedSq),
+            kvDynamic: (Fn > 1e-9) ? Math.max(1.0, fdMax / Fn) : 1.0,
+            fnHz,
+            freqRatio: meshFreqHz / fnHz,
+            dtePhases
+        };
+    }
+
+    /**
+     * Sweeps operating speed (RPM) to produce DTE & Dynamic Factor resonance curves
+     * for both Unmodified and Current Modified gears.
+     */
+    function computeDynamicSpeedSweep(baseCycle, modCycle, mEffKg, opMeshFreqHz, opRpm, Fn, zeta = 0.06) {
+        const refDte = computeDynamicTE(modCycle, mEffKg, Math.max(10, opMeshFreqHz), Fn, zeta, 6);
+        const fnHz = refDte.fnHz;
+        if (!(fnHz > 0)) return null;
+
+        const hasOpRpm = opRpm > 0 && opMeshFreqHz > 0;
+        const hzPerRpm = hasOpRpm ? (opMeshFreqHz / opRpm) : 1.0;
+
+        const fMax = hasOpRpm
+            ? Math.max(1.45 * opMeshFreqHz, 1.30 * fnHz)
+            : (1.30 * fnHz);
+        const fMin = Math.max(5, Math.min(0.05 * fMax, hasOpRpm ? 0.25 * opMeshFreqHz : 0.05 * fMax));
+
+        const fSet = [];
+        const nPts = 52;
+        for (let i = 0; i <= nPts; i++) {
+            fSet.push(fMin + (fMax - fMin) * (i / nPts));
+        }
+        // Dense sampling around primary (fn) and superharmonic (fn/2, fn/3) resonances
+        [0.31, 0.333, 0.355, 0.47, 0.49, 0.50, 0.51, 0.53, 0.92, 0.96, 0.985, 1.0, 1.015, 1.04, 1.08].forEach(r => {
+            const fr = r * fnHz;
+            if (fr > fMin && fr < fMax) fSet.push(fr);
+        });
+        if (hasOpRpm && opMeshFreqHz >= fMin && opMeshFreqHz <= fMax) {
+            fSet.push(opMeshFreqHz);
+        }
+        fSet.sort((a, b) => a - b);
+
+        const freqs = [];
+        for (let i = 0; i < fSet.length; i++) {
+            if (freqs.length === 0 || (fSet[i] - freqs[freqs.length - 1]) > 0.002 * fMax) {
+                freqs.push(fSet[i]);
+            }
+        }
+
+        const points = freqs.map(fm => {
+            const bRes = computeDynamicTE(baseCycle, mEffKg, fm, Fn, zeta, 6);
+            const mRes = computeDynamicTE(modCycle, mEffKg, fm, Fn, zeta, 6);
+            return {
+                fmHz: fm,
+                rpm: hasOpRpm ? (fm / hzPerRpm) : fm,
+                baseDtePP: bRes.dtePP,
+                modDtePP: mRes.dtePP,
+                baseKv: bRes.kvDynamic,
+                modKv: mRes.kvDynamic
+            };
+        });
+
+        return {
+            points,
+            fnHz,
+            fnRpm: hasOpRpm ? (fnHz / hzPerRpm) : fnHz,
+            opFmHz: hasOpRpm ? opMeshFreqHz : 0,
+            opRpm: hasOpRpm ? opRpm : 0,
+            hasOpRpm,
+            zeta
+        };
+    }
+
+    /**
+     * Evaluates STE across real-life partial-to-overload torque levels (25%..125% nominal),
+     * scaling both Fn and shaft-deflection misalignment fsh proportionally with torque.
+     */
+    function computeLoadSpectrumTE(precomp, zeroModParams, userModParams, optModParams, helix1, helix2, misalignMeta) {
+        const levelsPct = [25, 50, 75, 100, 125];
+        const baseFn100 = precomp.Fn100 || precomp.Fn;
+        const levels = [];
+        let baseSq = 0, modSq = 0, optSq = 0;
+
+        for (let i = 0; i < levelsPct.length; i++) {
+            const pct = levelsPct[i];
+            const ratio = pct / 100;
+            const fnLvl = baseFn100 * ratio;
+            const fshLvl = (misalignMeta.fshNom || 0) * ratio;
+            const misLvl = misalignMeta.misalignManual
+                ? misalignMeta.misalignUm
+                : Math.max(0, 1.33 * fshLvl + (misalignMeta.fmaNom || 0) - (misalignMeta.ybetaNom || 0));
+
+            const bGaps = buildAxialGapArray(precomp.numSlices, precomp.bEff, { type: 'none' }, { type: 'none' }, misLvl);
+            const mGaps = buildAxialGapArray(precomp.numSlices, precomp.bEff, helix1, helix2, misLvl);
+            const subPre = Object.assign({}, precomp, { Fn: fnLvl, axialGaps: mGaps, baseAxialGaps: bGaps });
+
+            const bCyc = evaluateMeshCycle(subPre, zeroModParams, 48, bGaps);
+            const mCyc = evaluateMeshCycle(subPre, userModParams, 48, mGaps);
+            const oCyc = evaluateMeshCycle(subPre, optModParams, 48, mGaps);
+
+            levels.push({
+                loadPct: pct,
+                baseStePP: bCyc.stePP,
+                modStePP: mCyc.stePP,
+                optStePP: oCyc.stePP,
+                modKHbeta: mCyc.faceLoad.khBetaCalc
+            });
+
+            if (pct <= 100) {
+                baseSq += bCyc.stePP * bCyc.stePP;
+                modSq += mCyc.stePP * mCyc.stePP;
+                optSq += oCyc.stePP * oCyc.stePP;
+            }
+        }
+
+        return {
+            levels,
+            rmsBaseStePP: Math.sqrt(baseSq / 4),
+            rmsModStePP: Math.sqrt(modSq / 4),
+            rmsOptStePP: Math.sqrt(optSq / 4)
+        };
     }
 
     // =========================================================================
@@ -934,7 +1599,7 @@
                 Ca2: 0.5 * cApp, Cf1: 0.5 * cApp,
                 crown1: 0, crown2: 0
             });
-            return evaluateMeshCycle(precomp, trial, 64, optAxialGaps).stePP + 1e-4 * (cApp + cRec);
+            return evaluateMeshCycle(precomp, trial, 48, optAxialGaps, { fastUncoupled: true }).stePP + 1e-4 * (cApp + cRec);
         };
         const theoBest = minimize2D(evalUnconstrained, estApproach, estRecess, maxApp, maxRec);
 
@@ -1381,12 +2046,33 @@
         const g2Obj = Object.assign({}, g2, { mn, alpha_n, alpha_t, E: g2.E || mat2.E, nu: g2.nu !== undefined ? g2.nu : mat2.nu });
 
         const cHertz = (2 / Math.PI) * ((1 - g1Obj.nu * g1Obj.nu) / g1Obj.E + (1 - g2Obj.nu * g2Obj.nu) / g2Obj.E);
+        const invEStar = (1 - g1Obj.nu * g1Obj.nu) / g1Obj.E + (1 - g2Obj.nu * g2Obj.nu) / g2Obj.E;
+        const EStarMpa = invEStar > 1e-12 ? (1.0 / invEStar) : 113000;
 
         const nTable = 161;
         const sMin = rho_A1;
         const sMax = rho_E1;
         const ds = (sMax - sMin) / (nTable - 1);
         const kPairTable = new Float64Array(nTable);
+        const cToothTable = new Float64Array(nTable);
+
+        // Optional M2 2D FEA tooth+rim compliance curves (interpolated by radius r [mm] -> cTotal [mm^2/N])
+        const interpFeaCompliance = (curve, rTarget) => {
+            if (!Array.isArray(curve) || curve.length < 2) return null;
+            if (rTarget <= curve[0].r) return curve[0].cTotal;
+            const last = curve[curve.length - 1];
+            if (rTarget >= last.r) return last.cTotal;
+            for (let k = 0; k < curve.length - 1; k++) {
+                const a = curve[k], b = curve[k + 1];
+                if (rTarget >= a.r && rTarget <= b.r) {
+                    const f = (b.r - a.r) > 1e-9 ? ((rTarget - a.r) / (b.r - a.r)) : 0;
+                    return a.cTotal * (1 - f) + b.cTotal * f;
+                }
+            }
+            return last.cTotal;
+        };
+        const feaCurve1 = (Array.isArray(input.feaCompliance1) && input.feaCompliance1.length >= 2) ? input.feaCompliance1 : null;
+        const feaCurve2 = (Array.isArray(input.feaCompliance2) && input.feaCompliance2.length >= 2) ? input.feaCompliance2 : null;
 
         for (let i = 0; i < nTable; i++) {
             const s = sMin + i * ds;
@@ -1394,9 +2080,11 @@
             const rho2 = T1T2 - s;
             const r2 = Math.sqrt((g2.db * g2.db) / 4 + rho2 * rho2);
 
-            const comp1 = computeSingleToothComplianceAtRadius(g1Obj, r1);
-            const comp2 = computeSingleToothComplianceAtRadius(g2Obj, r2);
-            const cTotalMm2PerN = cHertz + comp1.cTotal + comp2.cTotal;
+            const c1 = feaCurve1 ? interpFeaCompliance(feaCurve1, r1) : computeSingleToothComplianceAtRadius(g1Obj, r1).cTotal;
+            const c2 = feaCurve2 ? interpFeaCompliance(feaCurve2, r2) : computeSingleToothComplianceAtRadius(g2Obj, r2).cTotal;
+            const cToothMm2PerN = c1 + c2;
+            const cTotalMm2PerN = cHertz + cToothMm2PerN;
+            cToothTable[i] = cToothMm2PerN;
             kPairTable[i] = 1e-3 / Math.max(1e-12, cTotalMm2PerN);
         }
 
@@ -1436,15 +2124,22 @@
             sliceShifts[m] = yNorm * bEff * tanBetaB;
         }
         const sliceScale = (bEff / numSlices) / cosBetaB;
+        const hTooth = Math.max(1.5 * mn, 0.5 * Math.abs((g1.da || 0) - (g1.df || 0)) || (2.25 * mn));
+        const axialKernel = buildAxialCouplingKernel(numSlices, bEff, hTooth);
+        const mEffKg = computeEquivalentMeshMass(g1Obj, g2Obj, bEff);
+        const Fn100 = (FtNominal / Math.cos(alphaTRad)) / cosBetaB;
 
         const baseAxialGaps = buildAxialGapArray(numSlices, bEff, { type: 'none' }, { type: 'none' }, misalignUm);
         const modAxialGaps = buildAxialGapArray(numSlices, bEff, helix1, helix2, misalignUm);
 
         const precomp = {
-            geom, kPairTable, sMin, sMax, ds, nTable,
-            numSlices, sliceShifts, sliceScale, Fn, bEff,
+            geom, kPairTable, cToothTable, cHertzMm2PerN: cHertz, axialKernel, EStarMpa, mEffKg,
+            sMin, sMax, ds, nTable,
+            numSlices, sliceShifts, sliceScale, Fn, Fn100, bEff,
             axialGaps: modAxialGaps,
-            baseAxialGaps
+            baseAxialGaps,
+            misalignMeta: { fshNom, fmaNom, ybetaNom, misalignManual, misalignUm },
+            helix1, helix2
         };
 
         // Resolve user modification parameters, types, enable flags, start points, and crown apexes
@@ -1507,16 +2202,16 @@
         const tipSplit = 0.5;
 
         // 1) Baseline (Unmodified profile & unmodified helix, with mesh misalignment)
-        const baseCycle = evaluateMeshCycle(precomp, zeroModParams, 120, baseAxialGaps);
+        const baseCycle = evaluateMeshCycle(precomp, zeroModParams, 120, baseAxialGaps, { computeContactMap: true, includeCornerContact: false });
         const basePath = evaluateContinuousPath(precomp, zeroModParams, 160, baseAxialGaps);
 
-        // 2) User-Modified (profile + helix + misalignment)
-        const modCycle = evaluateMeshCycle(precomp, userModParams, 120, modAxialGaps);
+        // 2) User-Modified (profile + helix + misalignment, full LTCA contact map + corner contact)
+        const modCycle = evaluateMeshCycle(precomp, userModParams, 120, modAxialGaps, { computeContactMap: true, includeCornerContact: true });
         const modPath = evaluateContinuousPath(precomp, userModParams, 160, modAxialGaps);
 
         // 3) Constrained Optimal Relief / Crown (evaluated against unmodified baseline axial gaps so it is independent of user helix inputs)
         const optRes = optimizeModifications(precomp, userModParams, tipSplit, baseAxialGaps);
-        const optCycle = evaluateMeshCycle(precomp, optRes.optModParams, 120, baseAxialGaps);
+        const optCycle = evaluateMeshCycle(precomp, optRes.optModParams, 120, baseAxialGaps, { computeContactMap: true, includeCornerContact: true });
 
         const rb1Mm = g1.db / 2;
         const umToArcsec = (um) => (rb1Mm > 0) ? ((um * 1e-3) / rb1Mm) * (180 / Math.PI) * 3600 : 0;
@@ -1625,6 +2320,7 @@
             : 0;
 
         const meshFreqHz = Math.max(0, Number(input.meshFreqHz) || 0);
+        const inputSpeedRpm = Math.max(0, Number(input.inputSpeedRpm) || 0);
         const baseHarmonics = computeSteHarmonics(baseCycle.phases, meshFreqHz, 6);
         const modHarmonics = computeSteHarmonics(modCycle.phases, meshFreqHz, 6);
         const optHarmonics = computeSteHarmonics(optCycle.phases, meshFreqHz, 6);
@@ -1633,6 +2329,20 @@
             if (!(cur > 1e-12)) return -60;
             return Math.max(-60, Math.min(60, 20 * Math.log10(cur / base)));
         };
+
+        // Dynamic Transmission Error (DTE) at operating speed + speed sweep
+        const baseDte = computeDynamicTE(baseCycle, mEffKg, meshFreqHz, Fn, 0.06, 6);
+        const modDte = computeDynamicTE(modCycle, mEffKg, meshFreqHz, Fn, 0.06, 6);
+        const optDte = computeDynamicTE(optCycle, mEffKg, meshFreqHz, Fn, 0.06, 6);
+        const speedSweep = computeDynamicSpeedSweep(baseCycle, modCycle, mEffKg, meshFreqHz, inputSpeedRpm, Fn, 0.06);
+
+        // Real-Life Load-Spectrum TE Sweep (25% .. 125% nominal torque) — skipped in multi-mesh pre-pass (computed once on final coupled optimum)
+        const loadSpectrum = input._skipPrePassSweeps
+            ? null
+            : computeLoadSpectrumTE(
+                precomp, zeroModParams, userModParams, optRes.optModParams,
+                helix1, helix2, precomp.misalignMeta
+            );
 
         const recHelixSlopeUm = misalignManual ? misalignUm : (1.33 * fshEff);
         const recHelixCrownUm = Math.max(0, 0.5 * fmaNom);
@@ -1705,10 +2415,43 @@
                 dominantHarmonic: modHarmonics.dominantHarmonic,
                 harmonics: modHarmonics.harmonics
             },
+            dynamics: {
+                mEffKg,
+                fnHz: modDte.fnHz,
+                freqRatio: modDte.freqRatio,
+                zeta: 0.06,
+                baseDtePP: baseDte.dtePP,
+                baseDtePPArcsec: umToArcsec(baseDte.dtePP),
+                modDtePP: modDte.dtePP,
+                modDtePPArcsec: umToArcsec(modDte.dtePP),
+                optDtePP: optDte.dtePP,
+                baseKv: baseDte.kvDynamic,
+                modKv: modDte.kvDynamic,
+                optKv: optDte.kvDynamic,
+                modDtePhases: modDte.dtePhases,
+                baseDtePhases: baseDte.dtePhases,
+                dteReductionPct: baseDte.dtePP > 1e-9 ? ((baseDte.dtePP - modDte.dtePP) / baseDte.dtePP) * 100 : 0,
+                speedSweep
+            },
+            ltca: {
+                coupledSlices: Boolean(axialKernel && numSlices > 1),
+                baseContactMap: baseCycle.contactMap,
+                modContactMap: modCycle.contactMap,
+                optContactMap: optCycle.contactMap,
+                sigmaHMaxMpa: modCycle.contactMap ? modCycle.contactMap.sigmaHMax : 0,
+                baseSigmaHMaxMpa: baseCycle.contactMap ? baseCycle.contactMap.sigmaHMax : 0,
+                sigmaHPitchMpa: modCycle.contactMap ? modCycle.contactMap.sigmaHPitch : 0,
+                edgeRatio: modCycle.contactMap ? modCycle.contactMap.edgeRatio : 1.0,
+                loadedContactRatio: modCycle.loadedContactRatio || geom.eps_gamma,
+                cornerContactDetected: Boolean(modCycle.cornerContactDetected)
+            },
+            loadSpectrum,
             modelInfo: {
                 isHelical,
                 isInternal: geom.isInternal,
                 numSlices,
+                usedFeaCompliance1: Boolean(feaCurve1),
+                usedFeaCompliance2: Boolean(feaCurve2),
                 type1,
                 type2,
                 type1Label: MOD_TYPE_LABELS[type1],
@@ -1836,7 +2579,9 @@
 
             const singleIn = Object.assign({}, m, {
                 loadPercent,
+                inputSpeedRpm,
                 meshFreqHz: m.meshFreqHz || 0,
+                _skipPrePassSweeps: true,
                 modifications: {
                     type1: gmA.type, type2: gmB.type,
                     tipEnabled1: gmA.tipEnabled, rootEnabled1: gmA.rootEnabled,
@@ -2061,12 +2806,14 @@
                 let sumSq = 0;
                 let worstVal = 0;
                 let sumAcousticSq = 0;
+                let sumDynamicSq = 0;
+                let sumSpectrumSq = 0;
                 let anyFreq = false;
 
                 for (let i = 0; i < meshList.length; i++) {
                     const r = meshList[i];
                     const mp = buildMeshModFromGearMap(r, gmMap);
-                    const cyc = evaluateMeshCycle(r._precomp, mp, 48, r._optAxialGaps);
+                    const cyc = evaluateMeshCycle(r._precomp, mp, 40, r._optAxialGaps, { fastUncoupled: true });
                     const pp = cyc.stePP;
                     sumSq += pp * pp;
                     if (pp > worstVal) worstVal = pp;
@@ -2080,6 +2827,35 @@
                         } else {
                             sumAcousticSq += pp * pp;
                         }
+                    } else if (objective === 'dynamic') {
+                        const fm = r.acoustics.meshFreqHz;
+                        if (fm > 0 && r._precomp.mEffKg > 0) {
+                            anyFreq = true;
+                            const dte = computeDynamicTE(cyc, r._precomp.mEffKg, fm, r._precomp.Fn, 0.06, 6);
+                            sumDynamicSq += dte.dtePP * dte.dtePP;
+                        } else {
+                            sumDynamicSq += pp * pp;
+                        }
+                    } else if (objective === 'load-spectrum') {
+                        // Weighted RMS across 25%, 50%, 75%, 100% nominal torque
+                        const lvls = [0.25, 0.50, 0.75, 1.00];
+                        const wts = [0.20, 0.30, 0.25, 0.25];
+                        const fn100 = r._precomp.Fn100 || r._precomp.Fn;
+                        const mm = r._precomp.misalignMeta || {};
+                        const hA = optHelixMods[r.gA] || r._precomp.helix1;
+                        const hB = optHelixMods[r.gB] || r._precomp.helix2;
+                        let meshSpecSq = 0;
+                        for (let l = 0; l < lvls.length; l++) {
+                            const ratio = lvls[l];
+                            const misL = mm.misalignManual
+                                ? mm.misalignUm
+                                : Math.max(0, 1.33 * (mm.fshNom || 0) * ratio + (mm.fmaNom || 0) - (mm.ybetaNom || 0));
+                            const gapsL = buildAxialGapArray(r._precomp.numSlices, r._precomp.bEff, hA, hB, misL);
+                            const subPre = Object.assign({}, r._precomp, { Fn: fn100 * ratio });
+                            const cL = evaluateMeshCycle(subPre, mp, 28, gapsL, { fastUncoupled: true });
+                            meshSpecSq += wts[l] * cL.stePP * cL.stePP;
+                        }
+                        sumSpectrumSq += meshSpecSq;
                     }
                 }
 
@@ -2092,6 +2868,12 @@
                 }
                 if (objective === 'psychoacoustic' && anyFreq) {
                     return Math.sqrt(sumAcousticSq / meshList.length) + tinyReg;
+                }
+                if (objective === 'dynamic' && anyFreq) {
+                    return Math.sqrt(sumDynamicSq / meshList.length) + tinyReg;
+                }
+                if (objective === 'load-spectrum') {
+                    return Math.sqrt(sumSpectrumSq / meshList.length) + tinyReg;
                 }
                 return rms + tinyReg;
             };
@@ -2123,7 +2905,7 @@
                             const r = meshList[i];
                             const mis = r.faceLoad ? r.faceLoad.misalignUm : 0;
                             const gaps = buildAxialGapArray(r._precomp.numSlices, r.geom.bEff, hmMap[r.gA], hmMap[r.gB], mis);
-                            const cyc = evaluateMeshCycle(r._precomp, stage1Profiles[i], 24, gaps);
+                            const cyc = evaluateMeshCycle(r._precomp, stage1Profiles[i], 24, gaps, { fastUncoupled: true });
                             const kh = cyc.faceLoad.khBetaCalc;
                             const pct = cyc.faceLoad.contactWidthPct;
                             const khPen = (kh - 1.0) * (kh - 1.0);
@@ -2210,13 +2992,32 @@
 
         meshList.forEach(r => {
             const coupledMp = buildMeshModFromGearMap(r, optGearMods);
-            const coupledOptCycle = evaluateMeshCycle(r._precomp, coupledMp, 120, r._optAxialGaps);
+            const coupledOptCycle = evaluateMeshCycle(r._precomp, coupledMp, 120, r._optAxialGaps, { computeContactMap: true, includeCornerContact: true });
             const coupledOptHarm = computeSteHarmonics(coupledOptCycle.phases, r.acoustics.meshFreqHz, 6);
             const rb1Mm = r.geom.db1 / 2;
             const umToArcsec = (um) => (rb1Mm > 0) ? ((um * 1e-3) / rb1Mm) * (180 / Math.PI) * 3600 : 0;
 
             r.optCycle = coupledOptCycle;
             r.optModParams = coupledMp;
+            if (r.dynamics && r._precomp.mEffKg > 0) {
+                const cOptDte = computeDynamicTE(coupledOptCycle, r._precomp.mEffKg, r.acoustics.meshFreqHz, r._precomp.Fn, 0.06, 6);
+                r.dynamics.optDtePP = cOptDte.dtePP;
+                r.dynamics.optKv = cOptDte.kvDynamic;
+            }
+            if (r.ltca) {
+                r.ltca.optContactMap = coupledOptCycle.contactMap;
+            }
+            if (r._precomp) {
+                const zeroMp = Object.assign({}, r.userModParams, {
+                    type1: 'none', type2: 'none',
+                    tipEnabled1: false, rootEnabled1: false, tipEnabled2: false, rootEnabled2: false,
+                    Ca1: 0, Cf1: 0, crown1: 0, Ca2: 0, Cf2: 0, crown2: 0
+                });
+                r.loadSpectrum = computeLoadSpectrumTE(
+                    r._precomp, zeroMp, r.userModParams, coupledMp,
+                    r._precomp.helix1, r._precomp.helix2, r._precomp.misalignMeta
+                );
+            }
             if (r.faceLoad) {
                 r.faceLoad.optKHbeta = coupledOptCycle.faceLoad.khBetaCalc;
                 r.faceLoad.optContactPct = coupledOptCycle.faceLoad.contactWidthPct;
@@ -2698,6 +3499,164 @@
             );
         }
 
+        // ----- PLOT 6: 2D Flank Contact Pressure Map (LTCA Contact Pattern) -----
+        let plot6 = '';
+        if (res.ltca && res.ltca.modContactMap && res.ltca.modContactMap.sigmaHMax > 0) {
+            const cm = res.ltca.modContactMap;
+            const stressScale = isUS ? (1 / 6.894757) : 1; // MPa -> ksi if US
+            const stressUnit = isUS ? 'ksi' : 'MPa';
+            const sigMaxDisp = cm.sigmaHMax * stressScale;
+            const halfB = (cm.bEff / 2) * lenScale;
+            const nP = cm.nProfBins;
+            const nM = cm.numSlices;
+            const sMinDisp = cm.sMin * lenScale;
+            const sMaxDisp = cm.sMax * lenScale;
+
+            const heatColor = (t) => {
+                if (t <= 0.01) return isLight ? '#e2e8f0' : '#1e242c';
+                const u = Math.max(0, Math.min(1, t));
+                // Blue -> Cyan -> Green -> Yellow -> Orange -> Red
+                const stops = [
+                    [30, 64, 175],
+                    [14, 165, 233],
+                    [34, 197, 94],
+                    [250, 204, 21],
+                    [249, 115, 22],
+                    [220, 38, 38]
+                ];
+                const scaled = u * (stops.length - 1);
+                const idx = Math.min(stops.length - 2, Math.floor(scaled));
+                const frac = scaled - idx;
+                const r = Math.round(stops[idx][0] + (stops[idx + 1][0] - stops[idx][0]) * frac);
+                const g = Math.round(stops[idx][1] + (stops[idx + 1][1] - stops[idx][1]) * frac);
+                const b = Math.round(stops[idx][2] + (stops[idx + 1][2] - stops[idx][2]) * frac);
+                return `rgb(${r},${g},${b})`;
+            };
+
+            const cornerBadge = cm.cornerContactDetected ? ' | Corner Contact Active' : '';
+            plot6 = makeSvgShell(
+                '6. LTCA 2D Flank Contact Pressure Map (\u03c3H)',
+                [
+                    { label: `Peak: ${sigMaxDisp.toFixed(0)} ${stressUnit}`, color: '#dc2626', swatch: true },
+                    { label: `\u03b5_eff=${cm.loadedContactRatio.toFixed(2)}${cornerBadge}`, color: '#0ea5e9', swatch: true }
+                ],
+                `Facewidth Position, y (${lenUnit})`,
+                `Path of Contact, s (${lenUnit})`,
+                -halfB, halfB, sMinDisp, sMaxDisp,
+                (sx, sy) => {
+                    let cells = '';
+                    const cellW = (sx(halfB) - sx(-halfB)) / nM;
+                    const cellH = (sy(sMinDisp) - sy(sMaxDisp)) / nP;
+                    for (let p = 0; p < nP; p++) {
+                        const yTop = sy(sMinDisp + ((p + 1) / nP) * (sMaxDisp - sMinDisp));
+                        for (let m = 0; m < nM; m++) {
+                            const val = cm.grid[p * nM + m];
+                            const xLeft = sx(-halfB) + m * cellW;
+                            const col = heatColor(val / Math.max(1e-6, cm.sigmaHMax));
+                            cells += `<rect x="${xLeft.toFixed(1)}" y="${yTop.toFixed(1)}" width="${(cellW + 0.4).toFixed(1)}" height="${(cellH + 0.4).toFixed(1)}" fill="${col}"/>`;
+                        }
+                    }
+                    // Pitch point horizontal reference line
+                    const yC = sy(res.geom.sC * lenScale);
+                    cells += `<line x1="${sx(-halfB).toFixed(1)}" y1="${yC.toFixed(1)}" x2="${sx(halfB).toFixed(1)}" y2="${yC.toFixed(1)}" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.85"/>`;
+                    cells += `<text x="${(sx(halfB) - 4).toFixed(1)}" y="${(yC - 3).toFixed(1)}" text-anchor="end" font-size="9" font-weight="600" fill="#ffffff">Pitch C</text>`;
+                    return cells;
+                },
+                [{ x: 0, label: 'Mid-Face', color: '#ffffff' }]
+            );
+        }
+
+        // ----- PLOT 7: Dynamic Transmission Error (DTE) vs. Operating Speed -----
+        let plot7 = '';
+        if (res.dynamics && res.dynamics.speedSweep && res.dynamics.speedSweep.points.length > 1) {
+            const sw = res.dynamics.speedSweep;
+            const xIsRpm = sw.hasOpRpm;
+            const dteBasePts = sw.points.map(pt => ({ x: xIsRpm ? pt.rpm : pt.fmHz, y: pt.baseDtePP * microScale }));
+            const dteModPts = sw.points.map(pt => ({ x: xIsRpm ? pt.rpm : pt.fmHz, y: pt.modDtePP * microScale }));
+            const xMinSw = dteBasePts[0].x;
+            const xMaxSw = dteBasePts[dteBasePts.length - 1].x;
+            let yMaxSw = 0;
+            dteBasePts.forEach(p => { if (p.y > yMaxSw) yMaxSw = p.y; });
+            dteModPts.forEach(p => { if (p.y > yMaxSw) yMaxSw = p.y; });
+            // Cap extreme undamped resonance spike so curve stays readable
+            const medVal = Math.max(0.5, res.summary.baseStePP * microScale * 6);
+            yMaxSw = Math.min(yMaxSw * 1.12, Math.max(medVal, res.dynamics.modDtePP * microScale * 2.2));
+            if (!(yMaxSw > 0)) yMaxSw = 1;
+
+            const swMarkers = [];
+            if (xIsRpm && sw.opRpm >= xMinSw && sw.opRpm <= xMaxSw) {
+                swMarkers.push({ x: sw.opRpm, label: `Op: ${sw.opRpm.toFixed(0)} RPM`, color: c.optLine });
+            }
+            const fnX = xIsRpm ? sw.fnRpm : sw.fnHz;
+            if (fnX >= xMinSw && fnX <= xMaxSw) {
+                swMarkers.push({ x: fnX, label: '1st Res (fn)', color: '#dc2626' });
+            }
+            if (0.5 * fnX >= xMinSw && 0.5 * fnX <= xMaxSw) {
+                swMarkers.push({ x: 0.5 * fnX, label: 'fn/2', color: c.markerLine });
+            }
+
+            plot7 = makeSvgShell(
+                '7. Dynamic Transmission Error (DTE) Speed Sweep',
+                [
+                    { label: 'Unmodified DTE', color: c.baseLine, dash: true },
+                    { label: `Modified DTE (Kv=${res.dynamics.modKv.toFixed(2)})`, color: c.modLine }
+                ],
+                xIsRpm ? 'Input Speed (RPM)' : 'Mesh Frequency, fm (Hz)',
+                `P-P DTE (${microUnit})`,
+                xMinSw, xMaxSw, 0, yMaxSw,
+                (sx, sy) => {
+                    const clampY = (y) => Math.min(yMaxSw, Math.max(0, y));
+                    const bClamped = dteBasePts.map(p => ({ x: p.x, y: clampY(p.y) }));
+                    const mClamped = dteModPts.map(p => ({ x: p.x, y: clampY(p.y) }));
+                    return `
+                        <path d="${polyPath(bClamped, sx, sy)}" fill="none" stroke="${c.baseLine}" stroke-width="1.6" stroke-dasharray="4,3"/>
+                        <path d="${polyPath(mClamped, sx, sy)}" fill="none" stroke="${c.modLine}" stroke-width="2.2"/>
+                    `;
+                },
+                swMarkers,
+                microDec
+            );
+        }
+
+        // ----- PLOT 8: Real-Life Load-Spectrum TE (25% - 125% Nominal Torque) -----
+        let plot8 = '';
+        if (res.loadSpectrum && res.loadSpectrum.levels && res.loadSpectrum.levels.length > 1) {
+            const lvls = res.loadSpectrum.levels;
+            const lsBasePts = lvls.map(l => ({ x: l.loadPct, y: l.baseStePP * microScale }));
+            const lsModPts = lvls.map(l => ({ x: l.loadPct, y: l.modStePP * microScale }));
+            const lsOptPts = lvls.map(l => ({ x: l.loadPct, y: l.optStePP * microScale }));
+            let yMaxLs = 0;
+            lsBasePts.forEach(p => { if (p.y > yMaxLs) yMaxLs = p.y; });
+            lsModPts.forEach(p => { if (p.y > yMaxLs) yMaxLs = p.y; });
+            lsOptPts.forEach(p => { if (p.y > yMaxLs) yMaxLs = p.y; });
+            yMaxLs = Math.max(0.5, yMaxLs * 1.15);
+
+            plot8 = makeSvgShell(
+                '8. Load-Spectrum TE Envelope (25%–125% Torque)',
+                [
+                    { label: 'Unmodified', color: c.baseLine, dash: true },
+                    { label: 'Current Modified', color: c.modLine },
+                    { label: 'Optimal', color: c.optLine, dash: true }
+                ],
+                'Operating Torque (% of Nominal Ft)',
+                `P-P STE (${microUnit})`,
+                25, 125, 0, yMaxLs,
+                (sx, sy) => {
+                    const dots = lsModPts.map(p =>
+                        `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="3.2" fill="${c.modLine}"/>`
+                    ).join('');
+                    return `
+                        <path d="${polyPath(lsBasePts, sx, sy)}" fill="none" stroke="${c.baseLine}" stroke-width="1.6" stroke-dasharray="4,3"/>
+                        <path d="${polyPath(lsOptPts, sx, sy)}" fill="none" stroke="${c.optLine}" stroke-width="1.6" stroke-dasharray="5,3"/>
+                        <path d="${polyPath(lsModPts, sx, sy)}" fill="none" stroke="${c.modLine}" stroke-width="2.2"/>
+                        ${dots}
+                    `;
+                },
+                [{ x: res.load.loadPercent, label: `Design (${res.load.loadPercent}%)`, color: c.markerC }],
+                microDec
+            );
+        }
+
         const gridClassOrStyle = isReport
             ? 'style="display:grid;grid-template-columns:repeat(auto-fit, minmax(420px, 1fr));gap:14px;"'
             : 'class="mod-plots-grid"';
@@ -2709,6 +3668,9 @@
                 ${plot3}
                 ${plot4}
                 ${plot5}
+                ${plot6}
+                ${plot7}
+                ${plot8}
             </div>
         `;
     }
@@ -3435,6 +4397,28 @@
         });
     }
 
+    /**
+     * Async wrapper around runSystemModificationsAnalysis that yields to the UI
+     * before executing so status/progress banners paint smoothly without freezing.
+     */
+    function runSystemModificationsAnalysisAsync(sysInput, onProgress) {
+        return new Promise((resolve) => {
+            if (onProgress) onProgress(0.15, 'Running coupled LTCA, DTE & optimal relief solver...');
+            setTimeout(() => {
+                try {
+                    const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+                    const res = runSystemModificationsAnalysis(sysInput);
+                    const dt = ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0;
+                    if (res && res.success) res.solveMs = dt;
+                    if (onProgress) onProgress(1.0, `Done (${dt.toFixed(0)} ms)`);
+                    resolve(res);
+                } catch (err) {
+                    resolve({ success: false, error: err && err.message ? err.message : String(err) });
+                }
+            }, 16);
+        });
+    }
+
     const api = {
         MOD_TYPE_LABELS,
         HELIX_TYPE_LABELS,
@@ -3446,6 +4430,7 @@
         computeSingleToothComplianceAtRadius,
         runModificationsAnalysis,
         runSystemModificationsAnalysis,
+        runSystemModificationsAnalysisAsync,
         buildModificationsPlotsHTML,
         runInspectionTEAnalysis,
         runInspectionTEAnalysisAsync
@@ -3464,6 +4449,7 @@
         globalScope.computeSingleToothComplianceAtRadius = computeSingleToothComplianceAtRadius;
         globalScope.runModificationsAnalysis = runModificationsAnalysis;
         globalScope.runSystemModificationsAnalysis = runSystemModificationsAnalysis;
+        globalScope.runSystemModificationsAnalysisAsync = runSystemModificationsAnalysisAsync;
         globalScope.buildModificationsPlotsHTML = buildModificationsPlotsHTML;
         globalScope.runInspectionTEAnalysis = runInspectionTEAnalysis;
         globalScope.runInspectionTEAnalysisAsync = runInspectionTEAnalysisAsync;

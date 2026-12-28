@@ -5053,8 +5053,50 @@ document.addEventListener('DOMContentLoaded', () => {
     const modSummaryEl = document.getElementById('mod-summary-container');
     const modPlotsEl = document.getElementById('mod-plots-container');
     const modPlotMeshBtnsEl = document.getElementById('mod-plot-mesh-btns');
+    const calcModBtn = document.getElementById('calc-modifications-btn');
+    const modProgressEl = document.getElementById('mod-progress-text');
     const applyOptBtn = document.getElementById('apply-optimal-relief-btn');
     const resetReliefBtn = document.getElementById('reset-relief-btn');
+
+    function updateModSuggestedHints(sysRes) {
+        const setHint = (inputId, valUm, show) => {
+            const inp = document.getElementById(inputId);
+            if (!inp || !inp.parentElement) return;
+            const hintId = inputId + '-sugg';
+            let hintEl = document.getElementById(hintId);
+            if (!hintEl) {
+                hintEl = document.createElement('div');
+                hintEl.id = hintId;
+                hintEl.className = 'mod-sugg-hint';
+                hintEl.style.cssText = 'font-size:0.78rem;color:#15803d;margin-top:2px;font-weight:500;';
+                inp.insertAdjacentElement('afterend', hintEl);
+            }
+            if (!show || valUm === undefined || valUm === null || isNaN(valUm)) {
+                hintEl.textContent = '';
+                return;
+            }
+            const fmtVal = (typeof Units !== 'undefined' && typeof Units.format === 'function')
+                ? Units.format(Number(valUm), 'micro', 1)
+                : `${Number(valUm).toFixed(1)} \u00b5m`;
+            hintEl.textContent = `Suggested: ${fmtVal}`;
+        };
+
+        if (!sysRes || !sysRes.success) return;
+        for (let gIdx = 1; gIdx <= 4; gIdx++) {
+            const gm = sysRes.optGearMods && sysRes.optGearMods[gIdx];
+            const isTipRoot = Boolean(gm && (gm.type === 'tip-root-linear' || gm.type === 'tip-root-parabolic'));
+            const tipEn = document.getElementById('mod-tip-en-' + gIdx)?.checked !== false;
+            const rootEn = document.getElementById('mod-root-en-' + gIdx)?.checked !== false;
+            setHint('mod-ca-' + gIdx, gm ? gm.Ca : null, isTipRoot && tipEn);
+            setHint('mod-cf-' + gIdx, gm ? gm.Cf : null, isTipRoot && rootEn);
+            setHint('mod-crown-' + gIdx, gm ? gm.crown : null, Boolean(gm && (gm.type === 'crown-roll' || gm.type === 'crown-diam')));
+
+            const hm = sysRes.optHelixMods && sysRes.optHelixMods[gIdx];
+            setHint('mod-cbeta-' + gIdx, hm ? hm.crown : null, Boolean(hm && (hm.type === 'crown' || hm.type === 'crown-slope')));
+            setHint('mod-chbeta-' + gIdx, hm ? hm.slope : null, Boolean(hm && (hm.type === 'slope' || hm.type === 'crown-slope')));
+            setHint('mod-cend-' + gIdx, hm ? hm.endRelief : null, Boolean(hm && hm.type === 'end-relief'));
+        }
+    }
 
     function syncSensManualUI() {
         if (!modSensManualCheckEl || !modSensManualValEl) return;
@@ -5237,11 +5279,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (fromCalcAll) {
             window.modNeedsRefresh = true;
-            const isModActive = document.getElementById('modifications')?.classList.contains('active');
-            if (isModActive && cached) {
-                requestAnimationFrame(() => {
-                    if (window.modNeedsRefresh) runModificationsForSelectedMesh();
-                });
+            if (modStatusBannerEl && cached) {
+                modStatusBannerEl.className = 'mod-status-banner stale';
+                modStatusBannerEl.innerHTML = 'Geometry &amp; loads updated &mdash; click <strong>Calculate Modifications &amp; TE</strong> to update analysis.';
             }
         }
 
@@ -5416,6 +5456,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span class="mod-metric-sub">${s.optStePPArcsec.toFixed(1)} arcsec (-${s.optReductionPct.toFixed(1)}% possible)</span>
                 </div>
                 ${acCard}
+                ${res.dynamics ? `
+                <div class="mod-metric-card">
+                    <span class="mod-metric-label">Dynamic TE &amp; Resonance (DTE)</span>
+                    <span class="mod-metric-value" style="color:${res.dynamics.dteReductionPct >= 0 ? '#15803d' : '#b91c1c'};">${fmtMu2(res.dynamics.modDtePP)} <span style="font-size:0.8rem;font-weight:400;color:#4b5563;">(K<sub>v</sub>=${res.dynamics.modKv.toFixed(2)})</span></span>
+                    <span class="mod-metric-sub">Unmod: ${fmtMu2(res.dynamics.baseDtePP)} &bull; f<sub>n</sub>=${res.dynamics.fnHz.toFixed(0)} Hz (${res.dynamics.freqRatio > 0 ? `f<sub>m</sub>/f<sub>n</sub>=${res.dynamics.freqRatio.toFixed(2)}` : 'static'})</span>
+                </div>` : ''}
+                ${res.ltca ? `
+                <div class="mod-metric-card">
+                    <span class="mod-metric-label">LTCA Peak Contact Stress (&sigma;<sub>H,max</sub>)</span>
+                    <span class="mod-metric-value">${Units.formatNum(res.ltca.sigmaHMaxMpa, 'stress', 0)} ${Units.htmlLabel('stress')}</span>
+                    <span class="mod-metric-sub">&epsilon;<sub>eff</sub>=${res.ltca.loadedContactRatio.toFixed(2)} &bull; ${res.ltca.coupledSlices ? 'Coupled 2.5D' : '1D'} &bull; ${res.ltca.cornerContactDetected ? 'Tip-corner contact active' : 'No corner contact'}</span>
+                </div>` : ''}
                 ${res.faceLoad ? `
                 <div class="mod-metric-card">
                     <span class="mod-metric-label">Face Load Factor K<sub>H&beta;</sub> (2.5D Slice)</span>
@@ -5609,7 +5661,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const ffBetaB = (typeof calculateHelixFormTolerance === 'function')
                 ? (calculateHelixFormTolerance(m.gear2.d, m.gear2.b, m.gear2.qualityGrade || 6)?.value || 0)
                 : 0;
-            return Object.assign({}, m, { meshFreqHz, ffAlphaT1: ffA, ffAlphaT2: ffB, ffBetaT1: ffBetaA, ffBetaT2: ffBetaB });
+            const useFeaComp = Boolean(document.getElementById('mod-use-fea-compliance')?.checked);
+            const feaCompMap = (useFeaComp && window.feaComplianceByGear) ? window.feaComplianceByGear : null;
+            return Object.assign({}, m, {
+                meshFreqHz, ffAlphaT1: ffA, ffAlphaT2: ffB, ffBetaT1: ffBetaA, ffBetaT2: ffBetaB,
+                feaCompliance1: feaCompMap ? (feaCompMap[m.gA] || null) : null,
+                feaCompliance2: feaCompMap ? (feaCompMap[m.gB] || null) : null
+            });
         });
 
         const rawLoadPct = parseFloat(modLoadPctEl?.value);
@@ -5645,14 +5703,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const meshId = parseInt(modMeshSelectEl?.value || '1', 10) || 1;
         const activeRes = sysRes.meshResultsById[meshId] || sysRes.meshList[0];
+        updateModSuggestedHints(sysRes);
         renderSystemOverview(sysRes, activeRes.meshId);
         renderModificationsResults(activeRes);
         return sysRes;
     }
 
+    async function runModificationsForSelectedMeshAsync() {
+        if (calcModBtn) calcModBtn.disabled = true;
+        if (applyOptBtn) applyOptBtn.disabled = true;
+        if (modProgressEl) modProgressEl.textContent = 'Running coupled LTCA, DTE & optimal relief solver...';
+        await new Promise(r => setTimeout(r, 16));
+        const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        const sysRes = runModificationsForSelectedMesh();
+        const dt = ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0;
+        if (calcModBtn) calcModBtn.disabled = false;
+        if (applyOptBtn) applyOptBtn.disabled = false;
+        if (modProgressEl) {
+            modProgressEl.textContent = (sysRes && sysRes.success) ? `Calculated in ${dt.toFixed(0)} ms` : '';
+        }
+        return sysRes;
+    }
+
+    if (calcModBtn) {
+        calcModBtn.addEventListener('click', () => {
+            runModificationsForSelectedMeshAsync();
+        });
+    }
+
     if (applyOptBtn) {
-        applyOptBtn.addEventListener('click', () => {
-            const sysRes = runModificationsForSelectedMesh();
+        applyOptBtn.addEventListener('click', async () => {
+            let sysRes = (!window.modNeedsRefresh && window.systemModificationsResult && window.systemModificationsResult.success)
+                ? window.systemModificationsResult
+                : await runModificationsForSelectedMeshAsync();
             if (!sysRes || !sysRes.success) return;
             if (!sysRes.anyModifiable && !sysRes.anyHelixModifiable) {
                 if (modStatusBannerEl) {
@@ -5683,7 +5766,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             window.mfgNeedsRefresh = true;
-            runModificationsForSelectedMesh();
+            await runModificationsForSelectedMeshAsync();
         });
     }
 
@@ -5700,8 +5783,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
             window.mfgNeedsRefresh = true;
-            if (window.meshAnalysisCache && Object.keys(window.meshAnalysisCache).length > 0) {
-                runModificationsForSelectedMesh();
+            window.modNeedsRefresh = true;
+            if (modStatusBannerEl) {
+                modStatusBannerEl.className = 'mod-status-banner stale';
+                modStatusBannerEl.innerHTML = 'Modification values reset to 0 &mdash; click <strong>Calculate Modifications &amp; TE</strong> to update.';
             }
         });
     }
@@ -7070,9 +7155,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     window.flushPending3DGraphics = flushPending3DGraphics;
 
-    // Mark Manufacturing & Modifications dirty whenever Modifications inputs change,
-    // and auto-refresh STE analysis (debounced 300ms) while on the Modifications tab.
-    let modAutoRunTimer = null;
+    // Mark Manufacturing & Modifications dirty whenever Modifications inputs change
+    // (manual Calculate Modifications & TE button avoids UI freezes on 3- and 4-gear trains).
     const scheduleModAutoRun = (e) => {
         if (e && e.target && e.target.id === 'mod-mesh-select') return;
         window.mfgNeedsRefresh = true;
@@ -7087,12 +7171,10 @@ document.addEventListener('DOMContentLoaded', () => {
             window.inspNeedsRefresh = false;
         }
         window.modNeedsRefresh = true;
-        if (!document.getElementById('modifications')?.classList.contains('active')) return;
-        if (!window.meshAnalysisCache || Object.keys(window.meshAnalysisCache).length === 0) return;
-        clearTimeout(modAutoRunTimer);
-        modAutoRunTimer = setTimeout(() => {
-            if (window.modNeedsRefresh) runModificationsForSelectedMesh();
-        }, 300);
+        if (modStatusBannerEl && window.meshAnalysisCache && Object.keys(window.meshAnalysisCache).length > 0) {
+            modStatusBannerEl.className = 'mod-status-banner stale';
+            modStatusBannerEl.innerHTML = 'Inputs changed &mdash; click <strong>Calculate Modifications &amp; TE</strong> to update.';
+        }
     };
     const modTabEl = document.getElementById('modifications');
     if (modTabEl) {
@@ -7100,15 +7182,15 @@ document.addEventListener('DOMContentLoaded', () => {
         modTabEl.addEventListener('change', scheduleModAutoRun);
     }
 
-    // Tab activation hooks (lazy Modifications auto-run, lazy Manufacturing refresh, lazy 3D Graphics build/render)
+    // Tab activation hooks (instant Modifications tab switch; lazy Manufacturing & Inspection refresh)
     tabBtns.forEach(btn => {
         const targetTab = btn.getAttribute('data-tab');
         if (targetTab === 'modifications') {
             btn.addEventListener('click', () => {
-                if (window.modNeedsRefresh !== false && window.meshAnalysisCache && Object.keys(window.meshAnalysisCache).length > 0) {
-                    requestAnimationFrame(() => {
-                        if (window.modNeedsRefresh !== false) runModificationsForSelectedMesh();
-                    });
+                updateModHintsAndStaleState(false);
+                if (window.modNeedsRefresh !== false && modStatusBannerEl && window.meshAnalysisCache && Object.keys(window.meshAnalysisCache).length > 0) {
+                    modStatusBannerEl.className = 'mod-status-banner stale';
+                    modStatusBannerEl.innerHTML = 'Geometry or inputs updated &mdash; click <strong>Calculate Modifications &amp; TE</strong> to run coupled LTCA, DTE, and optimal relief analysis.';
                 }
             });
         } else if (targetTab === 'manufacturing') {
@@ -7243,12 +7325,547 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // =========================================================================
+    // 9. FEA TAB CONTROLLER (M1: Structured Q8 Mesher + Skyline Cholesky Solver)
+    // =========================================================================
+    const feaGearSelectEl = document.getElementById('fea-gear-select');
+    const feaLoadPosEl = document.getElementById('fea-load-pos');
+    const feaBcModeEl = document.getElementById('fea-bc-mode');
+    const feaFormulationEl = document.getElementById('fea-formulation');
+    const feaSectorTeethEl = document.getElementById('fea-sector-teeth');
+    const feaMeshDensityEl = document.getElementById('fea-mesh-density');
+    const feaHoleFuncEl = document.getElementById('fea-hole-func');
+    const feaHolePhaseEl = document.getElementById('fea-hole-phase');
+    const feaStarterCrackEl = document.getElementById('fea-starter-crack');
+    const feaHertzSpreadEl = document.getElementById('fea-hertz-spread');
+    const feaRunBtn = document.getElementById('fea-run-btn');
+    const feaProgressEl = document.getElementById('fea-progress-text');
+    const feaStatusEl = document.getElementById('fea-status-banner');
+    const feaSummaryEl = document.getElementById('fea-summary-cards');
+    const feaFieldSelectEl = document.getElementById('fea-field-select');
+    const feaViewModeEl = document.getElementById('fea-view-mode');
+    const feaPhaseWrapEl = document.getElementById('fea-phase-wrap');
+    const feaPhaseSliderEl = document.getElementById('fea-phase-slider');
+    const feaPhaseLabelEl = document.getElementById('fea-phase-label');
+    const feaShowMeshEl = document.getElementById('fea-show-mesh');
+    const feaDeformScaleEl = document.getElementById('fea-deform-scale');
+    const feaCanvasEl = document.getElementById('fea-contour-canvas');
+    const feaBoxZoomBtn = document.getElementById('fea-box-zoom-btn');
+    const feaExportPngBtn = document.getElementById('fea-export-png-btn');
+    const feaHoverProbeEl = document.getElementById('fea-hover-probe');
+
+    window.feaComplianceByGear = window.feaComplianceByGear || {};
+    let lastFeaState = null;
+    const feaViewState = {
+        zoom: 1.0,
+        panX: 0,
+        panY: 0,
+        boxZoomActive: false,
+        boxRect: null,
+        dragging: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        panStartX: 0,
+        panStartY: 0,
+        lastXform: null
+    };
+
+    function autoSelectFeaBcForGear() {
+        if (!feaBcModeEl || !feaGearSelectEl) return;
+        const cfg = document.getElementById('gear-config')?.value || 'pair';
+        const gi = parseInt(feaGearSelectEl.value || '1', 10);
+        const isIdlerOrPlanet = (cfg === 'planetary' && gi === 2)
+            || (cfg === '3-train' && gi === 2)
+            || (cfg === '4-train' && (gi === 2 || gi === 3));
+        feaBcModeEl.value = isIdlerOrPlanet ? 'free-bore-radial' : 'fixed-bore';
+    }
+
+    function populateFeaGearSelect() {
+        if (!feaGearSelectEl) return;
+        const cfg = document.getElementById('gear-config')?.value || 'pair';
+        const labels = cfg === 'planetary'
+            ? [{ id: 1, name: 'Gear 1 (Sun)' }, { id: 2, name: 'Gear 2 (Planet)' }, { id: 3, name: 'Gear 3 (Ring)' }]
+            : (cfg === '3-train'
+                ? [{ id: 1, name: 'Gear 1' }, { id: 2, name: 'Gear 2 (Idler)' }, { id: 3, name: 'Gear 3' }]
+                : (cfg === '4-train'
+                    ? [{ id: 1, name: 'Gear 1' }, { id: 2, name: 'Gear 2' }, { id: 3, name: 'Gear 3' }, { id: 4, name: 'Gear 4' }]
+                    : [{ id: 1, name: 'Gear 1 (Pinion)' }, { id: 2, name: 'Gear 2 (Wheel)' }]));
+        const prev = feaGearSelectEl.value;
+        feaGearSelectEl.innerHTML = labels.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+        if (labels.some(l => String(l.id) === prev)) feaGearSelectEl.value = prev;
+        autoSelectFeaBcForGear();
+    }
+
+    function renderFeaViewOnly() {
+        if (!lastFeaState || !feaCanvasEl || typeof FeaSolver === 'undefined') return;
+        const cssW = Math.round(feaCanvasEl.clientWidth || 0);
+        if (cssW >= 300 && feaCanvasEl.width !== cssW) feaCanvasEl.width = cssW;
+        if (feaCanvasEl.height !== 720) feaCanvasEl.height = 720;
+        const isUS = (typeof Units !== 'undefined' && Units.isUS) ? Units.isUS() : false;
+        const viewMode = feaViewModeEl ? feaViewModeEl.value : 'primary';
+        const phaseIdx = feaPhaseSliderEl ? parseInt(feaPhaseSliderEl.value, 10) : 0;
+        if (feaPhaseWrapEl) feaPhaseWrapEl.style.display = (viewMode === 'phase') ? 'inline-flex' : 'none';
+        if (feaPhaseLabelEl && lastFeaState.result.cycle && lastFeaState.result.cycle.snapshots[phaseIdx]) {
+            feaPhaseLabelEl.textContent = `${(lastFeaState.result.cycle.snapshots[phaseIdx].phaseFrac * 100).toFixed(0)}%`;
+        }
+        feaViewState.lastXform = FeaSolver.renderFeaContourCanvas(feaCanvasEl, lastFeaState.mesh, lastFeaState.result, {
+            viewMode,
+            phaseIdx,
+            field: feaFieldSelectEl ? feaFieldSelectEl.value : 'vonMises',
+            showMesh: feaShowMeshEl ? feaShowMeshEl.checked : true,
+            deformScale: feaDeformScaleEl ? parseFloat(feaDeformScaleEl.value) : 1,
+            zoom: feaViewState.zoom,
+            panX: feaViewState.panX,
+            panY: feaViewState.panY,
+            boxRect: feaViewState.boxRect,
+            isUS
+        });
+    }
+
+    function resetFeaViewport() {
+        feaViewState.zoom = 1.0;
+        feaViewState.panX = 0;
+        feaViewState.panY = 0;
+        feaViewState.boxRect = null;
+        feaViewState.boxZoomActive = false;
+        if (feaBoxZoomBtn) feaBoxZoomBtn.classList.remove('primary-btn');
+        if (feaCanvasEl) feaCanvasEl.style.cursor = 'grab';
+        renderFeaViewOnly();
+    }
+
+    function renderFeaSummaryCards(state) {
+        if (!feaSummaryEl || !state || !state.result || !state.result.success) return;
+        const s = state.result.summary;
+        const cyc = state.result.cycle;
+        const stressLbl = (typeof Units !== 'undefined') ? Units.htmlLabel('stress') : 'MPa';
+        const fmtStress = (v) => (typeof Units !== 'undefined') ? `${Units.formatNum(v, 'stress', 1)} ${stressLbl}` : `${v.toFixed(1)} MPa`;
+        const fmtMicro = (v) => (typeof Units !== 'undefined') ? Units.format(v, 'micro', 2) : `${v.toFixed(2)} \u00b5m`;
+        const fmtLen = (v) => (typeof Units !== 'undefined') ? Units.format(v, 'length', 2) : `${v.toFixed(2)} mm`;
+
+        const isoRef = (state.isoSigmaF && state.isoSigmaF > 0)
+            ? `ISO 6336-3 \u03c3<sub>F</sub>: ${fmtStress(state.isoSigmaF)}`
+            : `Backup ratio m<sub>B</sub> = ${s.backupRatio.toFixed(2)}`;
+        const riskColor = s.rimRiskLevel === 'high' ? '#b91c1c' : (s.rimRiskLevel === 'moderate' ? '#b34d00' : '#15803d');
+
+        feaSummaryEl.innerHTML = `
+            <div class="mod-metric-card">
+                <span class="mod-metric-label">Peak Root Tensile Stress (&sigma;<sub>F,FEA</sub>)</span>
+                <span class="mod-metric-value" style="color:#b91c1c;">${fmtStress(s.maxRootTensileMpa)}</span>
+                <span class="mod-metric-sub">${isoRef} &bull; Comp: ${fmtStress(s.maxRootCompMpa)}</span>
+            </div>
+            ${cyc ? `
+            <div class="mod-metric-card">
+                <span class="mod-metric-label">Modified Goodman Fatigue (Root / Rim)</span>
+                <span class="mod-metric-value" style="color:${Math.min(cyc.rootFatigue.minSF, cyc.rimFatigue.minSF) < 1.3 ? '#b91c1c' : '#15803d'};">S<sub>root</sub>=${cyc.rootFatigue.minSF.toFixed(2)} <span style="font-size:0.8rem;font-weight:400;color:#4b5563;">/ S<sub>rim</sub>=${cyc.rimFatigue.minSF.toFixed(2)}</span></span>
+                <span class="mod-metric-sub">Root &sigma;<sub>a</sub>=${fmtStress(cyc.rootFatigue.worstAlt)} &bull; Rim &sigma;<sub>a</sub>=${fmtStress(cyc.rimFatigue.worstAlt)}</span>
+            </div>
+            <div class="mod-metric-card">
+                <span class="mod-metric-label">Rim-Fracture Risk Assessment</span>
+                <span class="mod-metric-value" style="color:${riskColor};font-size:1.0rem;">${cyc.rimRiskLabel}</span>
+                <span class="mod-metric-sub">m<sub>B</sub>=${s.backupRatio.toFixed(2)} &bull; Rim/Root &sigma;<sub>a</sub>=${(cyc.rimAltRatio * 100).toFixed(0)}%${s.minLigamentMm !== null && s.minLigamentMm !== undefined ? ` &bull; Ligament=${fmtLen(s.minLigamentMm)}` : ''}</span>
+            </div>
+            ${cyc.holeFatigue ? `
+            <div class="mod-metric-card">
+                <span class="mod-metric-label">Hole Stress &amp; Fatigue (${state.result.holeFunction === 'mounting' ? 'Bolt Holes' : 'Lightening'})</span>
+                <span class="mod-metric-value" style="color:${cyc.holeFatigue.minSF < 1.3 ? '#b91c1c' : '#7e22ce'};">${fmtStress(s.maxHoleTensileMpa)} <span style="font-size:0.8rem;font-weight:400;color:#4b5563;">(S<sub>hole</sub>=${cyc.holeFatigue.minSF.toFixed(2)})</span></span>
+                <span class="mod-metric-sub">${state.mesh.holes.length} hole(s) in sector &bull; Hole/Root &sigma;<sub>a</sub>=${(cyc.holeAltRatio * 100).toFixed(0)}%</span>
+            </div>` : ''}
+            ${cyc.lefm && cyc.lefm.root ? `
+            <div class="mod-metric-card">
+                <span class="mod-metric-label">LEFM Crack Screening (a<sub>0</sub>=${fmtLen(cyc.lefm.a0Mm)})</span>
+                <span class="mod-metric-value" style="color:${cyc.lefm.root.propagating || cyc.lefm.crackPathCode === 'rim-dive' ? '#b91c1c' : '#15803d'};">&Delta;K<sub>I</sub>=${cyc.lefm.root.deltaKI.toFixed(1)} <span style="font-size:0.78rem;font-weight:400;color:#4b5563;">MPa&radic;m (${cyc.lefm.root.propagating ? 'Growing' : 'Arrested'})</span></span>
+                <span class="mod-metric-sub">${cyc.lefm.crackPathLabel} &bull; K<sub>Ic</sub> SF=${cyc.lefm.root.fractureSF.toFixed(1)}${cyc.lefm.hole ? ` &bull; Hole &Delta;K<sub>I</sub>=${cyc.lefm.hole.deltaKI.toFixed(1)}` : ''}</span>
+            </div>` : ''}` : ''}
+            <div class="mod-metric-card">
+                <span class="mod-metric-label">Tooth Deflection &amp; ${state.result.elemType || 'T6'} Solve</span>
+                <span class="mod-metric-value">${fmtMicro(s.loadDeflUm)} <span style="font-size:0.8rem;font-weight:400;color:#4b5563;">(${s.tTotalMs.toFixed(0)} ms)</span></span>
+                <span class="mod-metric-sub">${state.result.nElems} ${state.result.elemType || 'T6'} elems (${state.result.nDof} DOFs, BW=${state.result.maxHalfBw}) &bull; b<sub>H</sub>=${fmtLen(state.result.hertzHalfWidthMm)}</span>
+            </div>
+            ${state.result.meshQuality ? `
+            <div class="mod-metric-card">
+                <span class="mod-metric-label">Mesh Quality (${state.result.meshQuality.rating})</span>
+                <span class="mod-metric-value" style="color:${state.result.meshQuality.poorPct <= 1.0 ? '#15803d' : (state.result.meshQuality.poorPct <= 3.0 ? '#b34d00' : '#b91c1c')};">AR<sub>max</sub>=${state.result.meshQuality.worstAspectRatio.toFixed(2)} <span style="font-size:0.8rem;font-weight:400;color:#4b5563;">(q<sub>avg</sub>=${state.result.meshQuality.meanQuality.toFixed(2)})</span></span>
+                <span class="mod-metric-sub">q &lt; 0.20: ${state.result.meshQuality.poorPct.toFixed(2)}% (${state.result.meshQuality.poorCount}) &bull; AR &gt; 5: ${state.result.meshQuality.arOver5Pct.toFixed(2)}% &bull; Min &ang;=${state.result.meshQuality.minAngleDeg.toFixed(1)}&deg;</span>
+            </div>` : ''}
+        `;
+    }
+
+    async function runFeaForSelectedGear() {
+        if (typeof FeaMesher === 'undefined' || typeof FeaSolver === 'undefined') {
+            if (feaStatusEl) feaStatusEl.textContent = 'FEA modules (fea-mesher.js / fea-solver.js) are not loaded.';
+            return;
+        }
+        const meshes = window.meshAnalysisCache ? Object.values(window.meshAnalysisCache) : [];
+        if (meshes.length === 0) {
+            if (feaStatusEl) feaStatusEl.innerHTML = 'Please click <strong>Calculate All</strong> first to resolve gear geometry and loads.';
+            return;
+        }
+
+        const gearIdx = parseInt(feaGearSelectEl?.value || '1', 10);
+        // Find a mesh containing this gear to get its geometry, load Fn, and HPSTC/LPSTC
+        let meshObj = null;
+        let gearObj = null;
+        let mateObj = null;
+        let isGear1 = true;
+        for (const m of meshes) {
+            if (m.gA === gearIdx) { meshObj = m; gearObj = m.gear1; mateObj = m.gear2; isGear1 = true; break; }
+            if (m.gB === gearIdx) { meshObj = m; gearObj = m.gear2; mateObj = m.gear1; isGear1 = false; break; }
+        }
+        if (!meshObj || !gearObj) {
+            if (feaStatusEl) feaStatusEl.textContent = `Gear ${gearIdx} is not active in the current configuration.`;
+            return;
+        }
+
+        if (feaRunBtn) feaRunBtn.disabled = true;
+        if (feaProgressEl) feaProgressEl.textContent = 'Generating structured Q8 mesh...';
+
+        // Try extracting exact 1-tooth profile from graphics2D.js if gearGeomCache[gearIdx] is available
+        let exactToothPts = null;
+        const gc = gearGeomCache && gearGeomCache[gearIdx];
+        if (gc && gc.eqResult && gc.eqResult.success && typeof assembleToothProfile === 'function') {
+            const tp = assembleToothProfile(gc.eqResult, gc.z, gc.mn, gc.alpha_t, gc.d, gc.db, gc.st, gc.dFf, gc.da, gc.rhoaP_coeff);
+            if (tp && tp.success && tp.points && tp.points.length > 20) {
+                exactToothPts = tp.points;
+            }
+        }
+
+        const density = feaMeshDensityEl ? feaMeshDensityEl.value : 'standard';
+        const numTeeth = parseInt(feaSectorTeethEl?.value || '3', 10);
+        const nCircPerTooth = density === 'extra-fine' ? 112 : (density === 'fine' ? 80 : 56);
+        const nRad = density === 'extra-fine' ? 44 : (density === 'fine' ? 31 : 22);
+
+        // M3: Read rim/web hole pattern from Tab 1 Basic Data
+        const holeFuncVal = feaHoleFuncEl ? feaHoleFuncEl.value : 'lightening';
+        const holePhaseVal = feaHolePhaseEl ? feaHolePhaseEl.value : 'under-tooth';
+        const holeCircleDiam = (typeof Units !== 'undefined')
+            ? (Units.readInputMetric(`hole-circle-${gearIdx}`, 'length') || 0)
+            : (parseFloat(document.getElementById(`hole-circle-${gearIdx}`)?.value) || 0);
+        const holeDiam = (typeof Units !== 'undefined')
+            ? (Units.readInputMetric(`hole-diameter-${gearIdx}`, 'length') || 0)
+            : (parseFloat(document.getElementById(`hole-diameter-${gearIdx}`)?.value) || 0);
+        const numHoles = parseInt(document.getElementById(`num-holes-${gearIdx}`)?.value || '0', 10) || 0;
+
+        if (feaProgressEl) {
+            feaProgressEl.textContent = 'Generating Delaunay T6 mesh (with RCM)...';
+        }
+
+        const meshOpts = {
+            density, numTeeth, nCircPerTooth, nRad, toothPoints: exactToothPts,
+            includeHoles: holeFuncVal !== 'ignore',
+            holeCircleDiam,
+            holeDiam,
+            numHoles,
+            holePhase: holePhaseVal
+        };
+        const gearMeshIn = Object.assign({}, gearObj, { mn: meshObj.mn, alpha_n: meshObj.alpha_n, alpha_t: meshObj.alpha_t });
+        const mesh = FeaMesher.generateGearSectorMeshT6(gearMeshIn, meshOpts);
+
+        // Compute normal mesh force Fn and target load diameter (HPSTC / Pitch / LPSTC / Tip)
+        const alphaTRad = (meshObj.alpha_t || meshObj.alpha_n || 20) * Math.PI / 180;
+        const betaRad = (meshObj.beta || 0) * Math.PI / 180;
+        const cosBetaB = 1 / Math.sqrt(1 + Math.pow(Math.tan(betaRad) * Math.cos(alphaTRad), 2));
+        const Fn = (meshObj.FtNominal / Math.cos(alphaTRad)) / cosBetaB;
+
+        const loadMode = feaLoadPosEl ? feaLoadPosEl.value : 'hpstc';
+        let loadDiameter = Math.abs(gearObj.d);
+        const rBase = Math.abs(gearObj.db) / 2;
+        const rTip = Math.abs(gearObj.da) / 2;
+        const pbt = Math.PI * (meshObj.mn / Math.cos(betaRad)) * Math.cos(alphaTRad);
+        if (loadMode === 'tip') {
+            loadDiameter = Math.abs(gearObj.da);
+        } else if (loadMode === 'hpstc' || loadMode === 'lpstc') {
+            const rhoTip = Math.sqrt(Math.max(0, rTip * rTip - rBase * rBase));
+            const rhoHpstc = Math.max(0.1, rhoTip - (gearObj.z < 0 ? -0.35 : 0.35) * pbt);
+            const rhoLpstc = Math.max(0.1, rhoTip - (gearObj.z < 0 ? -0.95 : 0.95) * pbt);
+            const rhoPick = loadMode === 'hpstc' ? rhoHpstc : rhoLpstc;
+            loadDiameter = 2 * Math.sqrt(rBase * rBase + rhoPick * rhoPick);
+            // If modificationsResults has exact HPSTC/LPSTC, use it!
+            const modRes = window.modificationsResults && window.modificationsResults[meshObj.id];
+            if (modRes && modRes.geom) {
+                if (loadMode === 'hpstc') loadDiameter = isGear1 ? modRes.geom.hpstc1 : modRes.geom.hpstc2;
+                if (loadMode === 'lpstc') loadDiameter = isGear1 ? modRes.geom.lpstc1 : modRes.geom.lpstc2;
+            }
+        }
+
+        // Material elastic properties + Hertzian half-width b_H
+        const matKey = String(gearObj.matKey || 'Eh');
+        const E = (matKey === 'GG') ? 118000 : ((matKey === 'GGG') ? 173000 : ((matKey === 'GTS_perl') ? 175000 : 206000));
+        const nu = (matKey === 'GG') ? 0.26 : ((matKey === 'GGG') ? 0.29 : 0.30);
+        const EStar = E / (2 * (1 - nu * nu));
+        const rho1 = Math.max(1.0, Math.sqrt(Math.max(0.1, (loadDiameter / 2) ** 2 - rBase ** 2)));
+        const rho2 = Math.max(1.0, 0.5 * Math.abs(mateObj.d) * Math.sin(alphaTRad));
+        const rhoEq = (mateObj.z < 0 || gearObj.z < 0)
+            ? Math.max(1.0, (rho1 * rho2) / Math.max(1.0, Math.abs(rho2 - rho1)))
+            : Math.max(1.0, (rho1 * rho2) / (rho1 + rho2));
+        const wLine = Fn / Math.max(1.0, Math.min(gearObj.b || 20, mateObj.b || 20));
+        const bH = (feaHertzSpreadEl && feaHertzSpreadEl.checked)
+            ? Math.sqrt((4 * wLine * rhoEq) / (Math.PI * EStar))
+            : 0;
+
+        const starterCrackMm = (typeof Units !== 'undefined')
+            ? (Units.readInputMetric('fea-starter-crack', 'length') || 0.25)
+            : (parseFloat(feaStarterCrackEl?.value) || 0.25);
+
+        const result = await FeaSolver.runFeaSolveAsync(mesh, {
+            E, nu,
+            matKey,
+            thickness: gearObj.b || 20,
+            planeStrain: (feaFormulationEl ? feaFormulationEl.value : 'plane-strain') === 'plane-strain',
+            bcMode: feaBcModeEl ? feaBcModeEl.value : 'fixed-bore',
+            holeFunction: holeFuncVal === 'mounting' ? 'mounting' : 'lightening',
+            starterCrackMm,
+            Fn,
+            loadDiameter,
+            hertzHalfWidthMm: bH
+        }, (_frac, msg) => {
+            if (feaProgressEl) feaProgressEl.textContent = msg;
+        });
+
+        if (feaRunBtn) feaRunBtn.disabled = false;
+
+        if (!result || !result.success) {
+            if (feaStatusEl) feaStatusEl.innerHTML = `<strong>2D FEA Error:</strong> ${(result && result.error) || 'Unknown solver error'}`;
+            if (feaProgressEl) feaProgressEl.textContent = '';
+            return;
+        }
+
+        // Look up ISO 6336-3 sigma_F for side-by-side comparison if available
+        let isoSigmaF = null;
+        const rOut = document.getElementById(`sigma-f-${gearIdx}-out`);
+        if (rOut && rOut.textContent) {
+            const parsed = parseFloat(rOut.textContent);
+            if (isFinite(parsed) && parsed > 0) {
+                isoSigmaF = (typeof Units !== 'undefined' && Units.isUS()) ? (parsed * 6.894757) : parsed;
+            }
+        }
+
+        // Store FEA compliance curve for Tab 5 Modifications coupling (thin-rim STE/DTE)
+        if (result.feaComplianceCurve && result.feaComplianceCurve.length >= 2) {
+            window.feaComplianceByGear[gearIdx] = result.feaComplianceCurve;
+            window.modNeedsRefresh = true;
+        }
+
+        // Sync phase slider range to cycle snapshots
+        if (feaPhaseSliderEl && result.cycle && result.cycle.nPhases > 1) {
+            feaPhaseSliderEl.max = String(result.cycle.nPhases - 1);
+            feaPhaseSliderEl.value = String(result.cycle.worstRootPhaseIdx || 0);
+        }
+
+        lastFeaState = { mesh, result, gearIdx, isoSigmaF };
+        feaViewState.zoom = 1.0;
+        feaViewState.panX = 0;
+        feaViewState.panY = 0;
+        feaViewState.boxRect = null;
+        if (feaStatusEl) {
+            feaStatusEl.innerHTML = `2D FEA complete for <strong>${feaGearSelectEl.options[feaGearSelectEl.selectedIndex]?.text || ('Gear ' + gearIdx)}</strong> (${mesh.isInternal ? 'Internal' : 'External'}, ${exactToothPts ? 'Exact Generated Trochoid' : 'Analytical Involute'}, ${result.planeStrain ? 'Plane Strain' : 'Plane Stress'}, ${result.bcMode}). Compliance cached for Tab 5 LTCA/DTE.`;
+        }
+        if (feaProgressEl) feaProgressEl.textContent = `Solved (incl. ${result.cycle ? result.cycle.nPhases : 1} cycle phases) in ${result.summary.tTotalMs.toFixed(0)} ms`;
+
+        renderFeaSummaryCards(lastFeaState);
+        renderFeaViewOnly();
+
+        // Store latest FEA summary & contour image for PDF Report Section 9
+        window.feaResultsByGear = window.feaResultsByGear || {};
+        window.feaResultsByGear[gearIdx] = {
+            gearIdx,
+            gearLabel: feaGearSelectEl.options[feaGearSelectEl.selectedIndex]?.text || (`Gear ${gearIdx}`),
+            isInternal: mesh.isInternal,
+            isoSigmaF,
+            summary: result.summary,
+            cycle: result.cycle ? {
+                rootFatigue: result.cycle.rootFatigue,
+                rimFatigue: result.cycle.rimFatigue,
+                holeFatigue: result.cycle.holeFatigue,
+                rimAltRatio: result.cycle.rimAltRatio,
+                holeAltRatio: result.cycle.holeAltRatio,
+                rimRiskLevel: result.cycle.rimRiskLevel,
+                rimRiskLabel: result.cycle.rimRiskLabel,
+                lefm: result.cycle.lefm
+            } : null,
+            bcMode: result.bcMode,
+            holeFunction: result.holeFunction,
+            holesCount: mesh.holes ? mesh.holes.length : 0,
+            nElems: result.nElems,
+            nNodes: result.nNodes,
+            meshQuality: result.meshQuality || null,
+            contourDataUrl: (feaCanvasEl && feaCanvasEl.toDataURL) ? feaCanvasEl.toDataURL('image/png') : ''
+        };
+    }
+
+    if (feaRunBtn) feaRunBtn.addEventListener('click', runFeaForSelectedGear);
+    if (feaGearSelectEl) feaGearSelectEl.addEventListener('change', autoSelectFeaBcForGear);
+    if (feaFieldSelectEl) feaFieldSelectEl.addEventListener('change', renderFeaViewOnly);
+    if (feaViewModeEl) feaViewModeEl.addEventListener('change', renderFeaViewOnly);
+    if (feaPhaseSliderEl) feaPhaseSliderEl.addEventListener('input', renderFeaViewOnly);
+    if (feaShowMeshEl) feaShowMeshEl.addEventListener('change', renderFeaViewOnly);
+    if (feaDeformScaleEl) feaDeformScaleEl.addEventListener('input', renderFeaViewOnly);
+
+    // FEA Canvas Interactive Pan / Zoom / Box-Zoom / Export PNG / Hover Probe
+    if (feaBoxZoomBtn) feaBoxZoomBtn.addEventListener('click', () => {
+        feaViewState.boxZoomActive = !feaViewState.boxZoomActive;
+        feaBoxZoomBtn.classList.toggle('primary-btn', feaViewState.boxZoomActive);
+        if (feaCanvasEl) feaCanvasEl.style.cursor = feaViewState.boxZoomActive ? 'crosshair' : 'grab';
+    });
+    if (feaExportPngBtn) feaExportPngBtn.addEventListener('click', () => {
+        if (!feaCanvasEl || !lastFeaState || typeof FeaSolver === 'undefined') return;
+        const exportScale = 4;
+        const off = document.createElement('canvas');
+        off.width = Math.round(feaCanvasEl.width * exportScale);
+        off.height = Math.round(feaCanvasEl.height * exportScale);
+        const isUS = (typeof Units !== 'undefined' && Units.isUS) ? Units.isUS() : false;
+        FeaSolver.renderFeaContourCanvas(off, lastFeaState.mesh, lastFeaState.result, {
+            viewMode: feaViewModeEl ? feaViewModeEl.value : 'primary',
+            phaseIdx: feaPhaseSliderEl ? parseInt(feaPhaseSliderEl.value, 10) : 0,
+            field: feaFieldSelectEl ? feaFieldSelectEl.value : 'vonMises',
+            showMesh: feaShowMeshEl ? feaShowMeshEl.checked : true,
+            deformScale: feaDeformScaleEl ? parseFloat(feaDeformScaleEl.value) : 1,
+            zoom: feaViewState.zoom,
+            panX: feaViewState.panX,
+            panY: feaViewState.panY,
+            dpr: exportScale,
+            isUS
+        });
+        const link = document.createElement('a');
+        const proj = (document.getElementById('project-name')?.value || 'gear').replace(/[^\w\-]+/g, '_');
+        link.download = `${proj}_gear${lastFeaState.gearIdx}_2D_FEA_4x.png`;
+        link.href = off.toDataURL('image/png');
+        link.click();
+    });
+
+    if (feaCanvasEl) {
+        const getCanvasPos = (ev) => {
+            const rect = feaCanvasEl.getBoundingClientRect();
+            return {
+                x: (ev.clientX - rect.left) * (feaCanvasEl.width / Math.max(1, rect.width)),
+                y: (ev.clientY - rect.top) * (feaCanvasEl.height / Math.max(1, rect.height))
+            };
+        };
+
+        feaCanvasEl.addEventListener('wheel', (ev) => {
+            if (!lastFeaState || !feaViewState.lastXform) return;
+            ev.preventDefault();
+            const pos = getCanvasPos(ev);
+            const xf = feaViewState.lastXform;
+            const factor = ev.deltaY < 0 ? 1.18 : (1 / 1.18);
+            const newZoom = Math.max(0.25, Math.min(40, feaViewState.zoom * factor));
+            const actualFactor = newZoom / feaViewState.zoom;
+            const originX = xf.padL + xf.drawW * 0.5;
+            const originY = xf.padT + xf.drawH * 0.5;
+            feaViewState.panX = (pos.x - originX) - actualFactor * ((pos.x - originX) - feaViewState.panX);
+            feaViewState.panY = (pos.y - originY) - actualFactor * ((pos.y - originY) - feaViewState.panY);
+            feaViewState.zoom = newZoom;
+            renderFeaViewOnly();
+        }, { passive: false });
+
+        feaCanvasEl.addEventListener('mousedown', (ev) => {
+            if (!lastFeaState) return;
+            const pos = getCanvasPos(ev);
+            feaViewState.dragging = true;
+            feaViewState.dragStartX = pos.x;
+            feaViewState.dragStartY = pos.y;
+            feaViewState.panStartX = feaViewState.panX;
+            feaViewState.panStartY = feaViewState.panY;
+            if (!feaViewState.boxZoomActive) feaCanvasEl.style.cursor = 'grabbing';
+        });
+
+        window.addEventListener('mousemove', (ev) => {
+            if (!lastFeaState || !feaViewState.lastXform) return;
+            const pos = getCanvasPos(ev);
+            if (feaViewState.dragging) {
+                if (feaViewState.boxZoomActive) {
+                    const x0 = Math.min(feaViewState.dragStartX, pos.x);
+                    const y0 = Math.min(feaViewState.dragStartY, pos.y);
+                    feaViewState.boxRect = {
+                        x: x0, y: y0,
+                        w: Math.abs(pos.x - feaViewState.dragStartX),
+                        h: Math.abs(pos.y - feaViewState.dragStartY)
+                    };
+                } else {
+                    feaViewState.panX = feaViewState.panStartX + (pos.x - feaViewState.dragStartX);
+                    feaViewState.panY = feaViewState.panStartY + (pos.y - feaViewState.dragStartY);
+                }
+                renderFeaViewOnly();
+                return;
+            }
+            // Hover stress probe when pointer is inside the canvas
+            const rect = feaCanvasEl.getBoundingClientRect();
+            if (feaHoverProbeEl && ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom) {
+                const xf = feaViewState.lastXform;
+                const wx = xf.cx + (pos.x - (xf.padL + xf.drawW * 0.5) - xf.panX) / xf.scale;
+                const wy = xf.cy - (pos.y - (xf.padT + xf.drawH * 0.5) - xf.panY) / xf.scale;
+                const coords = lastFeaState.mesh.coords;
+                let bestN = -1, bestD2 = Infinity;
+                const maxSearchR = 1.5 * lastFeaState.mesh.geomMeta.mn;
+                for (let i = 0; i < lastFeaState.mesh.nNodes; i++) {
+                    const dx = coords[2 * i] - wx, dy = coords[2 * i + 1] - wy;
+                    const d2 = dx * dx + dy * dy;
+                    if (d2 < bestD2) { bestD2 = d2; bestN = i; }
+                }
+                if (bestN >= 0 && Math.sqrt(bestD2) <= maxSearchR) {
+                    const fKey = xf.fieldKey;
+                    const res = lastFeaState.result;
+                    const arr = fKey === 'sigma1' ? res.sigma1 : (fKey === 'sigma3' ? res.sigma3 : (fKey === 'dispMagUm' ? res.dispMagUm : res.vonMises));
+                    const valDisp = arr[bestN] * xf.valScale;
+                    const isUS = (typeof Units !== 'undefined' && Units.isUS) ? Units.isUS() : false;
+                    const unitLbl = fKey === 'dispMagUm' ? (isUS ? 'mil' : '\u00b5m') : (isUS ? 'ksi' : 'MPa');
+                    const rNode = Math.hypot(coords[2 * bestN], coords[2 * bestN + 1]);
+                    const dStr = (typeof Units !== 'undefined') ? Units.format(2 * rNode, 'length', 2) : `${(2 * rNode).toFixed(2)} mm`;
+                    feaHoverProbeEl.textContent = `Node #${bestN} (d=${dStr}): ${valDisp.toFixed(1)} ${unitLbl}`;
+                }
+            }
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (!feaViewState.dragging) return;
+            feaViewState.dragging = false;
+            if (feaViewState.boxZoomActive && feaViewState.boxRect && feaViewState.boxRect.w > 10 && feaViewState.boxRect.h > 10 && feaViewState.lastXform) {
+                const br = feaViewState.boxRect;
+                const xf = feaViewState.lastXform;
+                const boxCx = br.x + 0.5 * br.w;
+                const boxCy = br.y + 0.5 * br.h;
+                const originX = xf.padL + xf.drawW * 0.5;
+                const originY = xf.padT + xf.drawH * 0.5;
+                const zoomMult = Math.min(xf.drawW / br.w, xf.drawH / br.h);
+                const newZoom = Math.min(40, feaViewState.zoom * zoomMult);
+                const actualMult = newZoom / feaViewState.zoom;
+                // Center the box midpoint onto (originX, originY)
+                feaViewState.panX = -actualMult * ((boxCx - originX) - feaViewState.panX);
+                feaViewState.panY = -actualMult * ((boxCy - originY) - feaViewState.panY);
+                feaViewState.zoom = newZoom;
+                feaViewState.boxRect = null;
+                feaViewState.boxZoomActive = false;
+                if (feaBoxZoomBtn) feaBoxZoomBtn.classList.remove('primary-btn');
+                feaCanvasEl.style.cursor = 'grab';
+                renderFeaViewOnly();
+            } else {
+                feaViewState.boxRect = null;
+                feaCanvasEl.style.cursor = feaViewState.boxZoomActive ? 'crosshair' : 'grab';
+                renderFeaViewOnly();
+            }
+        });
+
+        feaCanvasEl.addEventListener('dblclick', resetFeaViewport);
+        window.addEventListener('resize', () => {
+            if (lastFeaState && document.getElementById('fea')?.classList.contains('active')) {
+                renderFeaViewOnly();
+            }
+        });
+    }
+    document.getElementById('mod-use-fea-compliance')?.addEventListener('change', () => {
+        if (typeof runModificationsForSelectedMesh === 'function') runModificationsForSelectedMesh();
+    });
+    document.querySelector('.tab-btn[data-tab="fea"]')?.addEventListener('click', populateFeaGearSelect);
+
     // Refresh tabs when unit system changes
     if (typeof Units !== 'undefined' && typeof Units.onChange === 'function') {
         Units.onChange(() => {
             window.mfgNeedsRefresh = true;
             window.modNeedsRefresh = true;
             window.inspNeedsRefresh = true;
+            if (lastFeaState) {
+                renderFeaSummaryCards(lastFeaState);
+                renderFeaViewOnly();
+            }
             for (let gi = 1; gi <= 4; gi++) updateMaterialStressLimits(gi);
             if (typeof calculateBacklashTab === 'function') calculateBacklashTab();
             if (document.getElementById('manufacturing')?.classList.contains('active')) {
