@@ -6,8 +6,7 @@ Internal/external spur/helical gears are supported.
 
 DXF, STL, and STEP files export is in the graphics tab. 
 
-Profile and helix (lead) modification sizing is possible on the basis of optimizing static transmission error.
-Loaded tooth contact analysis (LTCA) is not yet supported as of December 2026.
+Profile and helix (lead) modification sizing is possible using either estimated stiffness or tooth stiffness cached after running 2D FEA for each gear.
  
 Analytical gear charts (Euro/vertical format) can be reconstructed in the inspection tab for the purpose of evaluating the effect on static transmission error. 
 
